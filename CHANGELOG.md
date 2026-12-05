@@ -6,11 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-05
+
 ### Changed
 
 - **License:** from MIT + Commons Clause to GPL-3.0 (free software). A copy you pass on, modified or not, must come with
   its source under the same license. The contributor terms no longer give the maintainer a right to relicense. Versions up
   to 1.4.0 stay under their original license.
+
+### Added
+
+- **Release:** optional code signing with SignPath in the release workflow (off until configured), and a code signing
+  policy page on the site. Releases are not signed yet.
+- **Chocolatey:** the package icon comes from jsDelivr, and the workflow can resubmit an older release with newer scripts.
 
 ## [1.4.0] - 2026-11-23
 
