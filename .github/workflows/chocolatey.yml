@@ -15,11 +15,17 @@ on:
       tag:
         description: Release tag to package (for example v1.2.0)
         required: true
+      scripts:
+        description: Optional ref (for example main) whose package scripts are used instead of the tag's own, to resubmit an older release after a fix
+        required: false
   workflow_call:
     inputs:
       tag:
         type: string
         required: true
+      scripts:
+        type: string
+        required: false
     secrets:
       CHOCO_API_KEY:
         required: false
@@ -37,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.tag }}   # the package scripts of the release itself
+          ref: ${{ inputs.scripts || inputs.tag }}   # the package scripts of the release itself, unless a newer ref is given
 
       - name: Build the package
         shell: pwsh

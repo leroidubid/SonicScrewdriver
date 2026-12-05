@@ -39,7 +39,7 @@ Write-Utf8 'sonicscrewdriver.nuspec' @"
     <projectSourceUrl>$base</projectSourceUrl>
     <docsUrl>$base/wiki</docsUrl>
     <bugTrackerUrl>$base/issues</bugTrackerUrl>
-    <iconUrl>https://raw.githubusercontent.com/$Repo/v$Version/site/img/icon-256.png</iconUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/$Repo@v$Version/site/img/icon-256.png</iconUrl>
     <licenseUrl>$base/blob/v$Version/LICENSE</licenseUrl>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <tags>sonicscrewdriver audio volume mixer media-keys tray windows</tags>
