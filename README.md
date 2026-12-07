@@ -178,6 +178,12 @@ the media keys and act on the app you choose.
    - or `SonicScrewdriver.exe`: portable, just run it.
 3. Right-click the tray icon, choose **Settings**, and add your shortcuts.
 
+Or with [Chocolatey](https://community.chocolatey.org/packages/sonicscrewdriver) (it installs the .NET 8 Desktop Runtime too):
+
+```
+choco install sonicscrewdriver
+```
+
 Windows SmartScreen may warn on first run because the files are not code-signed:
 click **More info**, then **Run anyway**.
 
