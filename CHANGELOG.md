@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Docs:** `choco install sonicscrewdriver` in the README and on the Download page.
+
 ## [1.5.0] - 2026-12-05
 
 ### Changed
