@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-13
+
 ### Fixed
 
 - **Mixer:** the sound of a web view (`msedgewebview2.exe`) embedded in a game or an app is now listed under the program that
