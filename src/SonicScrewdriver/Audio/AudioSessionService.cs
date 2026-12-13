@@ -304,7 +304,15 @@ public sealed class AudioSessionService : IAudioSessionService, IDisposable
                     if (instance is not null && _sessions.Any(s => s.InstanceId == instance)) { control.Dispose(); return; } // already tracked
                 process = System.Diagnostics.Process.GetProcessById(pid);
                 var exe = Bindings.Target.NormalizeExe(process.ProcessName);
-                ProcessInfo.Remember(pid, exe);
+                // A web view embedded in a game or app plays the sound from msedgewebview2.exe: the session belongs to the
+                // program that started it (the exe of its parent chain), so the mixer and the shortcuts target that program.
+                var namePid = pid;
+                if (exe == Automation.ProcessNames.WebView2 && Automation.ProcessNames.OwnerOf(pid, exe) is { } owner)
+                {
+                    exe = Bindings.Target.NormalizeExe(owner.Exe);
+                    namePid = owner.Pid;
+                }
+                ProcessInfo.Remember(namePid, exe);
                 var entry = new SessionEntry(control, process, exe, pid, instance, _sessionsChanged, _volumesChanged);
                 control.RegisterEventClient(entry);
                 lock (_lock) _sessions.Add(entry);

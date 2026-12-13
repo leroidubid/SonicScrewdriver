@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- **Mixer:** the sound of a web view (`msedgewebview2.exe`) embedded in a game or an app is now listed under the program that
+  started it, not as "Microsoft Edge WebView2". Sliders, the foreground target and the other shortcuts then act on that program.
+  The owner is found from the process list (no process is opened), so nothing changes for anti-cheat.
+
 ### Added
 
 - **Docs:** `choco install sonicscrewdriver` in the README and on the Download page.

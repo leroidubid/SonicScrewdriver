@@ -11,6 +11,43 @@ public static class ProcessNames
     private const uint TH32CS_SNAPPROCESS = 0x2;
     private static readonly IntPtr InvalidHandle = new(-1);
 
+    /// <summary>The Microsoft Edge WebView2 helper process: games and apps that embed a web view play their sound from it.</summary>
+    public const string WebView2 = "msedgewebview2.exe";
+
+    /// <summary>
+    /// The first ancestor of <paramref name="pid"/> whose exe is not <paramref name="helperExe"/> (its own exe name, lower
+    /// case), from the process list: no process is opened. Null when the chain is broken (parent gone) or loops.
+    /// </summary>
+    public static (int Pid, string Exe)? OwnerOf(int pid, string helperExe) => Owner(Snapshot(), pid, helperExe);
+
+    /// <summary>Pure part of <see cref="OwnerOf"/>: walks the parent links of <paramref name="processes"/> (pid to parent and exe).</summary>
+    public static (int Pid, string Exe)? Owner(IReadOnlyDictionary<int, (int Parent, string Exe)> processes, int pid, string helperExe)
+    {
+        var seen = new HashSet<int>();
+        var current = pid;
+        while (seen.Add(current) && processes.TryGetValue(current, out var p))
+        {
+            if (!string.Equals(p.Exe, helperExe, StringComparison.OrdinalIgnoreCase)) return (current, p.Exe);
+            current = p.Parent;
+        }
+        return null;
+    }
+
+    private static Dictionary<int, (int Parent, string Exe)> Snapshot()
+    {
+        var map = new Dictionary<int, (int Parent, string Exe)>();
+        var snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if (snapshot == InvalidHandle) return map;
+        try
+        {
+            var entry = new PROCESSENTRY32 { dwSize = (uint)Marshal.SizeOf<PROCESSENTRY32>() };
+            for (var ok = Process32First(snapshot, ref entry); ok; ok = Process32Next(snapshot, ref entry))
+                map[(int)entry.th32ProcessID] = ((int)entry.th32ParentProcessID, entry.szExeFile);
+        }
+        finally { CloseHandle(snapshot); }
+        return map;
+    }
+
     /// <summary>Lower-case exe names ("valorant.exe"); empty if the snapshot cannot be taken.</summary>
     public static HashSet<string> Running()
     {
