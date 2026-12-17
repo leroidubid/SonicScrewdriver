@@ -3,7 +3,7 @@
 // Hooks (all optional, all start with the "hidden" attribute):
 //   [data-release-version]     text "v1.2.3"
 //   [data-release-date]        text "16 November 2026" (inside [data-release-date-wrap])
-//   [data-release-installer]   href of the Setup exe (inside [data-release-links])
+//   [data-release-installer]   href of the Setup exe (the HTML holds a direct link to a known version as a fallback)
 //   [data-release-portable]    href of SonicScrewdriver.exe
 // Elements with the attributes data-release-*-wrap / data-release-links are un-hidden on success.
 (function () {
