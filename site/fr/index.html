@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonic Screwdriver - mixeur de volume par application pour Windows</title>
+  <meta name="description" content="Un mixeur léger dans la zone de notification de Windows, avec des raccourcis sur les touches multimédia qui agissent sur une seule application : baissez Spotify pendant que le jeu garde son volume.">
+  <meta name="theme-color" content="#1b1b1d">
+  <link rel="icon" href="../img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="fr" href="https://leroidubid.github.io/SonicScrewdriver/fr/index.html">
+  <link rel="alternate" hreflang="en" href="https://leroidubid.github.io/SonicScrewdriver/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sonic Screwdriver">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Sonic Screwdriver - mixeur de volume par application pour Windows">
+  <meta property="og:description" content="Un mixeur léger dans la zone de notification de Windows, avec des raccourcis sur les touches multimédia qui agissent sur une seule application : baissez Spotify pendant que le jeu garde son volume.">
+  <meta property="og:url" content="https://leroidubid.github.io/SonicScrewdriver/fr/index.html">
+  <meta property="og:image" content="https://leroidubid.github.io/SonicScrewdriver/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Sonic Screwdriver",
+    "inLanguage": "fr",
+    "operatingSystem": "Windows 10, Windows 11",
+    "applicationCategory": "MultimediaApplication",
+    "license": "https://github.com/leroidubid/SonicScrewdriver/blob/main/LICENSE",
+    "downloadUrl": "https://github.com/leroidubid/SonicScrewdriver/releases/latest",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../img/icon-64.png" width="36" height="36" alt="">Sonic Screwdriver</a>
+      <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="../features.html" lang="en">Fonctionnalités (EN)</a></li>
+        <li><a href="download.html">Télécharger</a></li>
+        <li><a href="../command-line.html" lang="en">Ligne de commande (EN)</a></li>
+        <li><a href="../security.html" lang="en">Sécurité (EN)</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/leroidubid/SonicScrewdriver">GitHub</a></li>
+        <li><a href="../index.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap">
+      <div class="hero-text">
+        <h1>Le volume par application, sur vos touches multimédia.</h1>
+        <p class="lead">Sonic Screwdriver est un mixeur léger dans la zone de notification de Windows. Appuyez sur <kbd>Shift</kbd> + <kbd>Vol&minus;</kbd> pour
+        baisser Spotify pendant que le jeu garde son volume, sur <kbd>Ctrl</kbd> + <kbd>Mute</kbd> pour couper le son de la fenêtre au
+        premier plan, sur <kbd>Alt</kbd> + <kbd>Vol+</kbd> pour passer du casque aux enceintes.</p>
+    <p class="cta cta-stack">
+      <a class="button" id="download-button" data-release-installer href="https://github.com/leroidubid/SonicScrewdriver/releases/download/v1.5.1/SonicScrewdriver-Setup-1.5.1.exe">Télécharger l'installeur<span class="ver" data-release-version>v1.5.1</span></a>
+      <a class="button secondary" data-release-portable href="https://github.com/leroidubid/SonicScrewdriver/releases/latest/download/SonicScrewdriver.exe">Télécharger la version portable<span class="ver" data-release-version>v1.5.1</span></a>
+    </p>
+        <p class="small muted">Windows 10 (1809 ou plus récent) et 11, 64 bits, nécessite le runtime .NET 8 Desktop.
+        <span data-release-date-wrap hidden>Publiée le <span data-release-date></span>.</span>
+        <a href="download.html">Autres options d'installation</a>.</p>
+      </div>
+      <div class="hero-shots">
+        <img src="../img/mixer.png" width="360" height="508" alt="Le mixeur de la zone de notification : chaque sortie audio avec son volume, et un curseur et un bouton muet pour chaque application qui joue dessus">
+        <img src="../img/osd.png" width="241" height="92" alt="L'affichage à l'écran après un raccourci : l'icône de l'application, son nom et le nouveau volume">
+      </div>
+    </section>
+
+    <section class="wrap" aria-labelledby="why">
+      <h2 id="why">Ce qu'il fait</h2>
+      <ul class="cards">
+        <li class="card">
+          <h3>Des raccourcis pour une seule application</h3>
+          <p>Un modificateur plus une touche multimédia pilote une application précise, la fenêtre au premier plan ou vos sorties audio. Les touches multimédia seules gardent leur rôle habituel.</p>
+          <p><a href="../features.html#shortcuts" lang="en">À propos des raccourcis (EN)</a></p>
+        </li>
+        <li class="card">
+          <h3>Mode compétitif</h3>
+          <p>Un seul interrupteur désactive le hook clavier, l'affichage à l'écran et la lecture des autres processus, pour les jeux en ligne dotés d'un anti-triche strict.</p>
+          <p><a href="../games.html#competitive-mode" lang="en">Jeux et anti-triche (EN)</a></p>
+        </li>
+        <li class="card">
+          <h3>Profils et ducking</h3>
+          <p>Enregistrez des ensembles de volumes, comme « Soirée jeu », et laissez une application vocale baisser automatiquement les autres pendant qu'elle parle.</p>
+          <p><a href="../features.html#profiles" lang="en">À propos des profils (EN)</a></p>
+        </li>
+        <li class="card">
+          <h3>Ligne de commande</h3>
+          <p>Réglez un volume, coupez une application ou appliquez un profil depuis Stream Deck, Touch Portal ou AutoHotkey.</p>
+          <p><a href="../command-line.html" lang="en">Commandes et codes de sortie (EN)</a></p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="wrap strip" aria-labelledby="light">
+      <h2 id="light">Léger et privé</h2>
+      <p>Environ 20 Mo de mémoire et aucun processeur au repos. Aucune requête réseau, sauf si vous lancez une recherche de mise à jour, et rien n'est collecté. Le hook clavier
+      ne regarde que les six touches multimédia. Windows peut afficher un avertissement SmartScreen car les fichiers ne sont pas signés :
+      <a href="download.html#verify">comment vérifier un téléchargement</a>, et <a href="../security.html" lang="en">ce qu'il faut savoir sur la sécurité (EN)</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="https://github.com/leroidubid/SonicScrewdriver">Code source sur GitHub</a> &middot;
+      <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/LICENSE">Licence : GPL-3.0</a>
+      (logiciel libre : utilisation, modification et partage aux mêmes conditions) &middot;
+      <a href="../changelog.html" lang="en">Changelog (EN)</a> &middot; <a href="../games.html" lang="en">Jeux (EN)</a></p>
+      <p>Non affilié à la BBC et non approuvé par elle.</p>
+    </div>
+  </footer>
+</body>
+</html>

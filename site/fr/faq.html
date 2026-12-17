@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ - Sonic Screwdriver</title>
+  <meta name="description" content="Réponses sur le hook clavier, l'anti-triche, les jeux en plein écran, l'avertissement SmartScreen, le volume par onglet de navigateur, Windows 11, les réglages, la désinstallation et la licence.">
+  <meta name="theme-color" content="#1b1b1d">
+  <link rel="icon" href="../img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="fr" href="https://leroidubid.github.io/SonicScrewdriver/fr/faq.html">
+  <link rel="alternate" hreflang="en" href="https://leroidubid.github.io/SonicScrewdriver/faq.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sonic Screwdriver">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="FAQ - Sonic Screwdriver">
+  <meta property="og:description" content="Réponses sur le hook clavier, l'anti-triche, les jeux en plein écran, l'avertissement SmartScreen, le volume par onglet de navigateur, Windows 11, les réglages, la désinstallation et la licence.">
+  <meta property="og:url" content="https://leroidubid.github.io/SonicScrewdriver/fr/faq.html">
+  <meta property="og:image" content="https://leroidubid.github.io/SonicScrewdriver/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../img/icon-64.png" width="36" height="36" alt="">Sonic Screwdriver</a>
+      <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="../features.html" lang="en">Fonctionnalités (EN)</a></li>
+        <li><a href="download.html">Télécharger</a></li>
+        <li><a href="../command-line.html" lang="en">Ligne de commande (EN)</a></li>
+        <li><a href="../security.html" lang="en">Sécurité (EN)</a></li>
+        <li><a href="faq.html" aria-current="page">FAQ</a></li>
+        <li><a href="https://github.com/leroidubid/SonicScrewdriver">GitHub</a></li>
+        <li><a href="../faq.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose">
+    <h1>FAQ</h1>
+
+    <h2 id="why-hook">Pourquoi utilise-t-il un hook clavier ?</h2>
+    <p>Les raccourcis sont sur les touches multimédia avec un modificateur (<kbd>Shift</kbd> + <kbd>Vol&minus;</kbd>), et l'application doit voir ces touches pour agir sur une seule application plutôt que sur tout le système. Le hook ne regarde que les six touches multimédia et les touches que vous choisissez de leur réassigner ; aucune autre touche n'est lue ni enregistrée. Les raccourcis sur d'autres touches (raccourcis libres) utilisent à la place la fonction Windows <code>RegisterHotKey</code>, sans hook. <a href="../security.html" lang="en">Plus sur la sécurité (EN)</a>.</p>
+
+    <h2 id="cheat">Est-ce un logiciel de triche ?</h2>
+    <p>Non : il n'installe aucun pilote, n'injecte rien dans les autres programmes et ne lit jamais leur mémoire. Les anti-triche sont toutefois opaques, et un hook clavier global peut paraître suspect à certains : la compatibilité ne peut donc pas être garantie. Pour les jeux en ligne avec un anti-triche strict, activez le mode compétitif ou quittez l'application. <a href="../games.html" lang="en">Jeux et anti-triche (EN)</a>.</p>
+
+    <h2 id="fullscreen">Fonctionne-t-il dans les jeux en plein écran ?</h2>
+    <p>C'est justement pour cela qu'il existe : changer vite le volume de plusieurs applications pendant qu'un jeu tourne en plein écran, sans quitter le jeu. Les raccourcis agissent sur les touches multimédia, donc le jeu garde le focus. Pour les jeux avec un anti-triche strict, voir le mode compétitif, qui désactive le hook et l'affichage à l'écran.</p>
+
+    <h2 id="smartscreen">Pourquoi Windows SmartScreen m'avertit-il ?</h2>
+    <p>Les fichiers ne sont pas signés. Cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>. Vous pouvez comparer le téléchargement avec <code>SHA256SUMS.txt</code> et vérifier l'attestation de compilation : voir <a href="download.html#verify">Vérifier votre téléchargement</a>. Quelques antivirus ont aussi signalé une première version : <a href="../security.html#false-positives" lang="en">faux positifs antivirus (EN)</a>.</p>
+
+    <h2 id="browser-tabs">Puis-je régler le volume d'un seul onglet de navigateur ?</h2>
+    <p>Pas avec Sonic Screwdriver : tous les onglets et applications web installées d'un navigateur partagent un seul volume, car le navigateur joue tout leur son dans un seul processus. Deux solutions :</p>
+    <ul>
+      <li>Ajouter une extension de navigateur qui donne à chaque onglet son propre volume, comme <a href="https://chromewebstore.google.com/detail/volume-manager/imhcgcnjkibjikdbdgnhclihigkooeaf">Volume Manager</a> (Chrome) ou <a href="https://addons.mozilla.org/fr/firefox/addon/per-tab-volume-control-xpi/">Per-Tab Volume Control</a> (Firefox). Ce sont des projets séparés que Sonic Screwdriver n'inclut pas et n'a pas testés, avec chacun leurs limites (par exemple, Volume Manager ne peut pas passer en plein écran un onglet qu'il contrôle).</li>
+      <li>Lancer le jeu et la musique dans deux navigateurs différents : chacun a alors sa propre entrée dans le mixeur.</li>
+    </ul>
+    <p>Les extensions qui capturent le son d'un onglet demandent de larges autorisations, et une extension peut changer de propriétaire ou de comportement après son installation. Vérifiez ses autorisations, ses avis et son auteur avant d'en installer une.</p>
+
+    <h2 id="windows-11">Fonctionne-t-il sous Windows 11 ?</h2>
+    <p>Il est conçu pour Windows 10 et 11, mais seul Windows 10 22H2 (build 19045) a été essayé par l'auteur pour l'instant. Windows 11 n'est pas encore testé. Le changement de sortie par défaut et la sortie par application utilisent des interfaces Windows non documentées, donc une nouvelle build de Windows peut les casser : <a href="https://github.com/leroidubid/SonicScrewdriver/issues">ouvrez un ticket</a> en indiquant votre version de Windows. <a href="../games.html#tested-systems" lang="en">Systèmes testés (EN)</a>.</p>
+
+    <h2 id="no-media-keys">Mon clavier n'a pas de touches multimédia.</h2>
+    <p>Réassignez-les : dans les réglages, choisissez quelle touche joue le rôle de Vol+, Vol&minus;, Mute, Play/Pause, Suivant et Précédent (par exemple <kbd>F10</kbd>, <kbd>F11</kbd>, <kbd>F12</kbd>), ou utilisez des raccourcis libres sur n'importe quelle combinaison de touches. <a href="../features.html#remap" lang="en">Réassigner les touches multimédia (EN)</a>.</p>
+
+    <h2 id="elevated">Les raccourcis ne font rien quand une fenêtre administrateur est au premier plan.</h2>
+    <p>Quand une fenêtre élevée a le focus, Windows ne transmet pas les touches à l'application, sauf si elle est elle aussi lancée en administrateur.</p>
+
+    <h2 id="settings">Où sont enregistrés les réglages ?</h2>
+    <p>Dans <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+
+    <h2 id="uninstall">Comment le désinstaller ?</h2>
+    <p>L'installeur fournit une désinstallation propre. Pour la version portable, quittez-la depuis le menu de la zone de notification et supprimez le fichier. <a href="download.html#uninstall">Détails</a>.</p>
+
+    <h2 id="license">Quelle est la licence ? Puis-je l'utiliser au travail, ou commercialement ?</h2>
+    <p>Sonic Screwdriver est un logiciel libre sous <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/LICENSE">GNU GPL-3.0</a>. Vous pouvez l'utiliser, chez vous ou au travail, le modifier, le dupliquer (fork) et le partager. Si vous transmettez une copie, modifiée ou non (même contre paiement), vous devez fournir son code source sous la même licence et conserver la mention de copyright : une copie à code fermé n'est pas autorisée. Le nom et l'icône ne sont pas couverts par la licence : une version modifiée ou commerciale ne doit pas se faire passer pour la version officielle. Les versions jusqu'à la 1.4.0 ont été publiées sous MIT + Commons Clause. Les contributions sont bienvenues : voir <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+
+    <h2 id="network">Utilise-t-il le réseau ou collecte-t-il des données ?</h2>
+    <p>Pas de lui-même. La seule requête est la recherche de mise à jour, que vous lancez avec un bouton dans les réglages (ou que vous cochez pour l'exécuter au démarrage, désactivé par défaut, et jamais en mode compétitif) : elle demande à GitHub la dernière version, donc GitHub voit votre adresse IP, et rien d'autre n'est envoyé. L'application ne collecte rien. Ce site n'utilise aucun outil d'analyse et ne charge rien depuis un tiers.</p>
+
+    <h2 id="bbc">Le nom ?</h2>
+    <p>C'est un clin d'œil à l'outil préféré d'un certain voyageur du temps. Ce projet n'est ni affilié à la BBC ni approuvé par elle.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="https://github.com/leroidubid/SonicScrewdriver">Code source sur GitHub</a> &middot;
+      <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/LICENSE">Licence : GPL-3.0</a>
+      (logiciel libre : utilisation, modification et partage aux mêmes conditions) &middot;
+      <a href="../changelog.html" lang="en">Changelog (EN)</a> &middot; <a href="../games.html" lang="en">Jeux (EN)</a></p>
+      <p>Non affilié à la BBC et non approuvé par elle.</p>
+    </div>
+  </footer>
+</body>
+</html>

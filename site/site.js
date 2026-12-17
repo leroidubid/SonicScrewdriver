@@ -30,7 +30,7 @@
       });
       document.querySelectorAll('[data-release-date]').forEach(function (el) {
         if (date && !isNaN(date)) {
-          el.textContent = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+          el.textContent = date.toLocaleDateString(document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
           show(el);
         }
       });
