@@ -1,5 +1,6 @@
 using SonicScrewdriver.Bindings;
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Settings;
 
@@ -20,10 +21,10 @@ public sealed record FreeHotkey(string Chord, MediaKey Action, Target Target, in
     {
         MediaKey.VolumeUp => "Vol+",
         MediaKey.VolumeDown => "Vol−",
-        MediaKey.Mute => "Mute",
-        MediaKey.PlayPause => "Play/Pause",
-        MediaKey.Next => "Next",
-        _ => "Previous",
+        MediaKey.Mute => Loc.T("Mute"),
+        MediaKey.PlayPause => Loc.T("Play/Pause"),
+        MediaKey.Next => Loc.T("Next"),
+        _ => Loc.T("Previous"),
     };
 }
 

@@ -405,7 +405,10 @@
                                 </ControlTemplate>
                             </ToggleButton.Template>
                         </ToggleButton>
-                        <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Margin="1,1,28,1" Padding="8,5" Background="Transparent"
+                        <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Margin="9,0,28,0" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                          Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"/>
+                        <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Style="{x:Null}" Margin="1,1,28,1" Padding="8,5" Background="Transparent"
                                  BorderThickness="0" Foreground="{TemplateBinding Foreground}" CaretBrush="White"
                                  SelectionBrush="{StaticResource AccentBrush}" VerticalContentAlignment="Center"
                                  IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}">
@@ -426,6 +429,12 @@
                             </Border>
                         </Popup>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEditable" Value="True">
+                            <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="ContentSite" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

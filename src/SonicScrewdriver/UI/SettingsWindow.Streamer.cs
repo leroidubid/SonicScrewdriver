@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -34,7 +35,7 @@ public partial class SettingsWindow
     private void AddStreamRow(StreamApp? app)
     {
         var exe = NewExeBox(app?.ExeName, "spotify.exe");
-        var lowered = new CheckBox { Content = "Lowered", IsChecked = app?.Lowered ?? true, Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Lowered while you speak" };
+        var lowered = new CheckBox { Content = Loc.T("Lowered"), IsChecked = app?.Lowered ?? true, Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Loc.T("Lowered while you speak") };
         var row = new StreamRow(exe, lowered);
         RemovableRow(StreamPanel, () => _streamRows.Remove(row), exe, lowered);
         _streamRows.Add(row);

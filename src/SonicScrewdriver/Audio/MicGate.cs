@@ -1,25 +1,31 @@
 ﻿using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Audio;
 
 /// <summary>
-/// Sends the default microphone to one output device, normally the input of a virtual audio cable, while it is on.
-/// An app that records from that cable's output hears the microphone only during that time; apps set to another
-/// microphone never hear it. Nothing runs while it is off (no stream is open).
+/// Relays a microphone to one output device, the input of a virtual audio cable. Apps that record from the cable's output hear
+/// the microphone through it; while <see cref="Paused"/> they hear silence (an app that records from the real microphone
+/// directly is not affected). Nothing is open while it is stopped.
 /// </summary>
 public sealed class MicGate : IDisposable
 {
     private WasapiCapture? _capture;
     private WasapiOut? _out;
 
+    private volatile bool _paused;
+
     public bool Active => _capture is not null;
 
+    /// <summary>True: the cable gets silence (the microphone is still read, so resuming is instant).</summary>
+    public bool Paused { get => _paused; set => _paused = value; }
+
     /// <summary>
-    /// Starts the relay to the output device <paramref name="outputDeviceId"/>. Refused (with the reason in <paramref name="error"/>)
+    /// Starts the relay of the microphone <paramref name="sourceDeviceId"/> (empty: the default one) to the output device <paramref name="outputDeviceId"/>. It starts with sound on (not paused). Refused (with the reason in <paramref name="error"/>)
     /// when that device is one of the default outputs: the microphone would then play in the user's own headphones or speakers.
     /// </summary>
-    public bool Start(string outputDeviceId, out string error)
+    public bool Start(string outputDeviceId, string sourceDeviceId, out string error)
     {
         Stop();
         error = "";
@@ -28,19 +34,27 @@ public sealed class MicGate : IDisposable
             using var enumerator = new MMDeviceEnumerator();
             if (IsDefaultOutput(enumerator, outputDeviceId))
             {
-                error = "That is your default output: choose the virtual cable instead.";
+                error = Loc.T("That is your default output: choose the virtual cable instead.");
                 return false;
             }
             using var target = enumerator.GetDevice(outputDeviceId);
-            using var mic = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console);
-            var capture = new WasapiCapture(mic);
+            using var mic = string.IsNullOrWhiteSpace(sourceDeviceId)
+                ? enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console)
+                : enumerator.GetDevice(sourceDeviceId);
+            if (mic.FriendlyName.Contains("cable output", StringComparison.OrdinalIgnoreCase))
+            {
+                error = Loc.T("That is the cable's output: choose your real microphone.");
+                return false;
+            }
+            var capture = new WasapiCapture(mic, true, 10); // event driven, 10 ms chunks: the polling default would hold the voice back for ~50 ms
             var buffer = new BufferedWaveProvider(capture.WaveFormat)
             {
                 DiscardOnBufferOverflow = true,
                 ReadFully = true, // silence, not a stall, when the microphone has nothing yet
             };
-            var output = new WasapiOut(target, AudioClientShareMode.Shared, true, 40);
-            capture.DataAvailable += (_, e) => buffer.AddSamples(e.Buffer, 0, e.BytesRecorded);
+            var output = new WasapiOut(target, AudioClientShareMode.Shared, true, 20);
+            // Two devices never run on exactly the same clock: a backlog beyond 60 ms is dropped instead of growing into a delay.
+            capture.DataAvailable += (_, e) => { if (!_paused && buffer.BufferedDuration.TotalMilliseconds < 60) buffer.AddSamples(e.Buffer, 0, e.BytesRecorded); };
             output.Init(buffer);
             _capture = capture;
             _out = output;
@@ -51,7 +65,7 @@ public sealed class MicGate : IDisposable
         catch (Exception ex)
         {
             Stop();
-            error = ex is System.Runtime.InteropServices.COMException ? "That output or microphone is not available." : ex.Message;
+            error = ex is System.Runtime.InteropServices.COMException ? Loc.T("That output or microphone is not available.") : ex.Message;
             return false;
         }
     }

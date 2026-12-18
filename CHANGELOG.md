@@ -8,6 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
+  validation messages and the command line messages are translated. New **Language** choice in Settings > General:
+  Automatic (follows the Windows display language, the default), English or Français; it applies at the next start.
+  English stays the source and the fallback. Folded cards are still remembered under their English title, so they
+  survive a language change.
+- **Shortcuts:** the Mute everything, Microphone and Microphone relay shortcuts can be a key alone, if it does not type
+  text (F1-F24, Pause, Insert, Home, End, Page Up/Down, the numpad). The key is seen and passed on, so it keeps working in
+  the other programs, like the mute key of a voice app. Off in competitive mode.
 - **Microphone relay:** a shortcut sends the default microphone to an output you choose (the input of a virtual audio
   cable) and a second press stops it. An app set to record from that cable hears you only while it is on; the others never do.
   Nothing is open while it is off, your default output is refused (no echo in your own headphones), and it is off in

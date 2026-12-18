@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -14,6 +15,9 @@ public sealed class KeyCaptureBox : TextBox
     private string? _value;
 
     public bool Chord { get; set; }
+
+    /// <summary>In chord mode, also accepts a key that does not type text (F-keys, Pause, Insert, Home, End, Page keys, numpad) with no modifier.</summary>
+    public bool AllowBare { get; set; }
 
     /// <summary>Key or chord name as stored in the settings; null when empty.</summary>
     public string? Value
@@ -35,12 +39,12 @@ public sealed class KeyCaptureBox : TextBox
         IsUndoEnabled = false;
         Cursor = Cursors.Hand;
         VerticalContentAlignment = VerticalAlignment.Center;
-        GotKeyboardFocus += (_, _) => Text = "Press a key…";
+        GotKeyboardFocus += (_, _) => Text = Loc.T("Press a key…");
         LostKeyboardFocus += (_, _) => ShowValue();
         ContextMenu = null;
     }
 
-    private void ShowValue() => Text = _value ?? "None";
+    private void ShowValue() => Text = _value ?? Loc.T("None");
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
@@ -61,8 +65,11 @@ public sealed class KeyCaptureBox : TextBox
             if (mods.HasFlag(ModifierKeys.Alt)) m |= Modifiers.Alt;
             if (mods.HasFlag(ModifierKeys.Shift)) m |= Modifiers.Shift;
             if (mods.HasFlag(ModifierKeys.Windows)) m |= Modifiers.Win;
-            if (name is null) Rejected?.Invoke("This key cannot be used in a shortcut.");
-            else if (m == Modifiers.None) Rejected?.Invoke("Hold at least one of Ctrl, Alt, Shift or Win with the key.");
+            if (name is null) Rejected?.Invoke(Loc.T("This key cannot be used in a shortcut."));
+            else if (m == Modifiers.None && !(AllowBare && KeyNames.IsRemappable(vk)))
+                Rejected?.Invoke(AllowBare
+                    ? Loc.T("Hold Ctrl, Alt, Shift or Win with the key, or use a key that does not type (F1–F24, Pause, Insert...).")
+                    : Loc.T("Hold at least one of Ctrl, Alt, Shift or Win with the key."));
             else
             {
                 var chord = new Hotkey(m, vk).ToString();
@@ -71,7 +78,7 @@ public sealed class KeyCaptureBox : TextBox
             }
         }
         else if (name is null || !KeyNames.IsRemappable(vk))
-            Rejected?.Invoke("Use a function key (F1–F24), Pause, Scroll Lock, Insert, Home, End, Page Up/Down or a numpad key: typing keys are not allowed.");
+            Rejected?.Invoke(Loc.T("Typing keys are not allowed: use F1–F24, Pause, Insert, Home, End, Page Up/Down or a numpad key."));
         else if (Validator?.Invoke(name) is { } error) Rejected?.Invoke(error);
         else Accept(name);
     }

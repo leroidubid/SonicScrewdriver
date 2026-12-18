@@ -1,4 +1,5 @@
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Bindings;
 
@@ -17,12 +18,12 @@ public static class ShortcutSummary
         {
             MediaKey.VolumeUp => "Vol+",
             MediaKey.VolumeDown => "Vol−",
-            MediaKey.Mute => "Mute",
-            MediaKey.PlayPause => "Play",
-            MediaKey.Next => "Next",
-            _ => "Prev",
+            MediaKey.Mute => Loc.T("Mute"),
+            MediaKey.PlayPause => Loc.T("Play"),
+            MediaKey.Next => Loc.T("Next"),
+            _ => Loc.T("Prev"),
         }}").ToList();
-        return parts.Count == 0 ? Array.Empty<string>() : new[] { "Keys: " + string.Join(", ", parts) };
+        return parts.Count == 0 ? Array.Empty<string>() : new[] { Loc.T("Keys: ") + string.Join(", ", parts) };
     }
 
     /// <summary>One line per free hotkey: "Ctrl+Alt+F9 Vol+ → spotify.exe".</summary>
@@ -33,7 +34,7 @@ public static class ShortcutSummary
     /// <summary>"Output: device" line, then one line per shortcut.</summary>
     public static string Tooltip(string? defaultDevice, IReadOnlyList<string> lines)
     {
-        var tip = "Output: " + (defaultDevice ?? "none") + "\n" + (lines.Count == 0 ? "No shortcuts" : string.Join("\n", lines));
+        var tip = Loc.T("Output: ") + (defaultDevice ?? Loc.T("none")) + "\n" + (lines.Count == 0 ? Loc.T("No shortcuts") : string.Join("\n", lines));
         return tip.Length <= TooltipMax ? tip : tip[..(TooltipMax - 1)] + "…";
     }
 
@@ -49,8 +50,8 @@ public static class ShortcutSummary
 
     private static string Format(Target t) => t.Kind switch
     {
-        TargetKind.Foreground => "Foreground app",
-        TargetKind.OutputDevice => "Output devices",
+        TargetKind.Foreground => Loc.T("Foreground app"),
+        TargetKind.OutputDevice => Loc.T("Output devices"),
         _ => t.ExeName ?? "",
     };
 }

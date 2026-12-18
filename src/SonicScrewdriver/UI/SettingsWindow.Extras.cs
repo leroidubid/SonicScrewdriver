@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using SonicScrewdriver.Audio;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -26,9 +27,46 @@ public partial class SettingsWindow
         SetupChordBox(MicGateBox, MicGateError);
         var gateChoices = _deviceChoices.ToList();
         if (current.MicGateDeviceId.Length > 0 && gateChoices.All(c => c.Id != current.MicGateDeviceId))
-            gateChoices.Add(new DeviceChoice(current.MicGateDeviceId, (current.MicGateDeviceName.Length > 0 ? current.MicGateDeviceName : current.MicGateDeviceId) + " (not plugged in)"));
+            gateChoices.Add(new DeviceChoice(current.MicGateDeviceId, (current.MicGateDeviceName.Length > 0 ? current.MicGateDeviceName : current.MicGateDeviceId) + Loc.T(" (not plugged in)")));
+        var micChoices = Audio.CaptureDevices.List().Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
+        if (current.MicGateSourceId.Length > 0 && micChoices.All(c => c.Id != current.MicGateSourceId))
+            micChoices.Add(new DeviceChoice(current.MicGateSourceId, (current.MicGateSourceName.Length > 0 ? current.MicGateSourceName : current.MicGateSourceId) + Loc.T(" (not plugged in)")));
+        MicGateTargetBox.ItemsSource = AutoChoices;
+        MicGateTargetBox.Text = current.MicGateTargetExe;
+        MicGateSourceBox.ItemTemplate = LabelTemplate();
+        MicGateSourceBox.ItemsSource = micChoices;
+        MicGateSourceBox.SelectedValue = current.MicGateSourceId.Length > 0 ? current.MicGateSourceId : null;
+        MicGateDeviceBox.ItemTemplate = LabelTemplate();
         MicGateDeviceBox.ItemsSource = gateChoices;
         MicGateDeviceBox.SelectedValue = current.MicGateDeviceId.Length > 0 ? current.MicGateDeviceId : null;
+        MicGateHoldBox.IsChecked = current.MicGateHold;
+        var hasCable = Audio.VirtualCables.IsInstalled();
+        MicRelayOnBox.IsChecked = hasCable && current.MicRelayEnabled == true;
+        MicRelayOnBox.IsEnabled = hasCable;
+        MicRelayNoCable.Visibility = hasCable ? Visibility.Collapsed : Visibility.Visible;
+        var hasSeveral = Audio.VirtualCables.HasSeveralCables();
+        MicGateSwapBox.IsChecked = hasSeveral && current.MicGateSwap;
+        MicGateSwapBox.IsEnabled = hasSeveral;
+        MicGateSwapNeeds.Visibility = hasSeveral ? Visibility.Collapsed : Visibility.Visible;
+        var cableChoices = _deviceChoices.ToList();
+        if (current.MicGateTargetCableId.Length > 0 && cableChoices.All(c => c.Id != current.MicGateTargetCableId))
+            cableChoices.Add(new DeviceChoice(current.MicGateTargetCableId, (current.MicGateTargetCableName.Length > 0 ? current.MicGateTargetCableName : current.MicGateTargetCableId) + Loc.T(" (not plugged in)")));
+        var cableMics = micChoices.ToList();
+        if (current.MicGateTargetMicId.Length > 0 && cableMics.All(c => c.Id != current.MicGateTargetMicId))
+            cableMics.Add(new DeviceChoice(current.MicGateTargetMicId, (current.MicGateTargetMicName.Length > 0 ? current.MicGateTargetMicName : current.MicGateTargetMicId) + Loc.T(" (not plugged in)")));
+        MicGateTargetCableBox.ItemTemplate = LabelTemplate();
+        MicGateTargetCableBox.ItemsSource = cableChoices;
+        MicGateTargetCableBox.SelectedValue = current.MicGateTargetCableId.Length > 0 ? current.MicGateTargetCableId : null;
+        MicGateTargetMicBox.ItemTemplate = LabelTemplate();
+        MicGateTargetMicBox.ItemsSource = cableMics;
+        MicGateTargetMicBox.SelectedValue = current.MicGateTargetMicId.Length > 0 ? current.MicGateTargetMicId : null;
+        var cableOuts = new List<DeviceChoice> { new("", Loc.T("Don't change the Windows default")) };
+        cableOuts.AddRange(micChoices);
+        if (current.MicGateCableOutId.Length > 0 && cableOuts.All(c => c.Id != current.MicGateCableOutId))
+            cableOuts.Add(new DeviceChoice(current.MicGateCableOutId, (current.MicGateCableOutName.Length > 0 ? current.MicGateCableOutName : current.MicGateCableOutId) + Loc.T(" (not plugged in)")));
+        MicGateCableOutBox.ItemTemplate = LabelTemplate();
+        MicGateCableOutBox.ItemsSource = cableOuts;
+        MicGateCableOutBox.SelectedValue = current.MicGateCableOutId;
         foreach (var l in current.MaxVolumes) AddLimitRow(l);
         InitProfiles(current);
         InitDucking(current);
@@ -48,7 +86,23 @@ public partial class SettingsWindow
         s.MicGateHotkey = MicGateBox.Value;
         var gate = MicGateDeviceBox.SelectedItem as DeviceChoice;
         s.MicGateDeviceId = gate?.Id ?? "";
-        s.MicGateDeviceName = (gate?.Label ?? "").Replace(" (not plugged in)", "");
+        s.MicGateDeviceName = (gate?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        var source = MicGateSourceBox.SelectedItem as DeviceChoice;
+        s.MicGateSourceId = source?.Id ?? "";
+        s.MicGateSourceName = (source?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        s.MicGateTargetExe = BindingRowViewModel.ExeFromLabel(MicGateTargetBox.Text ?? "");
+        s.MicGateHold = MicGateHoldBox.IsChecked == true;
+        s.MicRelayEnabled = MicRelayOnBox.IsChecked == true;
+        var cableOut = MicGateCableOutBox.SelectedItem as DeviceChoice;
+        s.MicGateCableOutId = cableOut?.Id ?? "";
+        s.MicGateCableOutName = s.MicGateCableOutId.Length > 0 ? (cableOut?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "") : "";
+        s.MicGateSwap = MicGateSwapBox.IsChecked == true;
+        var cable = MicGateTargetCableBox.SelectedItem as DeviceChoice;
+        s.MicGateTargetCableId = cable?.Id ?? "";
+        s.MicGateTargetCableName = (cable?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        var cableMic = MicGateTargetMicBox.SelectedItem as DeviceChoice;
+        s.MicGateTargetMicId = cableMic?.Id ?? "";
+        s.MicGateTargetMicName = (cableMic?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
         s.MicrophoneInMixer = MicMixerBox.IsChecked == true;
         s.Profiles = ReadProfiles();
         s.Ducking = ReadDucking();
@@ -68,8 +122,8 @@ public partial class SettingsWindow
 
     private void AddLimitRow(AppLimit? limit)
     {
-        var exe = new ComboBox { IsEditable = true, Height = 32, ItemsSource = AutoChoices, Text = limit?.ExeName ?? "", ToolTip = "Executable name, e.g. chrome.exe" };
-        var percent = new TextBox { Width = 48, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (limit?.Percent ?? 50).ToString(), ToolTip = "Maximum volume (1-100 %)", Margin = new Thickness(6, 0, 0, 0) };
+        var exe = new ComboBox { IsEditable = true, Height = 32, ItemsSource = AutoChoices, Text = limit?.ExeName ?? "", ToolTip = Loc.T("Executable name, e.g. chrome.exe") };
+        var percent = new TextBox { Width = 48, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (limit?.Percent ?? 50).ToString(), ToolTip = Loc.T("Maximum volume (1-100 %)"), Margin = new Thickness(6, 0, 0, 0) };
         var row = new LimitRow(exe, percent);
         var border = RemovableRow(LimitPanel, () => _limitRows.Remove(row), exe, percent, new TextBlock { Text = "%", Foreground = (System.Windows.Media.Brush)FindResource("SubtleBrush"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) });
         _limitRows.Add(row);
@@ -83,7 +137,7 @@ public partial class SettingsWindow
         for (var i = 0; i < parts.Length; i++) { Grid.SetColumn(parts[i], i); grid.Children.Add(parts[i]); }
         var remove = new Button
         {
-            Content = "", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), ToolTip = "Remove",
+            Content = "", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), ToolTip = Loc.T("Remove"),
             Width = 32, Height = 32, Padding = new Thickness(0), Style = (Style)FindResource("FlatButton"),
         };
         Grid.SetColumn(remove, parts.Length);
@@ -105,13 +159,13 @@ public partial class SettingsWindow
         box.Validator = chord =>
         {
             if (string.Equals(ModeHotkeyBox.Value, chord, StringComparison.OrdinalIgnoreCase))
-                return $"{chord} is the competitive mode shortcut. Choose another combination.";
+                return Loc.F("{0} is the competitive mode shortcut. Choose another combination.", chord);
             if (_freeRows.Any(r => string.Equals(r.Box.Value, chord, StringComparison.OrdinalIgnoreCase)))
-                return $"{chord} is already used by a free shortcut. Choose another combination.";
+                return Loc.F("{0} is already used by a free shortcut. Choose another combination.", chord);
             if (_chordBoxes.Any(b => b != box && string.Equals(b.Value, chord, StringComparison.OrdinalIgnoreCase)))
-                return $"{chord} is already used by another shortcut. Choose another combination.";
-            if (Input.Hotkey.TryParse(chord, out var h) && _hotkeyAvailable?.Invoke(h) == false)
-                return $"{chord} is already used by Windows or another program. Choose another combination.";
+                return Loc.F("{0} is already used by another shortcut. Choose another combination.", chord);
+            if (Input.Hotkey.TryParse(chord, out var h, allowBare: true) && h.Modifiers != Input.Modifiers.None && _hotkeyAvailable?.Invoke(h) == false)
+                return Loc.F("{0} is already used by Windows or another program. Choose another combination.", chord);
             return null;
         };
         box.Rejected += message => error.Text = message;

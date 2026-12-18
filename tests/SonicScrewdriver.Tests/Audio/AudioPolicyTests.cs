@@ -12,6 +12,15 @@ public class AudioPolicyIdTests
         => Assert.Equal(Id, AudioPolicy.MmDeviceIdFromPersisted(AudioPolicy.PersistedId(Id)));
 
     [Fact]
+    public void Capture_ids_use_the_capture_interface_and_roundtrip()
+    {
+        var capture = AudioPolicy.PersistedId(Id, AudioFlow.Capture);
+        Assert.NotEqual(AudioPolicy.PersistedId(Id), capture);
+        Assert.EndsWith("#{2eef81be-33fa-4800-9670-1cd474972c3f}", capture);
+        Assert.Equal(Id, AudioPolicy.MmDeviceIdFromPersisted(capture));
+    }
+
+    [Fact]
     public void Foreign_strings_are_rejected()
         => Assert.Null(AudioPolicy.MmDeviceIdFromPersisted("something else"));
 }
@@ -36,6 +45,25 @@ public class AudioPolicyIntegrationTests
             Assert.True(AudioPolicy.SetAppDevice(pid, null));
         }
         Assert.Null(AudioPolicy.GetAppDevice(pid));
+    }
+
+    [Fact]
+    public void Per_app_microphone_set_get_and_reset_on_this_process()
+    {
+        var mic = CaptureDevices.List().FirstOrDefault();
+        if (mic is null) return; // no microphone on this machine
+        var pid = Environment.ProcessId;
+        try
+        {
+            Assert.True(AudioPolicy.SetAppDevice(pid, mic.Id, AudioFlow.Capture));
+            Assert.Equal(mic.Id, AudioPolicy.GetAppDevice(pid, AudioFlow.Capture));
+            Assert.Null(AudioPolicy.GetAppDevice(pid)); // the output side is untouched
+        }
+        finally
+        {
+            Assert.True(AudioPolicy.SetAppDevice(pid, null, AudioFlow.Capture));
+        }
+        Assert.Null(AudioPolicy.GetAppDevice(pid, AudioFlow.Capture));
     }
 
     [Fact]

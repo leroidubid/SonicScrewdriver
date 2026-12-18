@@ -10,10 +10,10 @@ public interface IAppRouter
     bool SetDevice(int processId, string? deviceId);
 }
 
-public sealed class AudioPolicyRouter : IAppRouter
+public sealed class AudioPolicyRouter(AudioFlow flow = AudioFlow.Render) : IAppRouter
 {
-    public string? GetDevice(int processId) => AudioPolicy.GetAppDevice(processId);
-    public bool SetDevice(int processId, string? deviceId) => AudioPolicy.SetAppDevice(processId, deviceId);
+    public string? GetDevice(int processId) => AudioPolicy.GetAppDevice(processId, flow);
+    public bool SetDevice(int processId, string? deviceId) => AudioPolicy.SetAppDevice(processId, deviceId, flow);
 }
 
 /// <summary>

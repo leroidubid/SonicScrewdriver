@@ -12,7 +12,14 @@ public class CollapsedCardsTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, true);
 
     [Fact]
-    public void Default_is_everything_open() => Assert.Empty(new AppSettings().CollapsedCards);
+    public void Default_is_never_configured_so_everything_starts_folded() => Assert.Null(new AppSettings().CollapsedCards);
+
+    [Fact]
+    public void Empty_list_stays_empty_everything_open()
+    {
+        File.WriteAllText(File_, "{ \"CollapsedCards\": [] }");
+        Assert.Empty(new SettingsStore(File_).Load().CollapsedCards!);
+    }
 
     [Fact]
     public void Hand_edited_list_is_sanitized_and_roundtrips()
@@ -25,9 +32,11 @@ public class CollapsedCardsTests : IDisposable
     }
 
     [Fact]
-    public void Null_list_loads_as_empty()
+    public void Null_or_absent_list_loads_as_null()
     {
         File.WriteAllText(File_, "{ \"CollapsedCards\": null }");
-        Assert.Empty(new SettingsStore(File_).Load().CollapsedCards);
+        Assert.Null(new SettingsStore(File_).Load().CollapsedCards);
+        File.WriteAllText(File_, "{ }");
+        Assert.Null(new SettingsStore(File_).Load().CollapsedCards);
     }
 }

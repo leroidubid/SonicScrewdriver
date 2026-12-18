@@ -58,9 +58,10 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   ducking: the levels always come back to what you had.
 - **Microphone.** A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted),
   and the mixer can show the microphone's volume and mute.
-  A second shortcut, the **microphone relay**, sends the microphone to a virtual audio cable only while it is on, so
-  that the one app set to record from that cable hears you and the others do not (you install the cable and choose each
-  app's microphone in Windows; your default output is refused).
+  A second shortcut, the **microphone relay**, isolates the microphone: normally everyone hears you, and while you hold
+  the shortcut only one app you chose does (or the reverse, with a second cable). It needs a virtual audio cable,
+  for example [VB-Cable](https://vb-audio.com/Cable/) or [Voicemeeter](https://vb-audio.com/Voicemeeter/) (either is
+  enough); the switch is greyed out until one is installed. Your default output is refused.
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at

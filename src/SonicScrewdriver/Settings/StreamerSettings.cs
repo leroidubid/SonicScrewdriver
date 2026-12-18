@@ -1,4 +1,5 @@
 using SonicScrewdriver.Bindings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Settings;
 
@@ -44,15 +45,15 @@ public sealed record StreamerSettings(bool Enabled = false, int DuckToPercent = 
     public IReadOnlyList<string> Validate()
     {
         var errors = new List<string>();
-        errors.AddRange(DuckNumbers.Check("Streamer mode", DuckToPercent, ThresholdPercent, AttackMs, ReleaseMs));
+        errors.AddRange(DuckNumbers.Check(Loc.T("Streamer mode"), DuckToPercent, ThresholdPercent, AttackMs, ReleaseMs));
         var seen = new HashSet<string>();
         for (var i = 0; i < AppList.Count; i++)
         {
             var exe = Target.NormalizeExe(AppList[i]?.ExeName ?? "");
-            if (exe.Length == 0) errors.Add($"Streamer mode, row {i + 1}: enter an app name, e.g. spotify.exe.");
-            else if (!seen.Add(exe)) errors.Add($"Streamer mode, row {i + 1}: {exe} is already in the list.");
+            if (exe.Length == 0) errors.Add(Loc.F("Streamer mode, row {0}: enter an app name, e.g. spotify.exe.", i + 1));
+            else if (!seen.Add(exe)) errors.Add(Loc.F("Streamer mode, row {0}: {1} is already in the list.", i + 1, exe));
         }
-        if (Enabled && !AppList.Any(a => a is { Lowered: true })) errors.Add("Streamer mode: tick at least one app to lower while you speak.");
+        if (Enabled && !AppList.Any(a => a is { Lowered: true })) errors.Add(Loc.T("Streamer mode: tick at least one app to lower while you speak."));
         return errors;
     }
 }

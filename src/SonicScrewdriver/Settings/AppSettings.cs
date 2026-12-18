@@ -1,5 +1,6 @@
 using SonicScrewdriver.Bindings;
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Settings;
 
@@ -38,8 +39,10 @@ public sealed class AppSettings
     /// <summary>Exe names not listed in the mixer (they keep working with shortcuts; their volume is not touched).</summary>
     public List<string> HiddenApps { get; set; } = new();
 
-    /// <summary>Titles of the settings cards the user folded; empty means every card is open.</summary>
-    public List<string> CollapsedCards { get; set; } = new();
+    /// <summary>
+    /// Titles of the settings cards the user folded. Null: never configured, so every card starts folded. Empty: every card is open.
+    /// </summary>
+    public List<string>? CollapsedCards { get; set; }
 
     /// <summary>Output devices included in the cycle (MMDevice IDs); empty means every active device.</summary>
     public List<string> CycleDeviceIds { get; set; } = new();
@@ -74,12 +77,48 @@ public sealed class AppSettings
     /// <summary>Key combination that mutes and unmutes the default microphone; null or empty means none. Off in competitive mode.</summary>
     public string? MicMuteHotkey { get; set; }
 
-    /// <summary>Shortcut that starts and stops sending the default microphone to <see cref="MicGateDeviceId"/> (a virtual cable). Off in competitive mode.</summary>
+    /// <summary>
+    /// Shortcut that isolates the microphone: normally every app hears it through a virtual cable (the Windows default microphone
+    /// is the cable's output); while the shortcut is held (or toggled on) only <see cref="MicGateTargetExe"/> hears it. Off in competitive mode.
+    /// </summary>
     public string? MicGateHotkey { get; set; }
 
-    /// <summary>The output device (MMDevice ID) the microphone is sent to while the relay is on, and its name for display.</summary>
+    /// <summary>The cable's input (output device, MMDevice ID) the microphone is relayed to, and its name for display.</summary>
     public string MicGateDeviceId { get; set; } = "";
     public string MicGateDeviceName { get; set; } = "";
+
+    /// <summary>The real microphone (MMDevice ID and name): what the relay sends to the cable, and what the target app records from.</summary>
+    public string MicGateSourceId { get; set; } = "";
+    public string MicGateSourceName { get; set; } = "";
+
+    /// <summary>The app that keeps hearing the real microphone while the others are cut (e.g. steam.exe). Set to the real microphone when it runs.</summary>
+    public string MicGateTargetExe { get; set; } = "";
+
+    /// <summary>
+    /// The cable's output, the microphone everyone else uses: made the Windows default microphone while the relay runs, and the real
+    /// microphone (<see cref="MicGateSourceId"/>) is put back when it stops, when the app closes or after a crash. Empty: left alone.
+    /// </summary>
+    public string MicGateCableOutId { get; set; } = "";
+    public string MicGateCableOutName { get; set; } = "";
+
+    /// <summary>True: the others are cut only while the shortcut is held. False: each press switches.</summary>
+    public bool MicGateHold { get; set; } = true;
+
+    /// <summary>
+    /// Global switch of everything about the microphone relay (shortcut, cable, target app). Null in an older file: on when a relay
+    /// shortcut was already set. Off: nothing runs and the settings card shows only this switch.
+    /// </summary>
+    public bool? MicRelayEnabled { get; set; }
+
+    /// <summary>
+    /// Swap mode (needs a second virtual cable): normally everyone but the target app hears you; while the shortcut is held only the
+    /// target app does. The target app records from <see cref="MicGateTargetMicId"/> (the second cable's output), fed through <see cref="MicGateTargetCableId"/>.
+    /// </summary>
+    public bool MicGateSwap { get; set; }
+    public string MicGateTargetCableId { get; set; } = "";
+    public string MicGateTargetCableName { get; set; } = "";
+    public string MicGateTargetMicId { get; set; } = "";
+    public string MicGateTargetMicName { get; set; } = "";
 
     /// <summary>Shows the default microphone (volume and mute) at the bottom of the mixer. Off by default and in competitive mode.</summary>
     public bool MicrophoneInMixer { get; set; }
@@ -96,6 +135,9 @@ public sealed class AppSettings
     /// <summary>Version (x.y.z) the user chose to skip: the startup check no longer mentions it. The manual check still offers it.</summary>
     public string SkippedUpdateVersion { get; set; } = "";
 
+    /// <summary>Language of the interface: "auto" (the Windows display language), "en" or "fr". Read at startup.</summary>
+    public string Language { get; set; } = "auto";
+
     public static AppSettings CreateDefault() => new()
     {
         Bindings = { new KeyBinding(Modifiers.Ctrl, Target.Foreground, 5) },
@@ -109,115 +151,141 @@ public sealed class AppSettings
         for (var i = 0; i < Bindings.Count; i++)
         {
             var b = Bindings[i];
-            var label = $"Row {i + 1}";
+            var label = Loc.F("Row {0}", i + 1);
             if (b.Modifiers == Modifiers.None)
-                errors.Add($"{label}: choose at least one modifier.");
+                errors.Add(Loc.F("{0}: choose at least one modifier.", label));
             else if (!seen.Add(b.Modifiers))
-                errors.Add($"{label}: this modifier combination is already used.");
+                errors.Add(Loc.F("{0}: this modifier combination is already used.", label));
             if (b.StepPercent is < 1 or > 50)
-                errors.Add($"{label}: step must be between 1 and 50 %.");
+                errors.Add(Loc.F("{0}: step must be between 1 and 50 %.", label));
             if (b.Target is null || (b.Target.Kind == TargetKind.Process && string.IsNullOrWhiteSpace(b.Target.ExeName)))
-                errors.Add($"{label}: enter a target application.");
+                errors.Add(Loc.F("{0}: enter a target application.", label));
         }
         var remapKeys = new HashSet<int>();
         var remapActions = new HashSet<MediaKey>();
         foreach (var r in KeyRemaps)
         {
             if (!KeyNames.TryGetVirtualKey(r.Key, out var vk) || !KeyNames.IsRemappable(vk))
-                errors.Add($"Media keys: \"{r.Key}\" cannot be used (function keys, Pause, Scroll Lock, Insert, Home, End, Page Up/Down and the numpad only).");
-            else if (!remapKeys.Add(vk)) errors.Add($"Media keys: {KeyNames.NameOf(vk)} is assigned to two actions.");
-            if (!remapActions.Add(r.Action)) errors.Add($"Media keys: {r.Action} has two keys.");
+                errors.Add(Loc.F("Media keys: \"{0}\" cannot be used (function keys, navigation keys and numpad only).", r.Key));
+            else if (!remapKeys.Add(vk)) errors.Add(Loc.F("Media keys: {0} is assigned to two actions.", KeyNames.NameOf(vk)));
+            if (!remapActions.Add(r.Action)) errors.Add(Loc.F("Media keys: {0} has two keys.", r.Action));
         }
         var programs = new HashSet<string>();
         for (var i = 0; i < AutoPrograms.Count; i++)
         {
             var exe = Target.NormalizeExe(AutoPrograms[i].ExeName);
-            if (exe.Length == 0) errors.Add($"Automatic mode, row {i + 1}: enter a program name, e.g. valorant.exe.");
-            else if (!programs.Add(exe)) errors.Add($"Automatic mode, row {i + 1}: {exe} is already in the list.");
+            if (exe.Length == 0) errors.Add(Loc.F("Automatic mode, row {0}: enter a program name, e.g. valorant.exe.", i + 1));
+            else if (!programs.Add(exe)) errors.Add(Loc.F("Automatic mode, row {0}: {1} is already in the list.", i + 1, exe));
         }
         if (!string.IsNullOrWhiteSpace(CompetitiveHotkey) && !Hotkey.TryParse(CompetitiveHotkey, out _))
-            errors.Add("Competitive mode shortcut: use at least one modifier plus a key, e.g. Ctrl+Alt+F9.");
+            errors.Add(Loc.T("Competitive mode shortcut: use at least one modifier plus a key, e.g. Ctrl+Alt+F9."));
         var chords = new HashSet<Hotkey>();
         if (Hotkey.TryParse(CompetitiveHotkey, out var modeChord)) chords.Add(modeChord);
         for (var i = 0; i < FreeHotkeys.Count; i++)
         {
             var f = FreeHotkeys[i];
-            var label = $"Free shortcut {i + 1}";
+            var label = Loc.F("Free shortcut {0}", i + 1);
             if (f.Target is null || (f.Target.Kind == TargetKind.Process && string.IsNullOrWhiteSpace(f.Target.ExeName)))
-                errors.Add($"{label}: enter a target application.");
+                errors.Add(Loc.F("{0}: enter a target application.", label));
             if (f.StepPercent is < 1 or > 50)
-                errors.Add($"{label}: step must be between 1 and 50 %.");
-            if (!Enum.IsDefined(f.Action)) errors.Add($"{label}: choose an action.");
+                errors.Add(Loc.F("{0}: step must be between 1 and 50 %.", label));
+            if (!Enum.IsDefined(f.Action)) errors.Add(Loc.F("{0}: choose an action.", label));
             if (!f.TryGetHotkey(out var chord))
-                errors.Add($"{label}: record a key combination (at least one of Ctrl, Alt, Shift or Win, plus a key).");
+                errors.Add(Loc.F("{0}: record a key combination (at least one of Ctrl, Alt, Shift or Win, plus a key).", label));
             else if (!chords.Add(chord))
-                errors.Add($"{label}: {chord} is already used by another shortcut.");
+                errors.Add(Loc.F("{0}: {1} is already used by another shortcut.", label, chord));
         }
         var limited = new HashSet<string>();
         for (var i = 0; i < MaxVolumes.Count; i++)
         {
             var exe = Target.NormalizeExe(MaxVolumes[i]?.ExeName ?? "");
-            var label = $"Maximum volume, row {i + 1}";
-            if (exe.Length == 0) errors.Add($"{label}: enter an app name, e.g. chrome.exe.");
-            else if (!limited.Add(exe)) errors.Add($"{label}: {exe} is already in the list.");
-            if (MaxVolumes[i]?.Percent is null or < 1 or > 100) errors.Add($"{label}: the maximum must be between 1 and 100 %.");
+            var label = Loc.F("Maximum volume, row {0}", i + 1);
+            if (exe.Length == 0) errors.Add(Loc.F("{0}: enter an app name, e.g. chrome.exe.", label));
+            else if (!limited.Add(exe)) errors.Add(Loc.F("{0}: {1} is already in the list.", label, exe));
+            if (MaxVolumes[i]?.Percent is null or < 1 or > 100) errors.Add(Loc.F("{0}: the maximum must be between 1 and 100 %.", label));
         }
         var profileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < Profiles.Count; i++)
         {
             var p = Profiles[i];
-            var label = $"Profile {i + 1}";
-            if (string.IsNullOrWhiteSpace(p?.Name)) { errors.Add($"{label}: enter a name."); continue; }
-            label = $"Profile \"{p.Name.Trim()}\"";
-            if (p.Name.Trim().Length > VolumeProfile.MaxNameLength) errors.Add($"{label}: the name is limited to {VolumeProfile.MaxNameLength} characters.");
-            if (!profileNames.Add(p.Name.Trim())) errors.Add($"{label}: another profile has the same name.");
-            if (p.MasterVolume is < 0 or > 100) errors.Add($"{label}: the master volume must be between 0 and 100 %.");
+            var label = Loc.F("Profile {0}", i + 1);
+            if (string.IsNullOrWhiteSpace(p?.Name)) { errors.Add(Loc.F("{0}: enter a name.", label)); continue; }
+            label = Loc.F("Profile \"{0}\"", p.Name.Trim());
+            if (p.Name.Trim().Length > VolumeProfile.MaxNameLength) errors.Add(Loc.F("{0}: the name is limited to {1} characters.", label, VolumeProfile.MaxNameLength));
+            if (!profileNames.Add(p.Name.Trim())) errors.Add(Loc.F("{0}: another profile has the same name.", label));
+            if (p.MasterVolume is < 0 or > 100) errors.Add(Loc.F("{0}: the master volume must be between 0 and 100 %.", label));
             var exes = new HashSet<string>();
             foreach (var a in p.Apps ?? new List<ProfileApp>())
             {
                 var exe = Target.NormalizeExe(a?.ExeName ?? "");
-                if (exe.Length == 0) errors.Add($"{label}: an app row has no name.");
-                else if (!exes.Add(exe)) errors.Add($"{label}: {exe} appears twice.");
-                if (a is not null && a.Volume is < 0 or > 100) errors.Add($"{label}: the volume of {exe} must be between 0 and 100 %.");
+                if (exe.Length == 0) errors.Add(Loc.F("{0}: an app row has no name.", label));
+                else if (!exes.Add(exe)) errors.Add(Loc.F("{0}: {1} appears twice.", label, exe));
+                if (a is not null && a.Volume is < 0 or > 100) errors.Add(Loc.F("{0}: the volume of {1} must be between 0 and 100 %.", label, exe));
             }
-            ValidateChord(p.Hotkey, $"{label} shortcut", chords, errors);
+            ValidateChord(p.Hotkey, Loc.F("{0} shortcut", label), chords, errors);
         }
         var routed = new HashSet<string>();
         for (var i = 0; i < RoutingRules.Count; i++)
         {
             var exe = Target.NormalizeExe(RoutingRules[i]?.ExeName ?? "");
-            var label = $"Routing, row {i + 1}";
-            if (exe.Length == 0) errors.Add($"{label}: enter an app name, e.g. spotify.exe.");
-            else if (!routed.Add(exe)) errors.Add($"{label}: {exe} is already in the list.");
-            if (string.IsNullOrWhiteSpace(RoutingRules[i]?.DeviceId)) errors.Add($"{label}: choose an output device.");
+            var label = Loc.F("Routing, row {0}", i + 1);
+            if (exe.Length == 0) errors.Add(Loc.F("{0}: enter an app name, e.g. spotify.exe.", label));
+            else if (!routed.Add(exe)) errors.Add(Loc.F("{0}: {1} is already in the list.", label, exe));
+            if (string.IsNullOrWhiteSpace(RoutingRules[i]?.DeviceId)) errors.Add(Loc.F("{0}: choose an output device.", label));
         }
         if (DevicePriorityEnabled && DevicePriority.Count == 0)
-            errors.Add("Output device priority: add at least one device, or turn the list off.");
-        if (DevicePriority.Any(d => string.IsNullOrWhiteSpace(d?.Id))) errors.Add("Output device priority: a device has no identifier.");
-        if (DevicePriority.Where(d => d is not null).GroupBy(d => d.Id).Any(g => g.Count() > 1)) errors.Add("Output device priority: a device is listed twice.");
+            errors.Add(Loc.T("Output device priority: add at least one device, or turn the list off."));
+        if (DevicePriority.Any(d => string.IsNullOrWhiteSpace(d?.Id))) errors.Add(Loc.T("Output device priority: a device has no identifier."));
+        if (DevicePriority.Where(d => d is not null).GroupBy(d => d.Id).Any(g => g.Count() > 1)) errors.Add(Loc.T("Output device priority: a device is listed twice."));
         errors.AddRange((Ducking ?? new DuckingSettings()).Validate());
         errors.AddRange((Streamer ?? new StreamerSettings()).Validate());
-        ValidateChord(MuteAllHotkey, "Mute everything shortcut", chords, errors);
-        ValidateChord(MicMuteHotkey, "Microphone shortcut", chords, errors);
-        ValidateChord(MicGateHotkey, "Microphone relay shortcut", chords, errors);
-        if (!string.IsNullOrWhiteSpace(MicGateHotkey) && string.IsNullOrWhiteSpace(MicGateDeviceId))
-            errors.Add("Microphone relay: choose the output device (the virtual cable) the microphone is sent to.");
+        ValidateChord(MuteAllHotkey, Loc.T("Mute everything shortcut"), chords, errors, allowBare: true);
+        ValidateChord(MicMuteHotkey, Loc.T("Microphone shortcut"), chords, errors, allowBare: true);
+        if (MicRelayEnabled == true) ValidateRelay(chords, errors);
         return errors;
     }
 
+    private void ValidateRelay(HashSet<Hotkey> chords, List<string> errors)
+    {
+        ValidateChord(MicGateHotkey, Loc.T("Microphone relay shortcut"), chords, errors, allowBare: true);
+        var gateUsed = !string.IsNullOrWhiteSpace(MicGateHotkey) || !string.IsNullOrWhiteSpace(MicGateTargetExe);
+        if (gateUsed && string.IsNullOrWhiteSpace(MicGateSourceId))
+            errors.Add(Loc.T("Microphone relay: choose your real microphone."));
+        if (gateUsed && string.IsNullOrWhiteSpace(MicGateDeviceId))
+            errors.Add(Loc.T("Microphone relay: choose the cable input the microphone is sent to."));
+        if (!string.IsNullOrWhiteSpace(MicGateHotkey) && string.IsNullOrWhiteSpace(MicGateTargetExe))
+            errors.Add(Loc.T("Microphone relay: choose the app that keeps hearing you."));
+        if (MicGateSwap)
+        {
+            if (string.IsNullOrWhiteSpace(MicGateTargetCableId) || string.IsNullOrWhiteSpace(MicGateTargetMicId))
+                errors.Add(Loc.T("Microphone relay: choose the second cable (its input and its output) for the app."));
+            else if (string.Equals(MicGateTargetCableId.Trim(), MicGateDeviceId?.Trim(), StringComparison.OrdinalIgnoreCase))
+                errors.Add(Loc.T("Microphone relay: the second cable must differ from the first."));
+        }
+    }
+
     /// <summary>Empty is fine; otherwise a valid chord that no other shortcut uses.</summary>
-    private static void ValidateChord(string? text, string label, HashSet<Hotkey> chords, List<string> errors)
+    private static void ValidateChord(string? text, string label, HashSet<Hotkey> chords, List<string> errors, bool allowBare = false)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
-        if (!Hotkey.TryParse(text, out var chord))
-            errors.Add($"{label}: use at least one modifier plus a key, e.g. Ctrl+Alt+M.");
+        if (!Hotkey.TryParse(text, out var chord, allowBare))
+            errors.Add(allowBare
+                ? Loc.F("{0}: use a modifier plus a key, e.g. Ctrl+Alt+M, or a key that does not type (F1-F24, Pause...).", label)
+                : Loc.F("{0}: use at least one modifier plus a key, e.g. Ctrl+Alt+M.", label));
         else if (!chords.Add(chord))
-            errors.Add($"{label}: {chord} is already used by another shortcut.");
+            errors.Add(Loc.F("{0}: {1} is already used by another shortcut.", label, chord));
     }
 
     /// <summary>The chord in canonical text, or null when it is empty, invalid or already taken (the first one wins).</summary>
-    public static string? TakeChord(string? text, HashSet<Hotkey> seen) =>
-        Hotkey.TryParse(text, out var chord) && seen.Add(chord) ? chord.ToString() : null;
+    public static string? TakeChord(string? text, HashSet<Hotkey> seen, bool allowBare = false) =>
+        Hotkey.TryParse(text, out var chord, allowBare) && seen.Add(chord) ? chord.ToString() : null;
+
+    /// <summary>"auto", "en" or "fr" (case ignored); anything else becomes "auto".</summary>
+    public static string SanitizeLanguage(string? language)
+    {
+        var l = (language ?? "").Trim().ToLowerInvariant();
+        return l is "en" or "fr" ? l : "auto";
+    }
 
     /// <summary>Trimmed card titles, no empty entries, no duplicates (case ignored); order kept.</summary>
     public static List<string> SanitizeCardList(IEnumerable<string>? titles)

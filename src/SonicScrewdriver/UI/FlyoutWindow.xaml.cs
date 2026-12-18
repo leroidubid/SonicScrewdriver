@@ -8,6 +8,7 @@ using SonicScrewdriver.Input;
 using SonicScrewdriver.Interop;
 using SonicScrewdriver.Media;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -166,6 +167,7 @@ public partial class FlyoutWindow : Window
                 if (index != i && i < Devices.Count) Devices.Move(index, i); // default device first
             }
         }
+        RefreshOtherOutputs();
         RefreshMicrophone();
         EmptyText.Visibility = Devices.All(d => d.Apps.Count == 0) ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -186,6 +188,24 @@ public partial class FlyoutWindow : Window
         if (!_mic.Dragging) RefreshOtherMicrophones();
     }
 
+    private bool _otherOutputsOpen;
+
+    /// <summary>Only the default output shows in full; the others sit behind a link, like the other microphones.</summary>
+    private void RefreshOtherOutputs()
+    {
+        var hasDefault = Devices.Any(d => d.IsDefault);
+        var others = hasDefault ? Devices.Count(d => !d.IsDefault) : 0;
+        foreach (var d in Devices) d.Collapsed = hasDefault && !d.IsDefault && !_otherOutputsOpen;
+        OtherOutputsToggle.Visibility = others > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OtherOutputsToggle.Content = (_otherOutputsOpen ? "\u25BE " : "\u25B8 ") + (others == 1 ? Loc.T("1 other output") : Loc.F("{0} other outputs", others));
+    }
+
+    private void OtherOutputsToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _otherOutputsOpen = !_otherOutputsOpen;
+        RefreshOtherOutputs();
+    }
+
     private bool _otherMicsOpen;
 
     /// <summary>Lists the active microphones that are not the default one; the list stays collapsed to the default microphone when there are none.</summary>
@@ -201,7 +221,7 @@ public partial class FlyoutWindow : Window
         }
         OtherMics.Visibility = _otherMics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         OtherMicsList.Visibility = _otherMicsOpen && _otherMics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        OtherMicsToggle.Content = (_otherMicsOpen ? "\u25BE " : "\u25B8 ") + (_otherMics.Count == 1 ? "1 other microphone" : $"{_otherMics.Count} other microphones");
+        OtherMicsToggle.Content = (_otherMicsOpen ? "\u25BE " : "\u25B8 ") + (_otherMics.Count == 1 ? Loc.T("1 other microphone") : Loc.F("{0} other microphones", _otherMics.Count));
     }
 
     private readonly ObservableCollection<MicChoice> _otherMics = new();
@@ -242,19 +262,19 @@ public partial class FlyoutWindow : Window
         if (sender is not FrameworkElement { DataContext: AppVolumeViewModel app, ContextMenu: { } menu }) return;
         menu.Items.Clear();
         var pids = _audio.GetProcessIds(app.ExeName);
-        var routed = pids.Select(AudioPolicy.GetAppDevice).FirstOrDefault(id => id is not null);
+        var routed = pids.Select(pid => AudioPolicy.GetAppDevice(pid)).FirstOrDefault(id => id is not null);
 
         var settings = _settings();
         var isPinned = settings.PinnedApps.Contains(app.ExeName, StringComparer.OrdinalIgnoreCase);
-        var pin = new MenuItem { Header = isPinned ? "Unpin from the top" : "Pin to top" };
+        var pin = new MenuItem { Header = isPinned ? Loc.T("Unpin from the top") : Loc.T("Pin to top") };
         pin.Click += (_, _) => SetPinned(app.ExeName, !isPinned);
         menu.Items.Add(pin);
-        var hide = new MenuItem { Header = "Hide from the mixer", ToolTip = "It keeps working with shortcuts. Show it again in Settings." };
+        var hide = new MenuItem { Header = Loc.T("Hide from the mixer"), ToolTip = Loc.T("It keeps working with shortcuts. Show it again in Settings.") };
         hide.Click += (_, _) => HideApp(app.ExeName);
         menu.Items.Add(hide);
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = $"Play {app.DisplayName} on", IsEnabled = false });
-        var follow = new MenuItem { Header = "Default device", IsCheckable = true, IsChecked = routed is null };
+        menu.Items.Add(new MenuItem { Header = Loc.F("Play {0} on", app.DisplayName), IsEnabled = false });
+        var follow = new MenuItem { Header = Loc.T("Default device"), IsCheckable = true, IsChecked = routed is null };
         follow.Click += (_, _) => Route(pids, null);
         menu.Items.Add(follow);
         menu.Items.Add(new Separator());

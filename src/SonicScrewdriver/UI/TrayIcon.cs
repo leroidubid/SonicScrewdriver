@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using SonicScrewdriver.Interop;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -112,7 +113,7 @@ public sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(NIM_MODIFY, ref data);
     }
 
-    private const string CompetitiveLine = "Competitive mode: shortcuts off";
+    private static string CompetitiveLine => Loc.T("Competitive mode: shortcuts off");
 
     private IReadOnlyList<string> ActiveLines => _competitive ? new[] { CompetitiveLine } : _shortcuts;
 
@@ -215,7 +216,7 @@ public sealed class TrayIcon : IDisposable
         }
         // The cursor sits on the taskbar: the menu is placed inside the work area of that monitor.
         var (cursor, work) = MonitorArea.AtCursor();
-        _menu.ShowAt(cursor, work, DefaultDeviceName?.Invoke() ?? "none", ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText);
+        _menu.ShowAt(cursor, work, DefaultDeviceName?.Invoke() ?? Loc.T("none"), ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText);
     }
 
     // --- Mouse wheel over the icon -------------------------------------------------------------
@@ -340,6 +341,7 @@ public sealed class TrayIcon : IDisposable
                 px[i + 1] = (byte)(ng * a / 255);
                 px[i] = (byte)(nb * a / 255);
             }
+            if (grey) Strike(px, w, h); // grey alone is not enough for everyone: a slash marks the muted state too
             var color = CreateBitmap(w, h, 1, 32, px);
             var mask = CreateBitmap(w, h, 1, 1, new byte[(w + 15) / 16 * 2 * h]);
             try
@@ -354,6 +356,25 @@ public sealed class TrayIcon : IDisposable
             }
         }
         catch { return IntPtr.Zero; }
+    }
+
+    /// <summary>A light diagonal slash with a dark edge across a premultiplied BGRA image (the "muted" mark).</summary>
+    private static void Strike(byte[] px, int w, int h)
+    {
+        var half = Math.Max(1.0, Math.Min(w, h) / 12.0); // half thickness of the light line
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+            {
+                // distance to the anti-diagonal from the top-right to the bottom-left corner
+                var d = Math.Abs(x + y - (w - 1)) / Math.Sqrt(2);
+                byte v;
+                if (d <= half) v = 245;
+                else if (d <= half + 1.2) v = 25;
+                else continue;
+                var i = (y * w + x) * 4;
+                px[i] = px[i + 1] = px[i + 2] = v;
+                px[i + 3] = 255;
+            }
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
