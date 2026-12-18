@@ -180,9 +180,42 @@ public partial class FlyoutWindow : Window
             MicSection.Visibility = Visibility.Collapsed;
             return;
         }
-        if (_mic is null) { _mic = new MicViewModel(mic); MicSection.DataContext = _mic; }
+        if (_mic is null) { _mic = new MicViewModel(mic); MicRow.DataContext = _mic; }
         else _mic.Sync();
         MicSection.Visibility = Visibility.Visible;
+        if (!_mic.Dragging) RefreshOtherMicrophones();
+    }
+
+    private bool _otherMicsOpen;
+
+    /// <summary>Lists the active microphones that are not the default one; the list stays collapsed to the default microphone when there are none.</summary>
+    private void RefreshOtherMicrophones()
+    {
+        var others = MicChoice.Others();
+        var same = others.Count == _otherMics.Count && others.Zip(_otherMics).All(p => p.First.Id == p.Second.Id && p.First.Name == p.Second.Name);
+        if (!same)
+        {
+            _otherMics.Clear();
+            foreach (var o in others) _otherMics.Add(o);
+            OtherMicsList.ItemsSource = _otherMics;
+        }
+        OtherMics.Visibility = _otherMics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OtherMicsList.Visibility = _otherMicsOpen && _otherMics.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        OtherMicsToggle.Content = (_otherMicsOpen ? "\u25BE " : "\u25B8 ") + (_otherMics.Count == 1 ? "1 other microphone" : $"{_otherMics.Count} other microphones");
+    }
+
+    private readonly ObservableCollection<MicChoice> _otherMics = new();
+
+    private void OtherMicsToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _otherMicsOpen = !_otherMicsOpen;
+        RefreshOtherMicrophones();
+    }
+
+    private void SetDefaultMic_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: MicChoice mic }) AudioPolicy.SetDefaultDevice(mic.Id);
+        // The default-device notification refreshes the mixer.
     }
 
     /// <summary>The microphone changed (from anywhere): refresh while the mixer is open. UI thread.</summary>
