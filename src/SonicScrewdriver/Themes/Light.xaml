@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light panels, dark text; accent and borders chosen for WCAG AA contrast (text 4.5:1, controls 3:1). -->
+    <SolidColorBrush x:Key="BgBrush" Color="#F2FAFAFB"/>
+    <SolidColorBrush x:Key="WindowBgBrush" Color="#F3F3F5"/>
+    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DeviceRowBrush" Color="#0F000000"/>
+    <SolidColorBrush x:Key="AppRowBrush" Color="#08000000"/>
+    <SolidColorBrush x:Key="PlayingBrush" Color="#10000000"/>
+    <SolidColorBrush x:Key="FgBrush" Color="#1A1A1A"/>
+    <SolidColorBrush x:Key="SubtleBrush" Color="#595959"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0060C0"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#33000000"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#B3261E"/>
+    <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#767676"/>
+    <SolidColorBrush x:Key="FieldHoverBrush" Color="#404040"/>
+    <SolidColorBrush x:Key="RowBrush" Color="#EEEEF1"/>
+    <SolidColorBrush x:Key="OsdBgBrush" Color="#F2FFFFFF"/>
+    <SolidColorBrush x:Key="OsdSubtleBrush" Color="#404040"/>
+    <SolidColorBrush x:Key="OsdTrackBrush" Color="#7A7A7A"/>
+    <SolidColorBrush x:Key="TrackBrush" Color="#7A7A7A"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#14000000"/>
+    <SolidColorBrush x:Key="PressedBrush" Color="#26000000"/>
+    <SolidColorBrush x:Key="SoftHoverBrush" Color="#0D000000"/>
+    <SolidColorBrush x:Key="SelectedBrush" Color="#1F000000"/>
+    <SolidColorBrush x:Key="ButtonBrush" Color="#E2E2E7"/>
+    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#767676"/>
+    <SolidColorBrush x:Key="SwitchOffBrush" Color="#767680"/>
+    <SolidColorBrush x:Key="SwitchBorderBrush" Color="Transparent"/>
+    <SolidColorBrush x:Key="KnobBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="KnobOnBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ChipBrush" Color="#E2E2E7"/>
+    <SolidColorBrush x:Key="ChipHoverBrush" Color="#D2D2D8"/>
+    <SolidColorBrush x:Key="ChipBorderBrush" Color="#767676"/>
+    <SolidColorBrush x:Key="PopupBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#66000000"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="FocusBrush" Color="#000000"/>
+    <!-- Outline of buttons (0 = none in the dark theme) -->
+    <Thickness x:Key="ControlBorderThickness">1</Thickness>
+</ResourceDictionary>

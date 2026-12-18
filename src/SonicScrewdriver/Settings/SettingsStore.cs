@@ -68,6 +68,7 @@ public sealed class SettingsStore
         s.HiddenApps = AppSettings.SanitizeExeList(s.HiddenApps);
         if (s.CollapsedCards is not null) s.CollapsedCards = AppSettings.SanitizeCardList(s.CollapsedCards);
         s.Language = AppSettings.SanitizeLanguage(s.Language);
+        s.Theme = AppSettings.SanitizeTheme(s.Theme);
         s.PinnedApps = AppSettings.SanitizeExeList(s.PinnedApps).Where(p => !s.HiddenApps.Contains(p)).ToList();
         s.FreeHotkeys = SanitizeFreeHotkeys(s.FreeHotkeys, s.CompetitiveHotkey);
         var chords = new HashSet<Input.Hotkey>(s.FreeHotkeys.Select(f => { f.TryGetHotkey(out var c); return c; }));

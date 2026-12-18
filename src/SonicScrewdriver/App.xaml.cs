@@ -184,6 +184,7 @@ public partial class App : Application
         _store = new SettingsStore(SettingsStore.DefaultPath);
         _settings = _store.Load();
         Loc.Init(_settings.Language);
+        ThemeManager.Apply(_settings.Theme); // before any window is built
         _settings.StartWithWindows = StartupRegistration.IsEnabled(); // the installer may have set it
         ProcessInfo.Minimal = _settings.CompetitiveMode; // before any session is listed
         RebuildDecider();

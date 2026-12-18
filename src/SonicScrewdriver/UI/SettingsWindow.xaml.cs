@@ -97,6 +97,7 @@ public partial class SettingsWindow : Window
         ApplyCompetitiveState();
         InitCollapse(current.CollapsedCards);
         InitLanguage(current.Language);
+        InitTheme(current.Theme);
         InitSearch();
         Loc.Translate(this); // after InitCollapse: the folded cards are remembered under their English title
         // Any edit marks the window as modified (Close becomes Cancel, the "Saved" note goes away). Text and selection
@@ -135,13 +136,13 @@ public partial class SettingsWindow : Window
         _savedTimer.Start();
     }
 
-    /// <summary>Dark title bar to match the window (Windows 10 build 18985 and later, and Windows 11; ignored otherwise).</summary>
+    /// <summary>Dark title bar to match the window (not in the light theme) (Windows 10 build 18985 and later, and Windows 11; ignored otherwise).</summary>
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
         try
         {
-            var dark = 1;
+            var dark = ThemeManager.DarkTitleBar(ThemeManager.Current) ? 1 : 0;
             DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, sizeof(int));
         }
         catch (Exception) { /* cosmetic only */ }
@@ -413,6 +414,7 @@ public partial class SettingsWindow : Window
         settings.CollapsedCards = CollapsedCards;
         settings.CheckUpdatesAtStart = UpdatesAtStartBox.IsChecked == true;
         settings.Language = LanguageBox.SelectedValue as string ?? "auto";
+        settings.Theme = AppSettings.SanitizeTheme(ThemeBox.SelectedValue as string);
         return settings;
     }
 

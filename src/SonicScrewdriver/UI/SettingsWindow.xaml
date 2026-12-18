@@ -4,17 +4,17 @@
         xmlns:ui="clr-namespace:SonicScrewdriver.UI"
         xmlns:loc="clr-namespace:SonicScrewdriver.Localization"
         Title="Sonic Screwdriver — Settings" Width="720" Height="720" MinWidth="640" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Background="#18181A" Foreground="White">
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBgBrush}" Foreground="{DynamicResource FgBrush}">
     <Window.Resources>
         <Style TargetType="TextBlock">
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{DynamicResource FgBrush}"/>
         </Style>
         <Style x:Key="CardTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
         <Style x:Key="Hint" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource SubtleBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
@@ -24,7 +24,7 @@
             <Setter Property="Margin" Value="0,14,0,0"/>
         </Style>
         <Style x:Key="ErrorText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource ErrorBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
             <Setter Property="Margin" Value="0,6,0,0"/>
         </Style>
@@ -39,10 +39,10 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <TextBlock x:Name="SavedText" Text="&#x2713; Saved" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
+                <TextBlock x:Name="SavedText" Text="&#x2713; Saved" Foreground="{DynamicResource SubtleBrush}" VerticalAlignment="Center" Margin="0,0,14,0" Visibility="Collapsed"/>
                 <Button x:Name="CancelButton" Content="Close" Style="{StaticResource FlatButton}" Padding="18,8" Margin="0,0,8,0" Click="Cancel_Click" IsCancel="True"/>
                 <Button x:Name="SaveButton" Content="Save" Style="{StaticResource FlatButton}" Padding="22,8" Margin="0,0,8,0" Click="Save_Click"/>
-                <Button x:Name="SaveExitButton" Content="Save &amp; exit" Style="{StaticResource FlatButton}" Padding="22,8" Background="{StaticResource AccentBrush}" Click="SaveExit_Click" IsDefault="True"/>
+                <Button x:Name="SaveExitButton" Content="Save &amp; exit" Style="{StaticResource FlatButton}" Padding="22,8" Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}" Click="SaveExit_Click" IsDefault="True"/>
             </StackPanel>
         </StackPanel>
 
@@ -51,7 +51,7 @@
                 <Grid Width="170" Margin="0,0,18,0" VerticalAlignment="Center">
                     <TextBox x:Name="SearchBox" Height="24" FontSize="12" Padding="8,0,24,0" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"/>
                     <TextBlock x:Name="SearchHint" Text="Search settings" Style="{StaticResource Hint}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                    <Button x:Name="SearchClearButton" Content="&#x2715;" ToolTip="Clear search" Style="{StaticResource LinkButton}" Foreground="{StaticResource SubtleBrush}"
+                    <Button x:Name="SearchClearButton" Content="&#x2715;" ToolTip="Clear search" Style="{StaticResource LinkButton}" Foreground="{DynamicResource SubtleBrush}"
                             HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" Click="SearchClear_Click"/>
                 </Grid>
                 <Button Content="Expand all" Style="{StaticResource LinkButton}" Click="ExpandAll_Click"/>
@@ -72,7 +72,7 @@
                             <ItemsControl x:Name="RowsList">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="{StaticResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,8">
+                                        <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,8">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -93,7 +93,7 @@
                                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" ToolTip="{loc:Localize 'Volume step per key press'}">
                                                     <TextBox Width="48" Height="32" HorizontalContentAlignment="Center"
                                                              Text="{Binding StepPercent, UpdateSourceTrigger=PropertyChanged}"/>
-                                                    <TextBlock Text="%" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" Margin="6,0,10,0"/>
+                                                    <TextBlock Text="%" Foreground="{DynamicResource SubtleBrush}" VerticalAlignment="Center" Margin="6,0,10,0"/>
                                                 </StackPanel>
                                                 <Button Grid.Column="3" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Localize Remove}" Width="32" Height="32"
                                                         Padding="0" Style="{StaticResource FlatButton}" Click="Remove_Click" Tag="{Binding}"/>
@@ -181,22 +181,22 @@
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                 <TextBlock Text="Lower to" Width="170" VerticalAlignment="Center"/>
                                 <TextBox x:Name="DuckToBox" Width="56" Height="32" HorizontalContentAlignment="Center" ToolTip="Percent of their level (0-100)"/>
-                                <TextBlock Text="% of their level" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="% of their level" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                 <TextBlock Text="Speaking threshold" Width="170" VerticalAlignment="Center"/>
                                 <TextBox x:Name="DuckThresholdBox" Width="56" Height="32" HorizontalContentAlignment="Center" ToolTip="Level that counts as speaking (1-50)"/>
-                                <TextBlock Text="% peak level" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="% peak level" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                 <TextBlock Text="Reaction delay" Width="170" VerticalAlignment="Center"/>
                                 <TextBox x:Name="DuckAttackBox" Width="64" Height="32" HorizontalContentAlignment="Center" ToolTip="Speech needed before lowering (0-2000 ms)"/>
-                                <TextBlock Text="ms" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="ms" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,6,0,10">
                                 <TextBlock Text="Release delay" Width="170" VerticalAlignment="Center"/>
                                 <TextBox x:Name="DuckReleaseBox" Width="64" Height="32" HorizontalContentAlignment="Center" ToolTip="Silence needed before raising again (200-10000 ms)"/>
-                                <TextBlock Text="ms" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="ms" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                             </StackPanel>
                             <StackPanel x:Name="DuckPanel"/>
                             <Button HorizontalAlignment="Left" Content="+ Add app" Style="{StaticResource FlatButton}" Click="AddDuck_Click"/>
@@ -215,22 +215,22 @@
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <TextBlock Text="Lower to" Width="170" VerticalAlignment="Center"/>
                 <TextBox x:Name="StreamToBox" Width="56" Height="32" HorizontalContentAlignment="Center" ToolTip="Percent of their level (0-100)"/>
-                <TextBlock Text="% of their level" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Text="% of their level" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <TextBlock Text="Speaking threshold" Width="170" VerticalAlignment="Center"/>
                 <TextBox x:Name="StreamThresholdBox" Width="56" Height="32" HorizontalContentAlignment="Center" ToolTip="Level that counts as speaking (1-50). Raise it if room noise triggers it."/>
-                <TextBlock Text="% peak level" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Text="% peak level" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <TextBlock Text="Reaction delay" Width="170" VerticalAlignment="Center"/>
                 <TextBox x:Name="StreamAttackBox" Width="64" Height="32" HorizontalContentAlignment="Center" ToolTip="Speech needed before lowering (0-2000 ms)"/>
-                <TextBlock Text="ms" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Text="ms" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,10">
                 <TextBlock Text="Release delay" Width="170" VerticalAlignment="Center"/>
                 <TextBox x:Name="StreamReleaseBox" Width="64" Height="32" HorizontalContentAlignment="Center" ToolTip="Silence needed before raising again (200-10000 ms)"/>
-                <TextBlock Text="ms" Foreground="{StaticResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock Text="ms" Foreground="{DynamicResource SubtleBrush}" Margin="8,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel x:Name="StreamPanel"/>
             <StackPanel Orientation="Horizontal">
@@ -430,7 +430,7 @@
                         <ItemsControl x:Name="AutoList" Margin="0,10,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{StaticResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -463,6 +463,9 @@
         <TextBlock Text="Language" Style="{StaticResource Label}"/>
         <ComboBox x:Name="LanguageBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
                   SelectedValuePath="Id"/>
+        <TextBlock Text="Theme" Style="{StaticResource Label}"/>
+        <ComboBox x:Name="ThemeBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  SelectedValuePath="Id"/>
         <TextBlock Style="{StaticResource Hint}"
                    Text="Takes effect the next time Sonic Screwdriver starts."/>
     </StackPanel>
@@ -480,9 +483,9 @@
         <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,10,0,0" Minimum="0" Maximum="100" Visibility="Collapsed"/>
         <TextBlock x:Name="UpdateStatus" Style="{StaticResource Hint}"/>
         <Border x:Name="UpdateNotesBox" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" CornerRadius="6" MaxHeight="150"
-                BorderThickness="1" BorderBrush="{StaticResource BorderBrush}">
+                BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <TextBlock x:Name="UpdateNotesText" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource FgBrush}"/>
+                <TextBlock x:Name="UpdateNotesText" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgBrush}"/>
             </ScrollViewer>
         </Border>
         <CheckBox x:Name="UpdatesAtStartBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,12,0,0"
@@ -514,7 +517,7 @@
                         <ItemsControl x:Name="HiddenList" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{StaticResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
                                         <DockPanel>
                                             <Button DockPanel.Dock="Right" Content="{loc:Localize 'Show again'}" Style="{StaticResource FlatButton}" Padding="14,6"
                                                     Click="ShowAgain_Click" Tag="{Binding}"/>

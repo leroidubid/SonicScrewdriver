@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Themes:** Settings > General > Theme: Dark (as before, default), Light, or High contrast (black and white, thick borders,
+  yellow accent, cyan keyboard focus). Applies to the settings window, flyout, on-screen display and tray menu. Takes effect
+  at the next start. Light and High contrast meet WCAG AA contrast (checked by a unit test); state is never shown by color alone.
+  Buttons also get a visible keyboard focus ring.
 - **Device notifications:** a message on screen when an audio output or input is plugged in or removed, or when the Windows
   default output or input changes. Bursts of Windows events give one message, and switches the app makes itself (device
   cycling, device priority, the microphone relay) are not reported. New switch in Settings > General (on by default); off in
