@@ -149,6 +149,9 @@ public sealed class AppSettings
     /// <summary>Language of the interface: "auto" (the Windows display language), "en" or "fr". Read at startup.</summary>
     public string Language { get; set; } = "auto";
 
+    /// <summary>Colour theme: "dark" (default), "light" or "highcontrast". Read at startup.</summary>
+    public string Theme { get; set; } = "dark";
+
     public static AppSettings CreateDefault() => new()
     {
         Bindings = { new KeyBinding(Modifiers.Ctrl, Target.Foreground, 5) },
@@ -305,6 +308,13 @@ public sealed class AppSettings
     {
         var l = (language ?? "").Trim().ToLowerInvariant();
         return l is "en" or "fr" ? l : "auto";
+    }
+
+    /// <summary>"dark", "light" or "highcontrast" (case ignored); anything else becomes "dark".</summary>
+    public static string SanitizeTheme(string? theme)
+    {
+        var t = (theme ?? "").Trim().ToLowerInvariant();
+        return t is "light" or "highcontrast" ? t : "dark";
     }
 
     /// <summary>Trimmed card titles, no empty entries, no duplicates (case ignored); order kept.</summary>

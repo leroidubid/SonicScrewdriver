@@ -30,9 +30,44 @@ public class WindowSmokeTests
 
     private static void EnsureApp()
     {
-        if (Application.Current is not null) return;
-        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SonicScrewdriver;component/UI/Theme.xaml") });
+        if (Application.Current is null)
+        {
+            var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SonicScrewdriver;component/UI/Theme.xaml") });
+        }
+        ThemeManager.Apply("dark"); // each test starts from the default theme
+    }
+
+    [Theory]
+    [InlineData("dark")]
+    [InlineData("light")]
+    [InlineData("highcontrast")]
+    public void Every_window_builds_in_every_theme_and_uses_its_colors(string theme)
+    {
+        var (settingsBg, flyoutBg, accent, saved) = OnSta(() =>
+        {
+            EnsureApp();
+            ThemeManager.Apply(theme);
+            var settings = AppSettings.CreateDefault();
+            settings.Theme = theme;
+            var window = new SettingsWindow(settings, new FakeAudio());
+            _ = new TrayMenuWindow();
+            _ = new OsdWindow();
+            _ = new FlyoutWindow(new FakeAudio(), AppSettings.CreateDefault, () => { }, new FakeMedia(), () => null);
+            var chosen = ((ComboBox)window.FindName("ThemeBox")).SelectedValue as string;
+            return (((System.Windows.Media.SolidColorBrush)window.Background).Color, ((System.Windows.Media.SolidColorBrush)Application.Current.FindResource("BgBrush")).Color,
+                    ((System.Windows.Media.SolidColorBrush)Application.Current.FindResource("AccentBrush")).Color, chosen);
+        });
+        Assert.Equal(theme, saved);
+        var (wantBg, wantAccent) = theme switch
+        {
+            "light" => ("#FFF3F3F5", "#FF0060C0"),
+            "highcontrast" => ("#FF000000", "#FFFFFF00"),
+            _ => ("#FF18181A", "#FF0A84FF"),
+        };
+        Assert.Equal(wantBg, settingsBg.ToString());
+        Assert.Equal(wantAccent, accent.ToString());
+        Assert.Equal(theme == "dark" ? "#F21F1F1F" : theme == "light" ? "#F2FAFAFB" : "#FF000000", flyoutBg.ToString());
     }
 
     [Fact]

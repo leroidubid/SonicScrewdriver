@@ -6,23 +6,23 @@
         Title="Sonic Screwdriver" Width="360" SizeToContent="Height" MaxHeight="720"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True">
-    <Border CornerRadius="8" Background="{StaticResource BgBrush}" BorderBrush="{StaticResource BorderBrush}"
+    <Border CornerRadius="8" Background="{DynamicResource BgBrush}" BorderBrush="{DynamicResource BorderBrush}"
             BorderThickness="1" Padding="14,10">
         <DockPanel>
             <TextBlock DockPanel.Dock="Bottom" x:Name="EmptyText" Text="{loc:Localize 'No application is playing sound.'}"
-                       Foreground="{StaticResource SubtleBrush}" Margin="0,8,0,2" Visibility="Collapsed"/>
+                       Foreground="{DynamicResource SubtleBrush}" Margin="0,8,0,2" Visibility="Collapsed"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel>
                 <!-- Section header: outputs -->
                 <StackPanel Orientation="Horizontal" Margin="2,2,0,0">
-                    <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBlock Text="{loc:Localize 'SPEAKERS AND HEADPHONES'}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="{loc:Localize 'SPEAKERS AND HEADPHONES'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubtleBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding Devices}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type ui:DeviceViewModel}">
                             <StackPanel Margin="0,4,0,8" Visibility="{Binding Collapsed, Converter={StaticResource InverseBoolToVisibility}}">
-                              <Border Background="{StaticResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2" Margin="0,0,0,4">
+                              <Border Background="{DynamicResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2" Margin="0,0,0,4">
                                <StackPanel>
                                 <!-- Device header: name, default marker / make-default button, volume -->
                                 <DockPanel>
@@ -33,9 +33,9 @@
                                         </Button.Visibility>
                                     </Button>
                                     <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0"
-                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" ToolTip="{loc:Localize 'Default output device'}"
+                                               Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip="{loc:Localize 'Default output device'}"
                                                Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}"/>
-                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
+                                    <TextBlock Text="{Binding Name}" Foreground="{DynamicResource FgBrush}" FontSize="12"
                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <Grid Margin="0,4,0,6" Background="Transparent" ui:WheelVolume.Slider="{Binding ElementName=DeviceSlider}">
@@ -46,7 +46,7 @@
                                     </Grid.ColumnDefinitions>
                                     <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
                                     <Slider x:Name="DeviceSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
-                                    <TextBlock Grid.Column="2" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center"
+                                    <TextBlock Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                                TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
                                 </Grid>
                                </StackPanel>
@@ -55,7 +55,7 @@
                                 <ItemsControl ItemsSource="{Binding Apps}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type ui:AppVolumeViewModel}">
-                                          <Border Background="{StaticResource AppRowBrush}" CornerRadius="6" Padding="8,6,8,6" Margin="0,2">
+                                          <Border Background="{DynamicResource AppRowBrush}" CornerRadius="6" Padding="8,6,8,6" Margin="0,2">
                                             <Grid Background="Transparent" ToolTip="{Binding ExeName}"
                                                   ui:WheelVolume.Slider="{Binding ElementName=AppSlider}"
                                                   ContextMenuOpening="AppRow_ContextMenuOpening">
@@ -74,11 +74,11 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Grid Grid.RowSpan="2" Width="24" Height="24" VerticalAlignment="Center">
                                                     <TextBlock Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="18"
-                                                               Foreground="{StaticResource SubtleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                               Foreground="{DynamicResource SubtleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     <Image Source="{Binding Icon}" Width="24" Height="24"/>
                                                 </Grid>
                                                 <TextBlock Grid.Column="1" Grid.ColumnSpan="2" Margin="8,0,0,0" Text="{Binding DisplayName}"
-                                                           Foreground="{StaticResource FgBrush}" TextTrimming="CharacterEllipsis"/>
+                                                           Foreground="{DynamicResource FgBrush}" TextTrimming="CharacterEllipsis"/>
                                                 <Grid Grid.Row="1" Grid.Column="1" Margin="4,2,0,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -87,22 +87,22 @@
                                                     <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
                                                     <Slider x:Name="AppSlider" Grid.Column="1" Margin="6,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
                                                 </Grid>
-                                                <TextBlock Grid.Row="1" Grid.Column="2" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center"
+                                                <TextBlock Grid.Row="1" Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                                            TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
                                                 <!-- What the app plays, with transport buttons (only with "Show what is playing") -->
                                                 <Border Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="12,4,0,0" Padding="8,3,8,3"
-                                                        Background="{StaticResource PlayingBrush}" CornerRadius="4"
+                                                        Background="{DynamicResource PlayingBrush}" CornerRadius="4"
                                                         Visibility="{Binding HasNowPlaying, Converter={StaticResource BoolToVisibility}}">
                                                 <DockPanel>
                                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                                        <Button Content="&#xE100;" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource FgBrush}"
+                                                        <Button Content="&#xE100;" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource FgBrush}"
                                                                 Margin="6,0" Click="Previous_Click" Tag="{Binding}" ToolTip="{loc:Localize 'Previous'}"/>
-                                                        <Button Content="{Binding PlayGlyph}" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource FgBrush}"
+                                                        <Button Content="{Binding PlayGlyph}" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource FgBrush}"
                                                                 Margin="6,0" Click="PlayPause_Click" Tag="{Binding}" ToolTip="{loc:Localize 'Play / Pause'}"/>
-                                                        <Button Content="&#xE101;" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource FgBrush}"
+                                                        <Button Content="&#xE101;" Style="{StaticResource LinkButton}" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource FgBrush}"
                                                                 Margin="6,0,0,0" Click="Next_Click" Tag="{Binding}" ToolTip="{loc:Localize 'Next'}"/>
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding NowPlayingText}" Foreground="{StaticResource SubtleBrush}" FontSize="11"
+                                                    <TextBlock Text="{Binding NowPlayingText}" Foreground="{DynamicResource SubtleBrush}" FontSize="11"
                                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding NowPlayingText}"/>
                                                 </DockPanel>
                                                 </Border>
@@ -111,7 +111,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,8,0,0"/>
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8,0,0"/>
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -120,17 +120,17 @@
                         Click="OtherOutputsToggle_Click" ToolTip="{loc:Localize 'Show the other output devices'}"/>
                 <!-- Microphone section (only with "Show the microphone in the mixer") -->
                 <StackPanel x:Name="MicSection" Visibility="Collapsed">
-                  <Border Height="2" Background="{StaticResource BorderBrush}" Margin="0,6,0,8"/>
+                  <Border Height="2" Background="{DynamicResource BorderBrush}" Margin="0,6,0,8"/>
                   <StackPanel Orientation="Horizontal" Margin="2,0,0,4">
-                      <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                      <TextBlock Text="{loc:Localize 'MICROPHONE'}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center"/>
+                      <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                      <TextBlock Text="{loc:Localize 'MICROPHONE'}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SubtleBrush}" VerticalAlignment="Center"/>
                   </StackPanel>
-                  <Border x:Name="MicRow" Margin="0,0,0,4" Background="{StaticResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2">
+                  <Border x:Name="MicRow" Margin="0,0,0,4" Background="{DynamicResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2">
                     <StackPanel>
                       <DockPanel>
                         <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0"
-                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" ToolTip="{loc:Localize 'Default microphone'}"/>
-                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
+                                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" ToolTip="{loc:Localize 'Default microphone'}"/>
+                        <TextBlock Text="{Binding Name}" Foreground="{DynamicResource FgBrush}" FontSize="12"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                       </DockPanel>
                       <Grid Margin="0,4,0,6" Background="Transparent" ui:WheelVolume.Slider="{Binding ElementName=MicSlider}">
@@ -141,7 +141,7 @@
                           </Grid.ColumnDefinitions>
                           <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
                           <Slider x:Name="MicSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
-                          <TextBlock Grid.Column="2" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center"
+                          <TextBlock Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                      TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
                       </Grid>
                     </StackPanel>
@@ -153,11 +153,11 @@
                     <ItemsControl x:Name="OtherMicsList" Visibility="Collapsed">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type ui:MicChoice}">
-                          <Border Background="{StaticResource AppRowBrush}" CornerRadius="6" Padding="10,5" Margin="0,2">
+                          <Border Background="{DynamicResource AppRowBrush}" CornerRadius="6" Padding="10,5" Margin="0,2">
                             <DockPanel>
                               <Button DockPanel.Dock="Right" Content="{loc:Localize 'Set as default'}" Style="{StaticResource LinkButton}"
                                       Click="SetDefaultMic_Click" Tag="{Binding}" ToolTip="{loc:Localize 'Make this the default microphone'}"/>
-                              <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
+                              <TextBlock Text="{Binding Name}" Foreground="{DynamicResource FgBrush}" FontSize="12"
                                          TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Name}"/>
                             </DockPanel>
                           </Border>
