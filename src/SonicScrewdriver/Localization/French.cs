@@ -268,6 +268,8 @@ internal static class French
         ["Lower to"] = "Baisser à",
         ["Maximum volume per app"] = "Volume maximal par application",
         ["Quiet hours"] = "Heures calmes",
+        ["Follow Windows night light"] = "Suivre la lumière nocturne de Windows",
+        ["Night light: the cap must be between 1 and 100 %."] = "Lumière nocturne : le plafond doit être compris entre 1 et 100 %.",
         ["Limit the master volume at set hours"] = "Limiter le volume principal à certaines heures",
         ["No loud surprise at night, e.g. 23:00 to 07:00 at 30 %. Off in competitive mode."] = "Pas de mauvaise surprise la nuit, par ex. de 23:00 à 07:00 à 30 %. Désactivé en mode compétitif.",
         ["+ Add hours"] = "+ Ajouter une plage",

@@ -258,6 +258,11 @@
                   Content="Limit the master volume at set hours"/>
         <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
                    Text="No loud surprise at night, e.g. 23:00 to 07:00 at 30 %. Off in competitive mode."/>
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+            <CheckBox x:Name="QuietLightBox" Content="Follow Windows night light" VerticalAlignment="Center"/>
+            <TextBox x:Name="QuietLightCapBox" Width="48" Height="32" HorizontalContentAlignment="Center" Margin="12,0,0,0" ToolTip="Maximum master volume (1-100 %)"/>
+            <TextBlock Text="%" Foreground="{StaticResource SubtleBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
         <StackPanel x:Name="QuietPanel"/>
         <Button HorizontalAlignment="Left" Content="+ Add hours" Style="{StaticResource FlatButton}" Click="AddQuiet_Click"/>
     </StackPanel>

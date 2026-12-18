@@ -597,7 +597,7 @@ public partial class App : Application
         _limitTimer.Stop();
         _quietTimer.Stop();
         if (_settings.CompetitiveMode) return;
-        var quiet = _settings.QuietHoursEnabled && _settings.QuietHours.Count > 0;
+        var quiet = _settings.QuietHoursEnabled && (_settings.QuietHours.Count > 0 || _settings.QuietFollowNightLight);
         if (!_audio.Limits.Any && !quiet) return;
         _audio.VolumesChanged += OnLimitEvent; // the master volume notifies here too
         if (_audio.Limits.Any) _audio.SessionsChanged += OnLimitEvent;
@@ -610,7 +610,8 @@ public partial class App : Application
     private void EnforceQuietHours()
     {
         if (_settings.CompetitiveMode) return;
-        if (NightCap.Evaluate(DateTime.Now, _settings.QuietHoursEnabled, _settings.QuietHours, _audio.MasterVolume) is { } cap) _audio.MasterVolume = cap;
+        float? lightCap = _settings.QuietFollowNightLight && NightLight.IsOn() == true ? _settings.QuietNightLightCap / 100f : null; // unreadable: manual windows only
+        if (NightCap.Evaluate(DateTime.Now, _settings.QuietHoursEnabled, _settings.QuietHours, _audio.MasterVolume, lightCap) is { } cap) _audio.MasterVolume = cap;
     }
 
     // Any thread: only wakes the UI thread, which re-checks once the burst of events is over.
