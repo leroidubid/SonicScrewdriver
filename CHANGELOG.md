@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- **Settings:** each card can be folded or unfolded by clicking its title (a small chevron shows the state). Folded cards are
+  remembered between runs; all cards start open.
+
 ## [1.5.1] - 2026-12-13
 
 ### Fixed

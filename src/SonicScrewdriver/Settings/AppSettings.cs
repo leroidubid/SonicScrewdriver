@@ -38,6 +38,9 @@ public sealed class AppSettings
     /// <summary>Exe names not listed in the mixer (they keep working with shortcuts; their volume is not touched).</summary>
     public List<string> HiddenApps { get; set; } = new();
 
+    /// <summary>Titles of the settings cards the user folded; empty means every card is open.</summary>
+    public List<string> CollapsedCards { get; set; } = new();
+
     /// <summary>Output devices included in the cycle (MMDevice IDs); empty means every active device.</summary>
     public List<string> CycleDeviceIds { get; set; } = new();
 
@@ -205,6 +208,19 @@ public sealed class AppSettings
     /// <summary>The chord in canonical text, or null when it is empty, invalid or already taken (the first one wins).</summary>
     public static string? TakeChord(string? text, HashSet<Hotkey> seen) =>
         Hotkey.TryParse(text, out var chord) && seen.Add(chord) ? chord.ToString() : null;
+
+    /// <summary>Trimmed card titles, no empty entries, no duplicates (case ignored); order kept.</summary>
+    public static List<string> SanitizeCardList(IEnumerable<string>? titles)
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var result = new List<string>();
+        foreach (var t in titles ?? Array.Empty<string>())
+        {
+            var title = (t ?? "").Trim();
+            if (title.Length > 0 && title.Length <= 80 && seen.Add(title)) result.Add(title);
+        }
+        return result;
+    }
 
     /// <summary>"Spotify" / " SPOTIFY.EXE " → "spotify.exe", no empty entries, no duplicates; order kept.</summary>
     public static List<string> SanitizeExeList(IEnumerable<string>? exes)
