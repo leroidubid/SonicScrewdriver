@@ -68,6 +68,8 @@ public partial class SettingsWindow
         MicGateCableOutBox.ItemsSource = cableOuts;
         MicGateCableOutBox.SelectedValue = current.MicGateCableOutId;
         foreach (var l in current.MaxVolumes) AddLimitRow(l);
+        QuietHoursBox.IsChecked = current.QuietHoursEnabled;
+        foreach (var w in current.QuietHours) AddQuietRow(w);
         InitProfiles(current);
         InitDucking(current);
         InitStreamer(current);
@@ -110,7 +112,28 @@ public partial class SettingsWindow
         ReadPriority(s);
         s.RoutingRules = ReadRouting();
         s.NowPlayingInMixer = NowPlayingBox.IsChecked == true;
+        s.QuietHoursEnabled = QuietHoursBox.IsChecked == true;
+        s.QuietHours = _quietRows.Select(r => new QuietWindow(r.Start.Text.Trim(), r.End.Text.Trim(), int.TryParse(r.Cap.Text, out var c) ? c : 0)).ToList();
         s.MaxVolumes = _limitRows.Select(r => new AppLimit(BindingRowViewModel.ExeFromLabel(r.Exe.Text ?? ""), int.TryParse(r.Percent.Text, out var p) ? p : 0)).ToList();
+    }
+
+    private sealed record QuietRow(TextBox Start, TextBox End, TextBox Cap);
+    private readonly List<QuietRow> _quietRows = new();
+
+    private void AddQuiet_Click(object sender, RoutedEventArgs e) => AddQuietRow(null);
+
+    private void AddQuietRow(QuietWindow? window)
+    {
+        TextBox Box(string text, int width, string tip) => new() { Width = width, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = text, ToolTip = tip, Margin = new Thickness(6, 0, 0, 0) };
+        TextBlock Label(string text) => new() { Text = text, Foreground = (System.Windows.Media.Brush)FindResource("SubtleBrush"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        var start = Box(window?.Start ?? "23:00", 56, Loc.T("Start time, e.g. 23:00"));
+        var end = Box(window?.End ?? "07:00", 56, Loc.T("End time, e.g. 07:00"));
+        var cap = Box((window?.CapPercent ?? 30).ToString(), 48, Loc.T("Maximum master volume (1-100 %)"));
+        start.HorizontalAlignment = HorizontalAlignment.Left;
+        start.Margin = new Thickness(0);
+        var row = new QuietRow(start, end, cap);
+        RemovableRow(QuietPanel, () => _quietRows.Remove(row), start, Label(Loc.T("to")), end, Label(Loc.T("max")), cap, Label("%"));
+        _quietRows.Add(row);
     }
 
     private IEnumerable<string> ExtraErrors() => Enumerable.Empty<string>();

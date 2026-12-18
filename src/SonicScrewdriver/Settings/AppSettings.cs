@@ -56,6 +56,10 @@ public sealed class AppSettings
     /// <summary>Maximum volume per app (1-100 %), applied to the sliders, shortcuts and commands; an app that goes above it is brought back.</summary>
     public List<AppLimit> MaxVolumes { get; set; } = new();
 
+    /// <summary>Quiet hours: during each window the master volume never goes above its cap. Off in competitive mode.</summary>
+    public bool QuietHoursEnabled { get; set; }
+    public List<QuietWindow> QuietHours { get; set; } = new();
+
     /// <summary>Named sets of volumes, applied from the tray menu, a shortcut, the command line or when a program starts.</summary>
     public List<VolumeProfile> Profiles { get; set; } = new();
 
@@ -206,6 +210,14 @@ public sealed class AppSettings
             if (exe.Length == 0) errors.Add(Loc.F("{0}: enter an app name, e.g. chrome.exe.", label));
             else if (!limited.Add(exe)) errors.Add(Loc.F("{0}: {1} is already in the list.", label, exe));
             if (MaxVolumes[i]?.Percent is null or < 1 or > 100) errors.Add(Loc.F("{0}: the maximum must be between 1 and 100 %.", label));
+        }
+        for (var i = 0; i < QuietHours.Count; i++)
+        {
+            var w = QuietHours[i];
+            var label = Loc.F("Quiet hours, row {0}", i + 1);
+            if (!Audio.NightCap.TryParseTime(w?.Start, out var from) || !Audio.NightCap.TryParseTime(w?.End, out var to)) errors.Add(Loc.F("{0}: times must look like 23:00.", label));
+            else if (from == to) errors.Add(Loc.F("{0}: start and end must differ.", label));
+            if (w?.CapPercent is null or < 1 or > 100) errors.Add(Loc.F("{0}: the cap must be between 1 and 100 %.", label));
         }
         var profileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < Profiles.Count; i++)
