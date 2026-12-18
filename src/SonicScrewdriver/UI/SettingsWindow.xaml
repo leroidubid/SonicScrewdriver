@@ -474,6 +474,19 @@
 
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
+                        <TextBlock Text="Backup" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Move your settings to another PC or keep a copy. Importing fills this window: check it, then press Save."/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="ExportButton" Content="Export settings…" Style="{StaticResource FlatButton}" Padding="14,6" Click="Export_Click"/>
+                            <Button x:Name="ImportButton" Content="Import settings…" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="Import_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="BackupStatus" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
                         <TextBlock Text="Hidden apps" Style="{StaticResource CardTitle}"/>
                         <TextBlock Style="{StaticResource Hint}"
                                    Text="Apps hidden from the mixer. They keep working with shortcuts."/>

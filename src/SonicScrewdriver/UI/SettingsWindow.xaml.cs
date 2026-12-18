@@ -44,7 +44,7 @@ public partial class SettingsWindow : Window
     /// <summary>Active output devices with a checkbox: included in the Output device cycle.</summary>
     public List<CycleDeviceItem> CycleDevices { get; }
 
-    public SettingsWindow(AppSettings current, IAudioSessionService audio, Func<Hotkey, bool>? hotkeyAvailable = null, Update.ReleaseInfo? knownUpdate = null)
+    public SettingsWindow(AppSettings current, IAudioSessionService audio, Func<Hotkey, bool>? hotkeyAvailable = null, Update.ReleaseInfo? knownUpdate = null, bool imported = false)
     {
         InitializeComponent();
         _hotkeyAvailable = hotkeyAvailable;
@@ -103,11 +103,16 @@ public partial class SettingsWindow : Window
         AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } and not TabControl) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
         {
-            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == CheckUpdateButton || b == InstallUpdateButton)) return;
+            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == CheckUpdateButton || b == InstallUpdateButton || b == ExportButton || b == ImportButton)) return;
             MarkDirty();
         }));
         _savedTimer.Tick += (_, _) => { _savedTimer.Stop(); SavedText.Visibility = Visibility.Collapsed; };
         Closed += (_, _) => _savedTimer.Stop();
+        if (imported)
+        {
+            MarkDirty(); // nothing is saved until the user presses Save
+            BackupStatus.Text = Loc.T("Settings loaded from the file. Review them, then press Save.");
+        }
     }
 
     private readonly System.Windows.Threading.DispatcherTimer _savedTimer = new() { Interval = TimeSpan.FromSeconds(2.5) };
@@ -369,6 +374,23 @@ public partial class SettingsWindow : Window
     /// <summary>Reads the window, validates it and raises <see cref="Saved"/>. False (window stays open) when there are errors.</summary>
     private bool Commit()
     {
+        var settings = BuildSettings();
+        var errors = ValidateSettings(settings);
+        ErrorList.ItemsSource = errors;
+        if (errors.Count > 0) return false;
+        Saved?.Invoke(settings);
+        // Later saves compare with this state: the live competitive mode wins again unless the box is changed once more
+        // (the box shows what was applied), and an app shown again is not shown again (nor re-shown after being hidden
+        // anew from the mixer) by the next save.
+        _competitive.Saved(settings.CompetitiveMode);
+        if (CompetitiveBox.IsChecked != settings.CompetitiveMode) CompetitiveBox.IsChecked = settings.CompetitiveMode;
+        ShownAgain.Clear();
+        return true;
+    }
+
+    /// <summary>The settings as the window shows them now (not validated).</summary>
+    private AppSettings BuildSettings()
+    {
         var settings = new AppSettings
         {
             Bindings = _rows.Select(r => r.ToBinding()).ToList(),
@@ -388,20 +410,16 @@ public partial class SettingsWindow : Window
         settings.CollapsedCards = CollapsedCards;
         settings.CheckUpdatesAtStart = UpdatesAtStartBox.IsChecked == true;
         settings.Language = LanguageBox.SelectedValue as string ?? "auto";
+        return settings;
+    }
+
+    private List<string> ValidateSettings(AppSettings settings)
+    {
         var errors = settings.Validate().ToList();
         errors.AddRange(ExtraErrors());
         if (CycleDevices.Count > 0 && CycleDevices.All(d => !d.Included))
             errors.Add(Loc.T("Select at least one output device to cycle through."));
-        ErrorList.ItemsSource = errors;
-        if (errors.Count > 0) return false;
-        Saved?.Invoke(settings);
-        // Later saves compare with this state: the live competitive mode wins again unless the box is changed once more
-        // (the box shows what was applied), and an app shown again is not shown again (nor re-shown after being hidden
-        // anew from the mixer) by the next save.
-        _competitive.Saved(settings.CompetitiveMode);
-        if (CompetitiveBox.IsChecked != settings.CompetitiveMode) CompetitiveBox.IsChecked = settings.CompetitiveMode;
-        ShownAgain.Clear();
-        return true;
+        return errors;
     }
 }
 
