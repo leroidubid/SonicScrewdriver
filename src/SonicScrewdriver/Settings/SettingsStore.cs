@@ -6,7 +6,7 @@ namespace SonicScrewdriver.Settings;
 
 public sealed class SettingsStore
 {
-    private static readonly JsonSerializerOptions Options = new()
+    internal static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() },
@@ -39,42 +39,7 @@ public sealed class SettingsStore
         {
             var s = JsonSerializer.Deserialize<AppSettings>(json, Options);
             if (s is null) throw new JsonException("empty");
-            s.Bindings ??= AppSettings.CreateDefault().Bindings;
-            s.Bindings = Sanitize(s.Bindings);
-            s.CycleDeviceIds ??= new List<string>();
-            s.AutoPrograms = SanitizePrograms(s.AutoPrograms);
-            s.KeyRemaps = SanitizeRemaps(s.KeyRemaps);
-            s.HiddenApps = AppSettings.SanitizeExeList(s.HiddenApps);
-            if (s.CollapsedCards is not null) s.CollapsedCards = AppSettings.SanitizeCardList(s.CollapsedCards);
-            s.Language = AppSettings.SanitizeLanguage(s.Language);
-            s.PinnedApps = AppSettings.SanitizeExeList(s.PinnedApps).Where(p => !s.HiddenApps.Contains(p)).ToList();
-            s.FreeHotkeys = SanitizeFreeHotkeys(s.FreeHotkeys, s.CompetitiveHotkey);
-            var chords = new HashSet<Input.Hotkey>(s.FreeHotkeys.Select(f => { f.TryGetHotkey(out var c); return c; }));
-            if (Input.Hotkey.TryParse(s.CompetitiveHotkey, out var modeChord)) chords.Add(modeChord);
-            s.MaxVolumes = SanitizeLimits(s.MaxVolumes);
-            s.QuietHours = Audio.NightCap.Sanitize(s.QuietHours);
-            s.RoutingRules = SanitizeRouting(s.RoutingRules);
-            s.DevicePriority = SanitizeDevices(s.DevicePriority);
-            s.MuteAllHotkey = AppSettings.TakeChord(s.MuteAllHotkey, chords, allowBare: true);
-            s.Ducking = DuckingSettings.Sanitize(s.Ducking);
-            s.Streamer = StreamerSettings.Sanitize(s.Streamer);
-            s.MicMuteHotkey = AppSettings.TakeChord(s.MicMuteHotkey, chords, allowBare: true);
-            s.MicGateHotkey = AppSettings.TakeChord(s.MicGateHotkey, chords, allowBare: true);
-            s.MicGateDeviceId = (s.MicGateDeviceId ?? "").Trim();
-            s.MicGateDeviceName = (s.MicGateDeviceName ?? "").Trim();
-            s.MicGateSourceId = (s.MicGateSourceId ?? "").Trim();
-            s.MicGateSourceName = (s.MicGateSourceName ?? "").Trim();
-            s.MicGateTargetExe = Bindings.Target.NormalizeExe(s.MicGateTargetExe ?? "");
-            s.MicGateCableOutId = (s.MicGateCableOutId ?? "").Trim();
-            s.MicGateCableOutName = (s.MicGateCableOutName ?? "").Trim();
-            s.MicGateTargetCableId = (s.MicGateTargetCableId ?? "").Trim();
-            s.MicGateTargetCableName = (s.MicGateTargetCableName ?? "").Trim();
-            s.MicGateTargetMicId = (s.MicGateTargetMicId ?? "").Trim();
-            s.MicGateTargetMicName = (s.MicGateTargetMicName ?? "").Trim();
-            s.MicRelayEnabled ??= !string.IsNullOrEmpty(s.MicGateHotkey);
-            s.Profiles = VolumeProfile.Sanitize(s.Profiles, chords);
-            s.CompetitiveHotkey =Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) ? hotkey.ToString() : null;
-            return s;
+            return Normalize(s);
         }
         catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
         {
@@ -87,6 +52,50 @@ public sealed class SettingsStore
             RecoveredFromCorruption = true;
             return AppSettings.CreateDefault();
         }
+    }
+
+    /// <summary>
+    /// Makes a freshly parsed object safe: defaults for missing parts, normalized names, clamped numbers, duplicate chords dropped.
+    /// Shared by loading the settings file and by importing a file (<see cref="SettingsTransfer"/>).
+    /// </summary>
+    internal static AppSettings Normalize(AppSettings s)
+    {
+        s.Bindings ??= AppSettings.CreateDefault().Bindings;
+        s.Bindings = Sanitize(s.Bindings);
+        s.CycleDeviceIds ??= new List<string>();
+        s.AutoPrograms = SanitizePrograms(s.AutoPrograms);
+        s.KeyRemaps = SanitizeRemaps(s.KeyRemaps);
+        s.HiddenApps = AppSettings.SanitizeExeList(s.HiddenApps);
+        if (s.CollapsedCards is not null) s.CollapsedCards = AppSettings.SanitizeCardList(s.CollapsedCards);
+        s.Language = AppSettings.SanitizeLanguage(s.Language);
+        s.PinnedApps = AppSettings.SanitizeExeList(s.PinnedApps).Where(p => !s.HiddenApps.Contains(p)).ToList();
+        s.FreeHotkeys = SanitizeFreeHotkeys(s.FreeHotkeys, s.CompetitiveHotkey);
+        var chords = new HashSet<Input.Hotkey>(s.FreeHotkeys.Select(f => { f.TryGetHotkey(out var c); return c; }));
+        if (Input.Hotkey.TryParse(s.CompetitiveHotkey, out var modeChord)) chords.Add(modeChord);
+        s.MaxVolumes = SanitizeLimits(s.MaxVolumes);
+        s.QuietHours = Audio.NightCap.Sanitize(s.QuietHours);
+        s.RoutingRules = SanitizeRouting(s.RoutingRules);
+        s.DevicePriority = SanitizeDevices(s.DevicePriority);
+        s.MuteAllHotkey = AppSettings.TakeChord(s.MuteAllHotkey, chords, allowBare: true);
+        s.Ducking = DuckingSettings.Sanitize(s.Ducking);
+        s.Streamer = StreamerSettings.Sanitize(s.Streamer);
+        s.MicMuteHotkey = AppSettings.TakeChord(s.MicMuteHotkey, chords, allowBare: true);
+        s.MicGateHotkey = AppSettings.TakeChord(s.MicGateHotkey, chords, allowBare: true);
+        s.MicGateDeviceId = (s.MicGateDeviceId ?? "").Trim();
+        s.MicGateDeviceName = (s.MicGateDeviceName ?? "").Trim();
+        s.MicGateSourceId = (s.MicGateSourceId ?? "").Trim();
+        s.MicGateSourceName = (s.MicGateSourceName ?? "").Trim();
+        s.MicGateTargetExe = Bindings.Target.NormalizeExe(s.MicGateTargetExe ?? "");
+        s.MicGateCableOutId = (s.MicGateCableOutId ?? "").Trim();
+        s.MicGateCableOutName = (s.MicGateCableOutName ?? "").Trim();
+        s.MicGateTargetCableId = (s.MicGateTargetCableId ?? "").Trim();
+        s.MicGateTargetCableName = (s.MicGateTargetCableName ?? "").Trim();
+        s.MicGateTargetMicId = (s.MicGateTargetMicId ?? "").Trim();
+        s.MicGateTargetMicName = (s.MicGateTargetMicName ?? "").Trim();
+        s.MicRelayEnabled ??= !string.IsNullOrEmpty(s.MicGateHotkey);
+        s.Profiles = VolumeProfile.Sanitize(s.Profiles, chords);
+        s.CompetitiveHotkey =Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) ? hotkey.ToString() : null;
+        return s;
     }
 
     /// <summary>

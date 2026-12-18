@@ -18,6 +18,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Quiet hours:** Settings > Audio. Set one or more time windows (e.g. 23:00 to 07:00, a window may cross midnight)
   with a cap in %. During a window the Windows master volume is brought down to the cap when it is above it, and stays
   at or under it if you raise it. Outside the windows nothing is touched. Off in competitive mode.
+- **Backup:** new card in Settings > General with **Export settings** and **Import settings**. Export writes the
+  settings as a JSON file (the same format as `settings.json`, without the skipped update version or the folded
+  cards). Import checks the file like the app does at start, refuses one that is not valid, and otherwise opens the
+  window filled with it: nothing is saved until you press Save.
 - **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
   validation messages and the command line messages are translated. New **Language** choice in Settings > General:
   Automatic (follows the Windows display language, the default), English or Français; it applies at the next start.

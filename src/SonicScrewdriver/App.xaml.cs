@@ -795,22 +795,37 @@ public partial class App : Application
             catch (Exception ex) { ErrorLog.Default.Write("Shortcut action", ex); }
         });
 
-    private void OpenSettings()
+    private void OpenSettings(AppSettings? imported = null)
     {
         if (_settingsWindow is { IsLoaded: true })
         {
             _settingsWindow.Activate();
             return;
         }
-        _settingsWindow = new SettingsWindow(_settings, _audio, _hotkeys.IsAvailable, _availableUpdate);
+        // An import keeps what belongs to this installation; its mixer lists (hidden and pinned apps) are used by the first save.
+        List<string>? importedHidden = null, importedPinned = null;
+        if (imported is not null)
+        {
+            importedHidden = imported.HiddenApps;
+            importedPinned = imported.PinnedApps;
+            imported.CollapsedCards = _settings.CollapsedCards;
+            imported.SkippedUpdateVersion = _settings.SkippedUpdateVersion;
+        }
+        _settingsWindow = new SettingsWindow(imported ?? _settings, _audio, _hotkeys.IsAvailable, _availableUpdate, imported is not null);
+        _settingsWindow.ImportRequested += s =>
+        {
+            _settingsWindow!.Close();
+            OpenSettings(s);
+        };
         _settingsWindow.Saved += s =>
         {
             if (!_settingsWindow.CompetitiveModeEdited) s.CompetitiveMode = _settings.CompetitiveMode; // keep a toggle made while the window was open
             var modeChanged = s.CompetitiveMode != _settings.CompetitiveMode;
             if (_settingsWindow!.CompetitiveModeEdited) _autoMode.UserChanged(s.CompetitiveMode);
-            s.PinnedApps = _settings.PinnedApps; // changed from the mixer, not from this window
+            s.PinnedApps = importedPinned ?? _settings.PinnedApps; // changed from the mixer, not from this window
             s.SkippedUpdateVersion = _settings.SkippedUpdateVersion; // set by the Skip button, saved at once
-            s.HiddenApps = _settings.HiddenApps.Except(_settingsWindow.ShownAgain, StringComparer.OrdinalIgnoreCase).ToList();
+            s.HiddenApps = (importedHidden ?? _settings.HiddenApps).Except(_settingsWindow.ShownAgain, StringComparer.OrdinalIgnoreCase).ToList();
+            importedHidden = importedPinned = null; // later saves follow the mixer again
             _settings = s;
             RebuildDecider();
             _dispatcher.CycleDeviceIds = s.CycleDeviceIds;
