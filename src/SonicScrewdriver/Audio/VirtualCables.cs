@@ -12,7 +12,16 @@ public static class VirtualCables
         !string.IsNullOrEmpty(name) && Markers.Any(m => name.Contains(m, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Pure: how many of these input devices are virtual cable outputs. Two or more allow the swap mode.</summary>
-    public static int CountCableOutputs(IEnumerable<string?> captureNames) => captureNames.Count(IsVirtualCableName);
+    public static int CountCableOutputs(IEnumerable<string?> captureNames) =>
+        captureNames.Count(n => IsVirtualCableName(n) && IsCableOutput(n));
+
+    /// <summary>
+    /// Voicemeeter Banana and Potato list a dozen recording devices ("Voicemeeter Out A1..A5, B1..B3"), but only B1 and B2 can be a
+    /// cable of their own (see <see cref="VoicemeeterSetup"/>): the others do not count. The older single outputs and VB-Cable count as before.
+    /// </summary>
+    private static bool IsCableOutput(string? name) =>
+        name is null || !name.StartsWith("Voicemeeter Out ", StringComparison.OrdinalIgnoreCase)
+        || RelayDevices.Classify(name, capture: true).Kind == RelayDevices.Kind.Cable;
 
     /// <summary>True when at least two virtual cables are installed (Voicemeeter, or VB-Cable A+B): the swap mode needs two.</summary>
     public static bool HasSeveralCables() => CountCableOutputs(CaptureDevices.List().Select(d => d.Name)) >= 2;

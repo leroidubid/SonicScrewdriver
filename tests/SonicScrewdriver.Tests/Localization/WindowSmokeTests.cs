@@ -127,4 +127,19 @@ public class WindowSmokeTests
         });
         Assert.Equal("Sonic Screwdriver — Settings", title);
     }
+
+    [Fact]
+    public void Relay_card_offers_the_voicemeeter_button_only_when_it_is_installed()
+    {
+        var (visible, text) = OnSta(() =>
+        {
+            EnsureApp();
+            using var _ = Loc.Use("fr");
+            var window = new SettingsWindow(AppSettings.CreateDefault(), new FakeAudio());
+            var panel = (StackPanel)window.FindName("VoicemeeterPanel");
+            return (panel.Visibility == Visibility.Visible, ((Button)window.FindName("VoicemeeterSetupBtn")).Content?.ToString());
+        });
+        Assert.Equal(SonicScrewdriver.Audio.VoicemeeterRemote.IsInstalled(), visible);
+        Assert.Equal("Configurer Voicemeeter", text);
+    }
 }

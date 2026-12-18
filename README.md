@@ -61,7 +61,7 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   A second shortcut, the **microphone relay**, isolates the microphone: normally everyone hears you, and while you hold
   the shortcut only one app you chose does (or the reverse, with a second cable). It needs a virtual audio cable,
   for example [VB-Cable](https://vb-audio.com/Cable/) or [Voicemeeter](https://vb-audio.com/Voicemeeter/) (either is
-  enough); the switch is greyed out until one is installed. Your default output is refused.
+  enough; with Voicemeeter Banana or Potato, the **Set up Voicemeeter** button does all the cable setup); the switch is greyed out until one is installed. Your default output is refused.
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at

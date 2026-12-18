@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Microphone relay, Voicemeeter:** a **Set up Voicemeeter** button (Voicemeeter Banana or Potato, no VB-Cable needed) starts
+  Voicemeeter if needed, sends its virtual inputs to the B1 / B2 outputs only (nothing reaches the speakers) and fills the empty
+  relay choices. The relay lists show just "Voicemeeter cable 1 / 2" instead of a dozen Voicemeeter devices, and the swap
+  mode is offered when B1 and B2 exist.
 - **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
   validation messages and the command line messages are translated. New **Language** choice in Settings > General:
   Automatic (follows the Windows display language, the default), English or Français; it applies at the next start.

@@ -25,20 +25,9 @@ public partial class SettingsWindow
         SetupChordBox(MicBox, MicError);
         MicGateBox.Value = current.MicGateHotkey;
         SetupChordBox(MicGateBox, MicGateError);
-        var gateChoices = _deviceChoices.ToList();
-        if (current.MicGateDeviceId.Length > 0 && gateChoices.All(c => c.Id != current.MicGateDeviceId))
-            gateChoices.Add(new DeviceChoice(current.MicGateDeviceId, (current.MicGateDeviceName.Length > 0 ? current.MicGateDeviceName : current.MicGateDeviceId) + Loc.T(" (not plugged in)")));
-        var micChoices = Audio.CaptureDevices.List().Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
-        if (current.MicGateSourceId.Length > 0 && micChoices.All(c => c.Id != current.MicGateSourceId))
-            micChoices.Add(new DeviceChoice(current.MicGateSourceId, (current.MicGateSourceName.Length > 0 ? current.MicGateSourceName : current.MicGateSourceId) + Loc.T(" (not plugged in)")));
         MicGateTargetBox.ItemsSource = AutoChoices;
         MicGateTargetBox.Text = current.MicGateTargetExe;
-        MicGateSourceBox.ItemTemplate = LabelTemplate();
-        MicGateSourceBox.ItemsSource = micChoices;
-        MicGateSourceBox.SelectedValue = current.MicGateSourceId.Length > 0 ? current.MicGateSourceId : null;
-        MicGateDeviceBox.ItemTemplate = LabelTemplate();
-        MicGateDeviceBox.ItemsSource = gateChoices;
-        MicGateDeviceBox.SelectedValue = current.MicGateDeviceId.Length > 0 ? current.MicGateDeviceId : null;
+        FillRelayChoices(current);
         MicGateHoldBox.IsChecked = current.MicGateHold;
         var hasCable = Audio.VirtualCables.IsInstalled();
         MicRelayOnBox.IsChecked = hasCable && current.MicRelayEnabled == true;
@@ -48,7 +37,44 @@ public partial class SettingsWindow
         MicGateSwapBox.IsChecked = hasSeveral && current.MicGateSwap;
         MicGateSwapBox.IsEnabled = hasSeveral;
         MicGateSwapNeeds.Visibility = hasSeveral ? Visibility.Collapsed : Visibility.Visible;
-        var cableChoices = _deviceChoices.ToList();
+        VoicemeeterPanel.Visibility = Audio.VoicemeeterRemote.IsInstalled() ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var l in current.MaxVolumes) AddLimitRow(l);
+        InitProfiles(current);
+        InitDucking(current);
+        InitStreamer(current);
+        InitPriority(current);
+        InitRouting(current);
+        NowPlayingBox.IsChecked = current.NowPlayingInMixer;
+        _shortcutOnly.Add(NowPlayingBox);
+        _shortcutOnly.Add(NowPlayingHint);
+        ApplyCompetitiveState();
+    }
+
+    private static List<DeviceChoice> RelayChoices(IEnumerable<DeviceChoice> all, bool capture, params string[] keepIds) =>
+        Audio.RelayDevices.Filter(all.Select(c => (c.Id, c.Label)), capture, n => Loc.F("Voicemeeter cable {0}", n), new HashSet<string>(keepIds.Where(k => k.Length > 0)))
+            .Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
+
+    /// <summary>
+    /// Fills the relay pickers from the devices plugged in now. Voicemeeter's many endpoints are reduced to its two cables here only
+    /// (the mixer's own lists are untouched); a saved device that is gone stays listed as "not plugged in".
+    /// </summary>
+    private void FillRelayChoices(AppSettings current)
+    {
+        var render = _audioService.GetDevices().Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
+        var capture = Audio.CaptureDevices.List().Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
+        var gateChoices = RelayChoices(render, false, current.MicGateDeviceId);
+        if (current.MicGateDeviceId.Length > 0 && gateChoices.All(c => c.Id != current.MicGateDeviceId))
+            gateChoices.Add(new DeviceChoice(current.MicGateDeviceId, (current.MicGateDeviceName.Length > 0 ? current.MicGateDeviceName : current.MicGateDeviceId) + Loc.T(" (not plugged in)")));
+        var micChoices = RelayChoices(capture, true, current.MicGateSourceId, current.MicGateTargetMicId, current.MicGateCableOutId);
+        if (current.MicGateSourceId.Length > 0 && micChoices.All(c => c.Id != current.MicGateSourceId))
+            micChoices.Add(new DeviceChoice(current.MicGateSourceId, (current.MicGateSourceName.Length > 0 ? current.MicGateSourceName : current.MicGateSourceId) + Loc.T(" (not plugged in)")));
+        MicGateSourceBox.ItemTemplate = LabelTemplate();
+        MicGateSourceBox.ItemsSource = micChoices;
+        MicGateSourceBox.SelectedValue = current.MicGateSourceId.Length > 0 ? current.MicGateSourceId : null;
+        MicGateDeviceBox.ItemTemplate = LabelTemplate();
+        MicGateDeviceBox.ItemsSource = gateChoices;
+        MicGateDeviceBox.SelectedValue = current.MicGateDeviceId.Length > 0 ? current.MicGateDeviceId : null;
+        var cableChoices = RelayChoices(render, false, current.MicGateTargetCableId);
         if (current.MicGateTargetCableId.Length > 0 && cableChoices.All(c => c.Id != current.MicGateTargetCableId))
             cableChoices.Add(new DeviceChoice(current.MicGateTargetCableId, (current.MicGateTargetCableName.Length > 0 ? current.MicGateTargetCableName : current.MicGateTargetCableId) + Loc.T(" (not plugged in)")));
         var cableMics = micChoices.ToList();
@@ -67,16 +93,26 @@ public partial class SettingsWindow
         MicGateCableOutBox.ItemTemplate = LabelTemplate();
         MicGateCableOutBox.ItemsSource = cableOuts;
         MicGateCableOutBox.SelectedValue = current.MicGateCableOutId;
-        foreach (var l in current.MaxVolumes) AddLimitRow(l);
-        InitProfiles(current);
-        InitDucking(current);
-        InitStreamer(current);
-        InitPriority(current);
-        InitRouting(current);
-        NowPlayingBox.IsChecked = current.NowPlayingInMixer;
-        _shortcutOnly.Add(NowPlayingBox);
-        _shortcutOnly.Add(NowPlayingHint);
-        ApplyCompetitiveState();
+    }
+
+    /// <summary>The relay pickers' selection into the settings.</summary>
+    private void ReadRelayChoices(AppSettings s)
+    {
+        var gate = MicGateDeviceBox.SelectedItem as DeviceChoice;
+        s.MicGateDeviceId = gate?.Id ?? "";
+        s.MicGateDeviceName = (gate?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        var source = MicGateSourceBox.SelectedItem as DeviceChoice;
+        s.MicGateSourceId = source?.Id ?? "";
+        s.MicGateSourceName = (source?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        var cableOut = MicGateCableOutBox.SelectedItem as DeviceChoice;
+        s.MicGateCableOutId = cableOut?.Id ?? "";
+        s.MicGateCableOutName = s.MicGateCableOutId.Length > 0 ? (cableOut?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "") : "";
+        var cable = MicGateTargetCableBox.SelectedItem as DeviceChoice;
+        s.MicGateTargetCableId = cable?.Id ?? "";
+        s.MicGateTargetCableName = (cable?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        var cableMic = MicGateTargetMicBox.SelectedItem as DeviceChoice;
+        s.MicGateTargetMicId = cableMic?.Id ?? "";
+        s.MicGateTargetMicName = (cableMic?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
     }
 
     private void ReadExtras(AppSettings s)
@@ -84,25 +120,11 @@ public partial class SettingsWindow
         s.MuteAllHotkey = MuteAllBox.Value;
         s.MicMuteHotkey = MicBox.Value;
         s.MicGateHotkey = MicGateBox.Value;
-        var gate = MicGateDeviceBox.SelectedItem as DeviceChoice;
-        s.MicGateDeviceId = gate?.Id ?? "";
-        s.MicGateDeviceName = (gate?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
-        var source = MicGateSourceBox.SelectedItem as DeviceChoice;
-        s.MicGateSourceId = source?.Id ?? "";
-        s.MicGateSourceName = (source?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
+        ReadRelayChoices(s);
         s.MicGateTargetExe = BindingRowViewModel.ExeFromLabel(MicGateTargetBox.Text ?? "");
         s.MicGateHold = MicGateHoldBox.IsChecked == true;
         s.MicRelayEnabled = MicRelayOnBox.IsChecked == true;
-        var cableOut = MicGateCableOutBox.SelectedItem as DeviceChoice;
-        s.MicGateCableOutId = cableOut?.Id ?? "";
-        s.MicGateCableOutName = s.MicGateCableOutId.Length > 0 ? (cableOut?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "") : "";
         s.MicGateSwap = MicGateSwapBox.IsChecked == true;
-        var cable = MicGateTargetCableBox.SelectedItem as DeviceChoice;
-        s.MicGateTargetCableId = cable?.Id ?? "";
-        s.MicGateTargetCableName = (cable?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
-        var cableMic = MicGateTargetMicBox.SelectedItem as DeviceChoice;
-        s.MicGateTargetMicId = cableMic?.Id ?? "";
-        s.MicGateTargetMicName = (cableMic?.Label ?? "").Replace(Loc.T(" (not plugged in)"), "");
         s.MicrophoneInMixer = MicMixerBox.IsChecked == true;
         s.Profiles = ReadProfiles();
         s.Ducking = ReadDucking();
@@ -111,6 +133,64 @@ public partial class SettingsWindow
         s.RoutingRules = ReadRouting();
         s.NowPlayingInMixer = NowPlayingBox.IsChecked == true;
         s.MaxVolumes = _limitRows.Select(r => new AppLimit(BindingRowViewModel.ExeFromLabel(r.Exe.Text ?? ""), int.TryParse(r.Percent.Text, out var p) ? p : 0)).ToList();
+    }
+
+    /// <summary>
+    /// "Set up Voicemeeter": starts it when needed, routes its two virtual inputs to B1 / B2 only (see <see cref="Audio.VoicemeeterSetup"/>),
+    /// then fills the relay pickers that are still empty with Voicemeeter's cables. Pickers already chosen are never changed.
+    /// </summary>
+    private async void VoicemeeterSetup_Click(object sender, RoutedEventArgs e)
+    {
+        VoicemeeterSetupBtn.IsEnabled = false;
+        VoicemeeterStatus.Text = "";
+        try
+        {
+            var report = await Task.Run(() =>
+            {
+                var folder = Audio.VoicemeeterRemote.FindFolder();
+                using var remote = Audio.VoicemeeterRemote.TryLoad();
+                if (folder is null || remote is null) return new Audio.VoicemeeterReport(Audio.SetupStatus.NotInstalled, 0, Array.Empty<Audio.ParamChange>());
+                return Audio.VoicemeeterSetup.Apply(remote, Audio.VoicemeeterSetup.PreferredRunType(folder), Thread.Sleep);
+            });
+            VoicemeeterStatus.Text = report.Status switch
+            {
+                Audio.SetupStatus.Ready => Loc.T("Voicemeeter ready"),
+                Audio.SetupStatus.NotInstalled => Loc.T("Voicemeeter is not installed"),
+                Audio.SetupStatus.StandardOnly => Loc.T("Voicemeeter Standard has one cable only: use Banana or Potato"),
+                Audio.SetupStatus.CouldNotStart => Loc.T("Could not start Voicemeeter"),
+                _ => Loc.T("Voicemeeter did not accept the settings"),
+            };
+            if (report.Status != Audio.SetupStatus.Ready) return;
+            var snapshot = new AppSettings();
+            ReadRelayChoices(snapshot);
+            AutoFillRelay(snapshot);
+            FillRelayChoices(snapshot);
+            var several = Audio.VirtualCables.HasSeveralCables();
+            MicGateSwapBox.IsEnabled = several;
+            MicGateSwapNeeds.Visibility = several ? Visibility.Collapsed : Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            VoicemeeterStatus.Text = ex.Message;
+        }
+        finally { VoicemeeterSetupBtn.IsEnabled = true; }
+    }
+
+    /// <summary>Empty relay settings get Voicemeeter's cables; the real microphone defaults to the Windows one when it is not a virtual cable.</summary>
+    private void AutoFillRelay(AppSettings s)
+    {
+        var render = _audioService.GetDevices().Select(d => (d.Id, d.Name)).ToList();
+        var capture = Audio.CaptureDevices.List().Select(d => (d.Id, d.Name)).ToList();
+        string Label(int cable) => Loc.F("Voicemeeter cable {0}", cable);
+        if (s.MicGateDeviceId.Length == 0 && Audio.RelayDevices.FindCable(render, false, 1) is { } in1) { s.MicGateDeviceId = in1; s.MicGateDeviceName = Label(1); }
+        if (s.MicGateCableOutId.Length == 0 && Audio.RelayDevices.FindCable(capture, true, 1) is { } out1) { s.MicGateCableOutId = out1; s.MicGateCableOutName = Label(1); }
+        if (s.MicGateTargetCableId.Length == 0 && Audio.RelayDevices.FindCable(render, false, 2) is { } in2) { s.MicGateTargetCableId = in2; s.MicGateTargetCableName = Label(2); }
+        if (s.MicGateTargetMicId.Length == 0 && Audio.RelayDevices.FindCable(capture, true, 2) is { } out2) { s.MicGateTargetMicId = out2; s.MicGateTargetMicName = Label(2); }
+        if (s.MicGateSourceId.Length == 0)
+        {
+            var mic = Audio.CaptureDevices.DefaultReal();
+            if (mic is not null) { s.MicGateSourceId = mic.Id; s.MicGateSourceName = mic.Name; }
+        }
     }
 
     private IEnumerable<string> ExtraErrors() => Enumerable.Empty<string>();
