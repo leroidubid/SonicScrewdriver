@@ -172,6 +172,53 @@ public class WindowSmokeTests
     }
 
     [Fact]
+    public void Setup_wizard_builds_in_french_walks_the_steps_and_reports_its_choices()
+    {
+        var r = OnSta(() =>
+        {
+            EnsureApp();
+            using var _ = Loc.Use("fr");
+            var w = new FirstRunWindow(AppSettings.CreateDefault(), cableInstalled: false);
+            var texts = new List<string> { w.Title };
+            string Body() => string.Join("|", FindAll<TextBlock>(w).Select(t => t.Text));
+            var click = new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent);
+            void Press(string name) => FindAll<Button>(w).First(b => b.Name == name).RaiseEvent(click);
+            texts.Add(Body());
+            Press("NextButton"); texts.Add(Body());
+            Press("NextButton"); texts.Add(Body());
+            FindAll<CheckBox>(w).First(c => (c.Content as string) == "Afficher le microphone dans le mélangeur").IsChecked = true;
+            Press("NextButton"); texts.Add(Body());
+            var last = ((Button)w.FindName("NextButton")).Content;
+            Press("BackButton");
+            return (texts, last, w.Step, w.Choices, w.Finished);
+        });
+        Assert.Equal("Sonic Screwdriver — Configuration", r.texts[0]);
+        Assert.Contains("Langue", r.texts[1]);
+        Assert.Contains("Raccourcis", r.texts[2]);
+        Assert.Contains("Relais du microphone", r.texts[3]); // no cable installed
+        Assert.Contains("Tout est prêt", r.texts[4]);
+        Assert.Equal("Terminer", r.last);
+        Assert.Equal(2, r.Step);
+        Assert.True(r.Choices.MicrophoneInMixer);
+        Assert.False(r.Finished);
+    }
+
+    [Fact]
+    public void Setup_wizard_hides_the_relay_line_when_a_cable_is_installed()
+    {
+        var shown = OnSta(() =>
+        {
+            EnsureApp();
+            var w = new FirstRunWindow(AppSettings.CreateDefault(), cableInstalled: true);
+            var click = new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent);
+            ((Button)w.FindName("NextButton")).RaiseEvent(click);
+            ((Button)w.FindName("NextButton")).RaiseEvent(click);
+            return FindAll<TextBlock>(w).Any(t => t.Text.StartsWith("Microphone relay"));
+        });
+        Assert.False(shown);
+    }
+
+    [Fact]
     public void Settings_window_stays_english_by_default()
     {
         var title = OnSta(() =>

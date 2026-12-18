@@ -465,6 +465,7 @@
                   SelectedValuePath="Id"/>
         <TextBlock Style="{StaticResource Hint}"
                    Text="Takes effect the next time Sonic Screwdriver starts."/>
+        <Button Content="Run setup again" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Setup_Click"/>
     </StackPanel>
 </Border>
 
