@@ -18,6 +18,7 @@ public partial class TrayMenuWindow : Window
     private DateTime _hiddenAt = DateTime.MinValue;
 
     public event EventHandler? SettingsRequested;
+    public event EventHandler? SetupRequested;
     public event EventHandler? CompetitiveToggleRequested;
     public event EventHandler? QuitRequested;
     /// <summary>The "update available" entry was chosen.</summary>
@@ -113,6 +114,7 @@ public partial class TrayMenuWindow : Window
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => Run(SettingsRequested);
+    private void Setup_Click(object sender, RoutedEventArgs e) => Run(SetupRequested);
     private void Competitive_Click(object sender, RoutedEventArgs e) => Run(CompetitiveToggleRequested);
     private void Quit_Click(object sender, RoutedEventArgs e) => Run(QuitRequested);
     private void Update_Click(object sender, RoutedEventArgs e) => Run(UpdateRequested);

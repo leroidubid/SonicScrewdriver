@@ -54,6 +54,7 @@ public sealed class TrayIcon : IDisposable
 
     public event EventHandler? OpenFlyoutRequested;
     public event EventHandler? OpenSettingsRequested;
+    public event EventHandler? SetupRequested;
     public event EventHandler? ExitRequested;
     /// <summary>The user toggled competitive mode from the menu; the argument is the new state.</summary>
     public event EventHandler<bool>? CompetitiveModeToggled;
@@ -209,6 +210,7 @@ public sealed class TrayIcon : IDisposable
         {
             _menu = new TrayMenuWindow();
             _menu.SettingsRequested += (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+            _menu.SetupRequested += (_, _) => SetupRequested?.Invoke(this, EventArgs.Empty);
             _menu.CompetitiveToggleRequested += (_, _) => CompetitiveModeToggled?.Invoke(this, !_competitive);
             _menu.ProfileRequested += (_, name) => ProfileRequested?.Invoke(this, name);
             _menu.UpdateRequested += (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);

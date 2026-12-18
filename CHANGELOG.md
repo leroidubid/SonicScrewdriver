@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   yellow accent, cyan keyboard focus). Applies to the settings window, flyout, on-screen display and tray menu. Takes effect
   at the next start. Light and High contrast meet WCAG AA contrast (checked by a unit test); state is never shown by color alone.
   Buttons also get a visible keyboard focus ring.
+- **Setup wizard:** a short window (language, shortcuts, optional features, done) opens once on a new install, when there is
+  no settings file yet. Skip or close it and it does not come back; never in competitive mode or for command line calls.
+  Run it again from the tray menu (Run setup again) or Settings > General. The update check stays off unless you turn it on.
 - **Device notifications:** a message on screen when an audio output or input is plugged in or removed, or when the Windows
   default output or input changes. Bursts of Windows events give one message, and switches the app makes itself (device
   cycling, device priority, the microphone relay) are not reported. New switch in Settings > General (on by default); off in

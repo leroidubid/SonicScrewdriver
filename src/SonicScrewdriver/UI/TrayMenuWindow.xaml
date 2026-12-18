@@ -25,6 +25,12 @@
                     <TextBlock Text="{loc:Localize 'Settings…'}"/>
                 </DockPanel>
             </Button>
+            <Button x:Name="SetupItem" AutomationProperties.Name="{loc:Localize 'Run setup again…'}" Style="{StaticResource MenuItemButton}" Click="Setup_Click">
+                <DockPanel>
+                    <TextBlock Text="&#xE82F;" FontFamily="Segoe MDL2 Assets" Width="22" VerticalAlignment="Center"/>
+                    <TextBlock Text="{loc:Localize 'Run setup again…'}"/>
+                </DockPanel>
+            </Button>
             <Button x:Name="CompetitiveItem" AutomationProperties.Name="{loc:Localize 'Competitive mode'}" Style="{StaticResource MenuItemButton}" Click="Competitive_Click">
                 <DockPanel>
                     <TextBlock x:Name="CompetitiveGlyph" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" Width="22" VerticalAlignment="Center"/>

@@ -157,6 +157,7 @@ public partial class App : Application
         // Once startup settles, give unused memory back to Windows.
         Dispatcher.BeginInvoke(MemoryTrim.Trim, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
+        RunFirstSetupIfNeeded(); // before the update check: the wizard may switch it on
         if (_settings.CheckUpdatesAtStart) _ = CheckUpdateLaterAsync();
     }
 
@@ -182,6 +183,7 @@ public partial class App : Application
     private void StartServices()
     {
         _store = new SettingsStore(SettingsStore.DefaultPath);
+        _noSettingsFile = !System.IO.File.Exists(SettingsStore.DefaultPath);
         _settings = _store.Load();
         Loc.Init(_settings.Language);
         ThemeManager.Apply(_settings.Theme); // before any window is built
@@ -201,6 +203,7 @@ public partial class App : Application
         _tray.ProfileRequested += (_, name) => ApplyProfile(name);
         _tray.OpenFlyoutRequested += (_, _) => ShowFlyout();
         _tray.OpenSettingsRequested += (_, _) => OpenSettings();
+        _tray.SetupRequested += (_, _) => RequestSetup();
         _tray.ExitRequested += (_, _) => Shutdown();
         _tray.CompetitiveModeToggled += (_, on) => SetCompetitive(on, notify: false);
         _tray.WheelScrolled += (_, notches) =>
@@ -814,6 +817,11 @@ public partial class App : Application
             imported.SkippedUpdateVersion = _settings.SkippedUpdateVersion;
         }
         _settingsWindow = new SettingsWindow(imported ?? _settings, _audio, _hotkeys.IsAvailable, _availableUpdate, imported is not null);
+        _settingsWindow.SetupRequested += () =>
+        {
+            _settingsWindow!.Close();
+            Dispatcher.BeginInvoke(() => RunSetup(firstRun: false));
+        };
         _settingsWindow.ImportRequested += s =>
         {
             _settingsWindow!.Close();
