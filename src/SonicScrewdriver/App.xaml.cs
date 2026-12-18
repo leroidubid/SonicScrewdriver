@@ -37,6 +37,7 @@ public partial class App : Application
     private FreeHotkeyMap _freeMap = FreeHotkeyMap.Empty;
     private MuteAll _muteAll = null!;
     private LimitEnforcer _enforcer = null!;
+    private readonly System.Windows.Threading.DispatcherTimer _quietTimer = new() { Interval = TimeSpan.FromSeconds(60) }; // quiet hours: the clock moves slowly
     private DuckingEngine _ducking = null!;
     private DuckingEngine _streamer = null!;
     private DuckLedger _ledger = null!;
@@ -241,7 +242,8 @@ public partial class App : Application
         _duckTimer.Tick += (_, _) => _ducking.Tick(Environment.TickCount64);
         _streamer = new DuckingEngine(_audio, () => _settings.Streamer.ToDucking(), _ledger, () => _micMeter?.Peak(), () => _settings.CompetitiveMode);
         _streamTimer.Tick += (_, _) => _streamer.Tick(Environment.TickCount64);
-        _limitTimer.Tick += (_, _) => { _limitTimer.Stop(); _enforcer.Enforce(); };
+        _limitTimer.Tick += (_, _) => { _limitTimer.Stop(); _enforcer.Enforce(); EnforceQuietHours(); };
+        _quietTimer.Tick += (_, _) => EnforceQuietHours();
         _runner = new CommandRunner(_audio, () => _settings.CompetitiveMode, on => SetCompetitive(on, notify: true))
         {
             ToggleMuteAll = ToggleMuteAll,
@@ -565,10 +567,22 @@ public partial class App : Application
         _audio.VolumesChanged -= OnLimitEvent;
         _audio.SessionsChanged -= OnLimitEvent;
         _limitTimer.Stop();
-        if (!_audio.Limits.Any || _settings.CompetitiveMode) return;
-        _audio.VolumesChanged += OnLimitEvent;
-        _audio.SessionsChanged += OnLimitEvent;
+        _quietTimer.Stop();
+        if (_settings.CompetitiveMode) return;
+        var quiet = _settings.QuietHoursEnabled && _settings.QuietHours.Count > 0;
+        if (!_audio.Limits.Any && !quiet) return;
+        _audio.VolumesChanged += OnLimitEvent; // the master volume notifies here too
+        if (_audio.Limits.Any) _audio.SessionsChanged += OnLimitEvent;
+        if (quiet) _quietTimer.Start();
         _enforcer.Enforce();
+        EnforceQuietHours();
+    }
+
+    /// <summary>During quiet hours the master volume goes down to the cap when it is above it; outside them nothing is touched.</summary>
+    private void EnforceQuietHours()
+    {
+        if (_settings.CompetitiveMode) return;
+        if (NightCap.Evaluate(DateTime.Now, _settings.QuietHoursEnabled, _settings.QuietHours, _audio.MasterVolume) is { } cap) _audio.MasterVolume = cap;
     }
 
     // Any thread: only wakes the UI thread, which re-checks once the burst of events is over.
@@ -800,6 +814,7 @@ public partial class App : Application
     {
         _autoTimer.Stop();
         _limitTimer.Stop();
+        _quietTimer.Stop();
         _routeTimer.Stop();
         _priorityTimer.Stop();
         _profileRetry.Stop();

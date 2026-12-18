@@ -52,6 +52,7 @@ public sealed class SettingsStore
             var chords = new HashSet<Input.Hotkey>(s.FreeHotkeys.Select(f => { f.TryGetHotkey(out var c); return c; }));
             if (Input.Hotkey.TryParse(s.CompetitiveHotkey, out var modeChord)) chords.Add(modeChord);
             s.MaxVolumes = SanitizeLimits(s.MaxVolumes);
+            s.QuietHours = Audio.NightCap.Sanitize(s.QuietHours);
             s.RoutingRules = SanitizeRouting(s.RoutingRules);
             s.DevicePriority = SanitizeDevices(s.DevicePriority);
             s.MuteAllHotkey = AppSettings.TakeChord(s.MuteAllHotkey, chords, allowBare: true);

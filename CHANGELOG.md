@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Quiet hours:** Settings > Audio. Set one or more time windows (e.g. 23:00 to 07:00, a window may cross midnight)
+  with a cap in %. During a window the Windows master volume is brought down to the cap when it is above it, and stays
+  at or under it if you raise it. Outside the windows nothing is touched. Off in competitive mode.
 - **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
   validation messages and the command line messages are translated. New **Language** choice in Settings > General:
   Automatic (follows the Windows display language, the default), English or Français; it applies at the next start.

@@ -244,6 +244,18 @@
                    Text="Title and artist under each app, with Previous, Play/Pause and Next. Off in competitive mode."/>
     </StackPanel>
 </Border>
+
+<Border Style="{StaticResource Card}" Tag="Dim">
+    <StackPanel>
+        <TextBlock Text="Quiet hours" Style="{StaticResource CardTitle}"/>
+        <CheckBox x:Name="QuietHoursBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Limit the master volume at set hours"/>
+        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
+                   Text="No loud surprise at night, e.g. 23:00 to 07:00 at 30 %. Off in competitive mode."/>
+        <StackPanel x:Name="QuietPanel"/>
+        <Button HorizontalAlignment="Left" Content="+ Add hours" Style="{StaticResource FlatButton}" Click="AddQuiet_Click"/>
+    </StackPanel>
+</Border>
                 </StackPanel>
             </ScrollViewer>
         </TabItem>
