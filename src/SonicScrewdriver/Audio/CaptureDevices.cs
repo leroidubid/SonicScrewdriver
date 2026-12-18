@@ -21,4 +21,16 @@ public static class CaptureDevices
         catch (Exception) { /* no audio service: no microphone to offer */ }
         return result;
     }
+
+    /// <summary>The Windows default microphone, unless it is a virtual cable (then null: the real one is not known).</summary>
+    public static CaptureDevice? DefaultReal()
+    {
+        try
+        {
+            using var enumerator = new MMDeviceEnumerator();
+            using var device = enumerator.GetDefaultAudioEndpoint(DataFlow.Capture, Role.Console);
+            return VirtualCables.IsVirtualCableName(device.FriendlyName) ? null : new CaptureDevice(device.ID, device.FriendlyName);
+        }
+        catch (Exception) { return null; }
+    }
 }

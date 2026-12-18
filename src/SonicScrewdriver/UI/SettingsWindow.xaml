@@ -293,6 +293,10 @@
                             <StackPanel Visibility="{Binding IsChecked, ElementName=MicRelayOnBox, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="Everyone hears you as usual; while you hold the shortcut, only one app does. Needs a virtual cable. Off in competitive mode."/>
+                            <StackPanel x:Name="VoicemeeterPanel" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
+                                <Button x:Name="VoicemeeterSetupBtn" Content="Set up Voicemeeter" Style="{StaticResource FlatButton}" Padding="14,6" Click="VoicemeeterSetup_Click"/>
+                                <TextBlock x:Name="VoicemeeterStatus" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                            </StackPanel>
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="170"/>
