@@ -440,6 +440,8 @@
         <TextBlock Text="General" Style="{StaticResource CardTitle}"/>
         <CheckBox x:Name="StartupBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
                   Content="Start with Windows"/>
+        <CheckBox x:Name="NotifyDevicesBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Notify when an audio device is plugged in, removed or becomes the default"/>
         <TextBlock Text="Language" Style="{StaticResource Label}"/>
         <ComboBox x:Name="LanguageBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
                   SelectedValuePath="Id"/>

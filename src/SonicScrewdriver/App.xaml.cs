@@ -49,6 +49,7 @@ public partial class App : Application
     private readonly System.Windows.Threading.DispatcherTimer _priorityTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private RoutingApplier _routing = null!;
     private readonly MicGate _micGate = new();
+    private readonly DeviceNotifier _deviceNotifier = new();
     private readonly MicGate _micGate2 = new(); // swap mode: the second cable, for the target app
     private System.Diagnostics.Process? _watchdog;
     private bool _micDefaultOnCable;
@@ -289,6 +290,7 @@ public partial class App : Application
         ApplyMicGate();
         ApplyDucking();
         ApplyStreamer();
+        ApplyDeviceNotify();
         UpdateLedgerWatch();
         _settingsWindow?.FollowLiveMode(on); // the settings box follows a toggle made while the window is open
     }
@@ -503,6 +505,32 @@ public partial class App : Application
         _audio.SessionsChanged += OnPriorityEvent;
         _priorityTimer.Start();
     }
+
+    /// <summary>The device watcher runs while the setting is on and competitive mode is off.</summary>
+    private void ApplyDeviceNotify()
+    {
+        _deviceNotifier.Notice -= OnDeviceNotice;
+        _deviceNotifier.Stop();
+        if (!_settings.NotifyDeviceChanges || _settings.CompetitiveMode) return;
+        _deviceNotifier.Notice += OnDeviceNotice;
+        _deviceNotifier.Start();
+    }
+
+    // Thread-pool thread: the display belongs to the UI thread.
+    private void OnDeviceNotice(DeviceNotice notice) => Dispatcher.BeginInvoke(() =>
+    {
+        if (_settings.CompetitiveMode || !_settings.NotifyDeviceChanges) return;
+        var detail = DeviceNoticeBatcher.Detail(notice) switch
+        {
+            "Output device connected" => Loc.T("Output device connected"),
+            "Output device removed" => Loc.T("Output device removed"),
+            "Input device connected" => Loc.T("Input device connected"),
+            "Input device removed" => Loc.T("Input device removed"),
+            "Default output changed" => Loc.T("Default output changed"),
+            _ => Loc.T("Default input changed"),
+        };
+        _osd.Show(null, notice.Name, detail);
+    });
 
     private void ApplyDevicePriorityNow()
     {
@@ -774,7 +802,7 @@ public partial class App : Application
             _dispatcher.CycleDeviceIds = s.CycleDeviceIds;
             _tray?.SetShortcuts(ShortcutLines(s));
             if (modeChanged) ApplyMode();
-            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); }
+            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyDeviceNotify(); }
             RegisterModeHotkey();
             PollAutoPrograms();
             TrySave(() => StartupRegistration.Set(s.StartWithWindows));
@@ -807,6 +835,7 @@ public partial class App : Application
         _streamTimer.Stop();
         // Every lowered or muted app goes back to what the user had; one failure must not skip the others.
         ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _muteAll?.Restore());
+        _deviceNotifier.Dispose();
         _micMeter?.Dispose();
         _commandWindow?.Dispose();
         _mic?.Dispose();

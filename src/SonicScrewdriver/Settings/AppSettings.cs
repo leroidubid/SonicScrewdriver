@@ -123,6 +123,9 @@ public sealed class AppSettings
     /// <summary>Shows the default microphone (volume and mute) at the bottom of the mixer. Off by default and in competitive mode.</summary>
     public bool MicrophoneInMixer { get; set; }
 
+    /// <summary>Shows a message on screen when an audio device is plugged in or removed, or the Windows default device changes. Off in competitive mode.</summary>
+    public bool NotifyDeviceChanges { get; set; } = true;
+
     /// <summary>Automatic ducking: lowers some apps while a voice app speaks. Off by default and in competitive mode.</summary>
     public DuckingSettings Ducking { get; set; } = new();
 

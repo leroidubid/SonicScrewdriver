@@ -8,6 +8,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Device notifications:** a message on screen when an audio output or input is plugged in or removed, or when the Windows
+  default output or input changes. Bursts of Windows events give one message, and switches the app makes itself (device
+  cycling, device priority, the microphone relay) are not reported. New switch in Settings > General (on by default); off in
+  competitive mode.
 - **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
   validation messages and the command line messages are translated. New **Language** choice in Settings > General:
   Automatic (follows the Windows display language, the default), English or Français; it applies at the next start.

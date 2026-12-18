@@ -41,6 +41,16 @@ public static class AudioPolicy
     /// <summary>Makes <paramref name="deviceId"/> (an MMDevice ID) the default output for every role.</summary>
     public static bool SetDefaultDevice(string deviceId)
     {
+        LastSelfChangeTick = Environment.TickCount64; // the device notifications skip a switch the app made
+        try { return SetDefaultDeviceCore(deviceId); }
+        finally { LastSelfChangeTick = Environment.TickCount64; }
+    }
+
+    /// <summary>When the app last changed the Windows default device (<see cref="Environment.TickCount64"/>).</summary>
+    public static long LastSelfChangeTick { get; private set; } = long.MinValue / 2;
+
+    private static bool SetDefaultDeviceCore(string deviceId)
+    {
         IntPtr unknown = IntPtr.Zero, config = IntPtr.Zero;
         object? obj = null;
         try

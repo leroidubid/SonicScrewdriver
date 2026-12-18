@@ -89,6 +89,7 @@ public partial class SettingsWindow : Window
         DataContext = this;
         RowsList.ItemsSource = _rows;
         StartupBox.IsChecked = current.StartWithWindows;
+        NotifyDevicesBox.IsChecked = current.NotifyDeviceChanges;
         CompetitiveBox.IsChecked = current.CompetitiveMode;
         _competitive.Saved(current.CompetitiveMode);
         ModeHotkeyBox.Value = current.CompetitiveHotkey;
@@ -373,6 +374,7 @@ public partial class SettingsWindow : Window
         {
             Bindings = _rows.Select(r => r.ToBinding()).ToList(),
             StartWithWindows = StartupBox.IsChecked == true,
+            NotifyDeviceChanges = NotifyDevicesBox.IsChecked == true,
             CompetitiveMode = CompetitiveBox.IsChecked == true,
             CompetitiveHotkey = ModeHotkeyBox.Value,
             FreeHotkeys = _freeRows.Select(r => new FreeHotkey(r.Box.Value ?? "", RemapActions[Math.Max(0, r.Action.SelectedIndex)].Action,
