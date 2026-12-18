@@ -58,6 +58,9 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   ducking: the levels always come back to what you had.
 - **Microphone.** A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted),
   and the mixer can show the microphone's volume and mute.
+  A second shortcut, the **microphone relay**, sends the microphone to a virtual audio cable only while it is on, so
+  that the one app set to record from that cable hears you and the others do not (you install the cable and choose each
+  app's microphone in Windows; your default output is refused).
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at
@@ -99,6 +102,7 @@ the settings and keeps the window open (a short "Saved" appears, and Cancel beco
 - **Volume profiles**: for each profile its apps and volumes (with "Add running apps" to capture the current levels),
   an optional master volume, an optional shortcut and an optional program that applies it when it starts.
 - **Mute everything** and **Microphone**: the shortcut of each, and showing the microphone in the mixer.
+- **Microphone relay**: its shortcut and the output (the virtual cable's input) the microphone is sent to.
 - **Automatic ducking**: the voice apps and the apps to lower, the level to lower to, the speaking threshold, and the
   reaction and release delays. Off by default.
 - **Streamer mode**: the switch, the apps to lower while you speak (one tick per app, "Add running apps"), the level to
