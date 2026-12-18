@@ -117,6 +117,60 @@ public class WindowSmokeTests
         Assert.Equal("On", headerState);
     }
 
+    private static bool Shown(FrameworkElement e)
+    {
+        for (DependencyObject? d = e; d is not null; d = LogicalTreeHelper.GetParent(d))
+            if (d is UIElement { Visibility: not Visibility.Visible } and not Window) return false; // a window is Hidden until shown
+        return true;
+    }
+
+    [Fact]
+    public void Search_filters_cards_unfolds_matches_and_restores_the_saved_folds()
+    {
+        var r = OnSta(() =>
+        {
+            EnsureApp();
+            using var _ = Loc.Use("fr");
+            var settings = AppSettings.CreateDefault();
+            settings.CollapsedCards = new List<string> { "Automatic ducking" };
+            var w = new SettingsWindow(settings, new FakeAudio());
+            var duckBox = (FrameworkElement)w.FindName("DuckToBox");
+            var rows = (FrameworkElement)w.FindName("FreePanel");
+            var before = (Shown(duckBox), Shown(rows));
+            w.SearchText = "ATTENUATION"; // French title, no accent, other case
+            var during = (Shown(duckBox), Shown(rows), w.CollapsedCards.ToList());
+            w.SearchText = "zzzqq";
+            var none = FindAll<TextBlock>(w).Count(t => t.Text == "Aucun résultat" && t.Visibility == Visibility.Visible);
+            FindAll<Button>(w).First(b => b.Name == "SearchClearButton").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            var after = (Shown(duckBox), Shown(rows), w.SearchText, w.CollapsedCards.ToList());
+            var noneAfter = FindAll<TextBlock>(w).Count(t => t.Text == "Aucun résultat" && t.Visibility == Visibility.Visible);
+            return (before, during, none, after, noneAfter);
+        });
+        Assert.Equal((false, true), r.before);
+        Assert.True(r.during.Item1);       // folded card matching the search is shown open
+        Assert.False(r.during.Item2);      // card without a match is hidden
+        Assert.Equal(new[] { "Automatic ducking" }, r.during.Item3); // the saved fold state is not touched
+        Assert.Equal(5, r.none);           // every tab says "No results"
+        Assert.False(r.after.Item1);       // saved fold is back
+        Assert.True(r.after.Item2);
+        Assert.Equal("", r.after.Item3);
+        Assert.Equal(new[] { "Automatic ducking" }, r.after.Item4);
+        Assert.Equal(0, r.noneAfter);
+    }
+
+    [Fact]
+    public void Search_does_not_mark_the_window_as_modified()
+    {
+        var content = OnSta(() =>
+        {
+            EnsureApp();
+            var w = new SettingsWindow(AppSettings.CreateDefault(), new FakeAudio());
+            w.SearchText = "mute";
+            return ((Button)w.FindName("CancelButton")).Content as string;
+        });
+        Assert.Equal("Close", content);
+    }
+
     [Fact]
     public void Settings_window_stays_english_by_default()
     {

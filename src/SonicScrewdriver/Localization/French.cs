@@ -24,6 +24,9 @@ internal static class French
     {
         ["Expand all"] = "Tout déplier",
         ["Collapse all"] = "Tout replier",
+        ["Search settings"] = "Rechercher un paramètre",
+        ["Clear search"] = "Effacer la recherche",
+        ["No results"] = "Aucun résultat",
         ["On"] = "Activé",
         ["Off"] = "Désactivé",
         ["Default output"] = "Sortie par défaut",

@@ -48,6 +48,12 @@
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <Grid Width="170" Margin="0,0,18,0" VerticalAlignment="Center">
+                    <TextBox x:Name="SearchBox" Height="24" FontSize="12" Padding="8,0,24,0" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"/>
+                    <TextBlock x:Name="SearchHint" Text="Search settings" Style="{StaticResource Hint}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    <Button x:Name="SearchClearButton" Content="&#x2715;" ToolTip="Clear search" Style="{StaticResource LinkButton}" Foreground="{StaticResource SubtleBrush}"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" Click="SearchClear_Click"/>
+                </Grid>
                 <Button Content="Expand all" Style="{StaticResource LinkButton}" Click="ExpandAll_Click"/>
                 <Button Content="Collapse all" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="CollapseAll_Click"/>
             </StackPanel>

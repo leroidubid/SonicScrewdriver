@@ -45,6 +45,7 @@ public partial class SettingsWindow
             var name = title.Text;
             if (!_cardOrder.Contains(name)) _cardOrder.Add(name);
             if (foldAll) _collapsed.Add(name);
+            RegisterCard(card, name);
 
             var body = new StackPanel();
             while (content.Children.Count > 1)
@@ -78,12 +79,13 @@ public partial class SettingsWindow
 
             void Apply()
             {
-                var folded = _collapsed.Contains(name);
+                var folded = _collapsed.Contains(name) && !_searchOpen.Contains(name); // a search match shows unfolded, whatever is saved
                 body.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
                 ((RotateTransform)chevron.RenderTransform).Angle = folded ? -90 : 0;
             }
             click.MouseLeftButtonUp += (_, e) =>
             {
+                if (_searchOpen.Contains(name)) { e.Handled = true; return; } // shown unfolded by the search: nothing to fold
                 if (!_collapsed.Remove(name)) _collapsed.Add(name);
                 Apply();
                 e.Handled = true;

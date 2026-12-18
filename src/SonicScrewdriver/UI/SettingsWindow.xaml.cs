@@ -97,14 +97,15 @@ public partial class SettingsWindow : Window
         ApplyCompetitiveState();
         InitCollapse(current.CollapsedCards);
         InitLanguage(current.Language);
+        InitSearch();
         Loc.Translate(this); // after InitCollapse: the folded cards are remembered under their English title
         // Any edit marks the window as modified (Close becomes Cancel, the "Saved" note goes away). Text and selection
         // changes only count while the keyboard focus is in the control: bindings that fill a tab when it is first shown do not.
-        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true }) MarkDirty(); }));
+        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } && !ReferenceEquals(e.OriginalSource, SearchBox)) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } and not TabControl) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
         {
-            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == CheckUpdateButton || b == InstallUpdateButton)) return;
+            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == SearchClearButton || b == CheckUpdateButton || b == InstallUpdateButton)) return;
             MarkDirty();
         }));
         _savedTimer.Tick += (_, _) => { _savedTimer.Stop(); SavedText.Visibility = Visibility.Collapsed; };
