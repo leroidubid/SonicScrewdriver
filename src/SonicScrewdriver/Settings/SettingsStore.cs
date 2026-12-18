@@ -56,6 +56,9 @@ public sealed class SettingsStore
             s.Ducking = DuckingSettings.Sanitize(s.Ducking);
             s.Streamer = StreamerSettings.Sanitize(s.Streamer);
             s.MicMuteHotkey = AppSettings.TakeChord(s.MicMuteHotkey, chords);
+            s.MicGateHotkey = AppSettings.TakeChord(s.MicGateHotkey, chords);
+            s.MicGateDeviceId = (s.MicGateDeviceId ?? "").Trim();
+            s.MicGateDeviceName = (s.MicGateDeviceName ?? "").Trim();
             s.Profiles = VolumeProfile.Sanitize(s.Profiles, chords);
             s.CompetitiveHotkey =Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) ? hotkey.ToString() : null;
             return s;

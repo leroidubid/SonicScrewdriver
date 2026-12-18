@@ -71,6 +71,13 @@ public sealed class AppSettings
     /// <summary>Key combination that mutes and unmutes the default microphone; null or empty means none. Off in competitive mode.</summary>
     public string? MicMuteHotkey { get; set; }
 
+    /// <summary>Shortcut that starts and stops sending the default microphone to <see cref="MicGateDeviceId"/> (a virtual cable). Off in competitive mode.</summary>
+    public string? MicGateHotkey { get; set; }
+
+    /// <summary>The output device (MMDevice ID) the microphone is sent to while the relay is on, and its name for display.</summary>
+    public string MicGateDeviceId { get; set; } = "";
+    public string MicGateDeviceName { get; set; } = "";
+
     /// <summary>Shows the default microphone (volume and mute) at the bottom of the mixer. Off by default and in competitive mode.</summary>
     public bool MicrophoneInMixer { get; set; }
 
@@ -189,6 +196,9 @@ public sealed class AppSettings
         errors.AddRange((Streamer ?? new StreamerSettings()).Validate());
         ValidateChord(MuteAllHotkey, "Mute everything shortcut", chords, errors);
         ValidateChord(MicMuteHotkey, "Microphone shortcut", chords, errors);
+        ValidateChord(MicGateHotkey, "Microphone relay shortcut", chords, errors);
+        if (!string.IsNullOrWhiteSpace(MicGateHotkey) && string.IsNullOrWhiteSpace(MicGateDeviceId))
+            errors.Add("Microphone relay: choose the output device (the virtual cable) the microphone is sent to.");
         return errors;
     }
 

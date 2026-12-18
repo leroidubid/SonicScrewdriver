@@ -22,6 +22,13 @@ public partial class SettingsWindow
         MicBox.Value = current.MicMuteHotkey;
         MicMixerBox.IsChecked = current.MicrophoneInMixer;
         SetupChordBox(MicBox, MicError);
+        MicGateBox.Value = current.MicGateHotkey;
+        SetupChordBox(MicGateBox, MicGateError);
+        var gateChoices = _deviceChoices.ToList();
+        if (current.MicGateDeviceId.Length > 0 && gateChoices.All(c => c.Id != current.MicGateDeviceId))
+            gateChoices.Add(new DeviceChoice(current.MicGateDeviceId, (current.MicGateDeviceName.Length > 0 ? current.MicGateDeviceName : current.MicGateDeviceId) + " (not plugged in)"));
+        MicGateDeviceBox.ItemsSource = gateChoices;
+        MicGateDeviceBox.SelectedValue = current.MicGateDeviceId.Length > 0 ? current.MicGateDeviceId : null;
         foreach (var l in current.MaxVolumes) AddLimitRow(l);
         InitProfiles(current);
         InitDucking(current);
@@ -38,6 +45,10 @@ public partial class SettingsWindow
     {
         s.MuteAllHotkey = MuteAllBox.Value;
         s.MicMuteHotkey = MicBox.Value;
+        s.MicGateHotkey = MicGateBox.Value;
+        var gate = MicGateDeviceBox.SelectedItem as DeviceChoice;
+        s.MicGateDeviceId = gate?.Id ?? "";
+        s.MicGateDeviceName = (gate?.Label ?? "").Replace(" (not plugged in)", "");
         s.MicrophoneInMixer = MicMixerBox.IsChecked == true;
         s.Profiles = ReadProfiles();
         s.Ducking = ReadDucking();
@@ -110,6 +121,12 @@ public partial class SettingsWindow
     {
         MicBox.Value = null;
         MicError.Text = "";
+    }
+
+    private void ClearMicGate_Click(object sender, RoutedEventArgs e)
+    {
+        MicGateBox.Value = null;
+        MicGateError.Text = "";
     }
 
     private void ClearMuteAll_Click(object sender, RoutedEventArgs e)

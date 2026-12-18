@@ -47,6 +47,7 @@ public partial class App : Application
     private readonly DevicePriorityPolicy _devicePriority = new();
     private readonly System.Windows.Threading.DispatcherTimer _priorityTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private RoutingApplier _routing = null!;
+    private readonly MicGate _micGate = new();
     private readonly System.Windows.Threading.DispatcherTimer _routeTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly ProfileTriggers _profileTriggers = new();
     private readonly System.Windows.Threading.DispatcherTimer _profileRetry = new() { Interval = TimeSpan.FromSeconds(10) };
@@ -252,6 +253,7 @@ public partial class App : Application
         ApplyRouting();
         ApplyDevicePriority();
         ApplyMicrophone();
+        _micGate.Stop();
         ApplyDucking();
         ApplyStreamer();
         UpdateLedgerWatch();
@@ -360,6 +362,23 @@ public partial class App : Application
     });
 
     /// <summary>Mutes or unmutes the default microphone; false when there is none. Works without the observer too (one-shot).</summary>
+    /// <summary>
+    /// The microphone relay: while on, the default microphone is sent to the chosen output (a virtual cable). It never
+    /// survives a settings change or competitive mode, and it is never started on a default output.
+    /// </summary>
+    private void ToggleMicGate()
+    {
+        if (_micGate.Active)
+        {
+            _micGate.Stop();
+            _osd.Show(null, "Microphone relay", "Off");
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(_settings.MicGateDeviceId)) return;
+        var name = _settings.MicGateDeviceName.Length > 0 ? _settings.MicGateDeviceName : "the chosen output";
+        _osd.Show(null, "Microphone relay", _micGate.Start(_settings.MicGateDeviceId, out var error) ? "On: " + name : error);
+    }
+
     private bool ToggleMic()
     {
         var temporary = _mic is null ? new MicrophoneService() : null;
@@ -465,6 +484,7 @@ public partial class App : Application
         if (_settings.CompetitiveMode) return;
         if (id == ActionIds.MuteAll) ToggleMuteAll();
         else if (id == ActionIds.Mic) ToggleMic();
+        else if (id == ActionIds.MicGate) ToggleMicGate();
         else if (id.StartsWith(ActionIds.ProfilePrefix, StringComparison.Ordinal)) ApplyProfile(id[ActionIds.ProfilePrefix.Length..]);
     }
 
@@ -492,6 +512,7 @@ public partial class App : Application
         {
             if (Hotkey.TryParse(_settings.MuteAllHotkey, out var muteAll)) items.Add((muteAll, ActionIds.MuteAll));
             if (Hotkey.TryParse(_settings.MicMuteHotkey, out var micChord)) items.Add((micChord, ActionIds.Mic));
+            if (Hotkey.TryParse(_settings.MicGateHotkey, out var gateChord)) items.Add((gateChord, ActionIds.MicGate));
             foreach (var p in _settings.Profiles)
                 if (Hotkey.TryParse(p.Hotkey, out var chord)) items.Add((chord, ActionIds.ProfilePrefix + p.Name));
         }
@@ -622,7 +643,7 @@ public partial class App : Application
             _dispatcher.CycleDeviceIds = s.CycleDeviceIds;
             _tray?.SetShortcuts(ShortcutLines(s));
             if (modeChanged) ApplyMode();
-            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyDucking(); ApplyStreamer(); }
+            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); _micGate.Stop(); ApplyDucking(); ApplyStreamer(); }
             RegisterModeHotkey();
             PollAutoPrograms();
             TrySave(() => StartupRegistration.Set(s.StartWithWindows));
@@ -657,6 +678,7 @@ public partial class App : Application
         _micMeter?.Dispose();
         _commandWindow?.Dispose();
         _mic?.Dispose();
+        _micGate.Dispose();
         _hook?.Dispose();
         _modeHotkey?.Dispose();
         _hotkeys.Dispose();

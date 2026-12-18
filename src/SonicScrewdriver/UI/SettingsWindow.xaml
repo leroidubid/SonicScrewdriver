@@ -172,6 +172,21 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Style="{StaticResource Card}" Tag="Dim">
+                        <StackPanel>
+                            <TextBlock Text="Microphone relay" Style="{StaticResource CardTitle}"/>
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="For one app to hear you and the others not. Install a virtual audio cable, choose its input here, and set the app that should hear you to record from the cable's output (Windows Settings, Sound, Volume mixer); set the other apps to another microphone. The shortcut then sends your microphone to the cable, and a second press stops it. Nothing is open while it is off, and your default output is refused. Off in competitive mode."/>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <ui:KeyCaptureBox x:Name="MicGateBox" Chord="True" Width="220" Height="32" Style="{StaticResource {x:Type TextBox}}"/>
+                                <Button Content="Clear" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="ClearMicGate_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="MicGateError" Style="{StaticResource ErrorText}"/>
+                            <ComboBox x:Name="MicGateDeviceBox" Height="32" Margin="0,10,0,0" HorizontalAlignment="Left" MinWidth="300"
+                                      DisplayMemberPath="Label" SelectedValuePath="Id" ToolTip="Output the microphone is sent to (the virtual cable's input)"/>
+                        </StackPanel>
+                    </Border>
+
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="Automatic ducking" Style="{StaticResource CardTitle}"/>
