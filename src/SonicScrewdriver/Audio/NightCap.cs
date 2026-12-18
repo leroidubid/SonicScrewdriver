@@ -36,8 +36,14 @@ public static class NightCap
     }
 
     /// <summary>The volume to set (the cap) when the master volume is above the cap now; null when nothing must be touched.</summary>
-    public static float? Evaluate(DateTime now, bool enabled, IReadOnlyList<QuietWindow>? windows, float currentVolume) =>
-        enabled && CapNow(now, windows) is { } cap && currentVolume > cap + Tolerance ? cap : null;
+    /// <param name="extraCap">A second cap that applies now (the night light), or null.</param>
+    public static float? Evaluate(DateTime now, bool enabled, IReadOnlyList<QuietWindow>? windows, float currentVolume, float? extraCap = null)
+    {
+        if (!enabled) return null;
+        var cap = CapNow(now, windows);
+        if (extraCap is { } e) cap = Math.Min(cap ?? 1f, e);
+        return cap is { } c && currentVolume > c + Tolerance ? c : null;
+    }
 
     /// <summary>Valid times written as HH:mm, cap clamped to 1-100 %; invalid or empty windows are dropped.</summary>
     internal static List<QuietWindow> Sanitize(List<QuietWindow>? windows)

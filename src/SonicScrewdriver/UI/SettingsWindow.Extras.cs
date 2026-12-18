@@ -69,6 +69,8 @@ public partial class SettingsWindow
         MicGateCableOutBox.SelectedValue = current.MicGateCableOutId;
         foreach (var l in current.MaxVolumes) AddLimitRow(l);
         QuietHoursBox.IsChecked = current.QuietHoursEnabled;
+        QuietLightBox.IsChecked = current.QuietFollowNightLight;
+        QuietLightCapBox.Text = current.QuietNightLightCap.ToString();
         foreach (var w in current.QuietHours) AddQuietRow(w);
         InitProfiles(current);
         InitDucking(current);
@@ -113,6 +115,8 @@ public partial class SettingsWindow
         s.RoutingRules = ReadRouting();
         s.NowPlayingInMixer = NowPlayingBox.IsChecked == true;
         s.QuietHoursEnabled = QuietHoursBox.IsChecked == true;
+        s.QuietFollowNightLight = QuietLightBox.IsChecked == true;
+        s.QuietNightLightCap = int.TryParse(QuietLightCapBox.Text, out var lc) ? lc : 0;
         s.QuietHours = _quietRows.Select(r => new QuietWindow(r.Start.Text.Trim(), r.End.Text.Trim(), int.TryParse(r.Cap.Text, out var c) ? c : 0)).ToList();
         s.MaxVolumes = _limitRows.Select(r => new AppLimit(BindingRowViewModel.ExeFromLabel(r.Exe.Text ?? ""), int.TryParse(r.Percent.Text, out var p) ? p : 0)).ToList();
     }

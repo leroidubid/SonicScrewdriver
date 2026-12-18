@@ -60,6 +60,10 @@ public sealed class AppSettings
     public bool QuietHoursEnabled { get; set; }
     public List<QuietWindow> QuietHours { get; set; } = new();
 
+    /// <summary>Also cap the master volume (at QuietNightLightCap %) while the Windows night light is on.</summary>
+    public bool QuietFollowNightLight { get; set; }
+    public int QuietNightLightCap { get; set; } = 30;
+
     /// <summary>Named sets of volumes, applied from the tray menu, a shortcut, the command line or when a program starts.</summary>
     public List<VolumeProfile> Profiles { get; set; } = new();
 
@@ -216,6 +220,7 @@ public sealed class AppSettings
             else if (from == to) errors.Add(Loc.F("{0}: start and end must differ.", label));
             if (w?.CapPercent is null or < 1 or > 100) errors.Add(Loc.F("{0}: the cap must be between 1 and 100 %.", label));
         }
+        if (QuietFollowNightLight && QuietNightLightCap is < 1 or > 100) errors.Add(Loc.T("Night light: the cap must be between 1 and 100 %."));
         var profileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < Profiles.Count; i++)
         {

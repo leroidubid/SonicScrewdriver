@@ -70,3 +70,16 @@ public class NightCapTests
         Assert.Equal(3, s.Validate().Count);
     }
 }
+
+public class NightCapExtraTests
+{
+    [Fact]
+    public void Extra_cap_applies_outside_windows_and_combines_with_them()
+    {
+        var noon = new DateTime(2026, 1, 5, 12, 0, 0);
+        Assert.Equal(0.4f, NightCap.Evaluate(noon, true, null, 0.9f, 0.4f));
+        Assert.Null(NightCap.Evaluate(noon, true, null, 0.3f, 0.4f));
+        Assert.Null(NightCap.Evaluate(noon, false, null, 0.9f, 0.4f));
+        Assert.Equal(0.2f, NightCap.Evaluate(new DateTime(2026, 1, 5, 23, 30, 0), true, new[] { new QuietWindow("23:00", "07:00", 20) }, 0.9f, 0.4f));
+    }
+}
