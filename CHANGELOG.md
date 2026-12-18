@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   cable) and a second press stops it. An app set to record from that cable hears you only while it is on; the others never do.
   Nothing is open while it is off, your default output is refused (no echo in your own headphones), and it is off in
   competitive mode. A virtual cable is needed and is not installed by the app.
+- **Settings:** each card can be folded or unfolded by clicking its title (a small chevron shows the state). Folded cards are
+  remembered between runs; all cards start open.
 
 ## [1.5.1] - 2026-12-13
 

@@ -93,6 +93,7 @@ public partial class SettingsWindow : Window
         ModeHotkeyBox.Value = current.CompetitiveHotkey;
         ModeHotkeyBox.Rejected += message => HotkeyError.Text = message;
         ApplyCompetitiveState();
+        InitCollapse(current.CollapsedCards);
         // Any edit marks the window as modified (Close becomes Cancel, the "Saved" note goes away). Text and selection
         // changes only count while the keyboard focus is in the control: bindings that fill a tab when it is first shown do not.
         AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true }) MarkDirty(); }));
@@ -381,6 +382,7 @@ public partial class SettingsWindow : Window
                 : CycleDevices.Where(d => d.Included).Select(d => d.Id).ToList(),
         };
         ReadExtras(settings);
+        settings.CollapsedCards = CollapsedCards;
         settings.CheckUpdatesAtStart = UpdatesAtStartBox.IsChecked == true;
         var errors = settings.Validate().ToList();
         errors.AddRange(ExtraErrors());

@@ -657,6 +657,7 @@ public partial class App : Application
         };
         _settingsWindow.Closed += (_, _) =>
         {
+            if (_settingsWindow is not null && !_settings.CollapsedCards.SequenceEqual(_settingsWindow.CollapsedCards)) { _settings.CollapsedCards = _settingsWindow.CollapsedCards; TrySave(); } // folding a card is saved even without Save
             _settingsWindow = null;
             Dispatcher.BeginInvoke(MemoryTrim.Trim, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         };

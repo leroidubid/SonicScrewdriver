@@ -45,6 +45,7 @@ public sealed class SettingsStore
             s.AutoPrograms = SanitizePrograms(s.AutoPrograms);
             s.KeyRemaps = SanitizeRemaps(s.KeyRemaps);
             s.HiddenApps = AppSettings.SanitizeExeList(s.HiddenApps);
+            s.CollapsedCards = AppSettings.SanitizeCardList(s.CollapsedCards);
             s.PinnedApps = AppSettings.SanitizeExeList(s.PinnedApps).Where(p => !s.HiddenApps.Contains(p)).ToList();
             s.FreeHotkeys = SanitizeFreeHotkeys(s.FreeHotkeys, s.CompetitiveHotkey);
             var chords = new HashSet<Input.Hotkey>(s.FreeHotkeys.Select(f => { f.TryGetHotkey(out var c); return c; }));
