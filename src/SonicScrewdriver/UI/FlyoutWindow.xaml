@@ -12,6 +12,11 @@
                        Foreground="{StaticResource SubtleBrush}" Margin="0,8,0,2" Visibility="Collapsed"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
               <StackPanel>
+                <!-- Section header: outputs -->
+                <StackPanel Orientation="Horizontal" Margin="2,2,0,0">
+                    <TextBlock Text="&#xE767;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="SPEAKERS AND HEADPHONES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
                 <ItemsControl ItemsSource="{Binding Devices}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type ui:DeviceViewModel}">
@@ -26,10 +31,10 @@
                                             <Binding Path="IsDefault" Converter="{StaticResource InverseBoolToVisibility}"/>
                                         </Button.Visibility>
                                     </Button>
-                                    <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,0,6,0"
-                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" ToolTip="Default device"
+                                    <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0"
+                                               Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" ToolTip="Default output device"
                                                Visibility="{Binding IsDefault, Converter={StaticResource BoolToVisibility}}"/>
-                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource SubtleBrush}" FontSize="12"
+                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
                                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                                 </DockPanel>
                                 <Grid Margin="0,4,0,6" Background="Transparent" ui:WheelVolume.Slider="{Binding ElementName=DeviceSlider}">
@@ -110,24 +115,54 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <!-- Default microphone (only with "Show the microphone in the mixer") -->
-                <Border x:Name="MicSection" Visibility="Collapsed" Margin="0,4,0,8" Background="{StaticResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Name, StringFormat=Microphone: {0}}" Foreground="{StaticResource SubtleBrush}" FontSize="12"
-                               TextTrimming="CharacterEllipsis"/>
-                    <Grid Margin="0,4,0,6" Background="Transparent" ui:WheelVolume.Slider="{Binding ElementName=MicSlider}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="40"/>
-                        </Grid.ColumnDefinitions>
-                        <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
-                        <Slider x:Name="MicSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
-                        <TextBlock Grid.Column="2" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center"
-                                   TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
-                    </Grid>
+                <!-- Microphone section (only with "Show the microphone in the mixer") -->
+                <StackPanel x:Name="MicSection" Visibility="Collapsed">
+                  <Border Height="2" Background="{StaticResource BorderBrush}" Margin="0,6,0,8"/>
+                  <StackPanel Orientation="Horizontal" Margin="2,0,0,4">
+                      <TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                      <TextBlock Text="MICROPHONE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center"/>
                   </StackPanel>
-                </Border>
+                  <Border x:Name="MicRow" Margin="0,0,0,4" Background="{StaticResource DeviceRowBrush}" CornerRadius="6" Padding="10,7,10,2">
+                    <StackPanel>
+                      <DockPanel>
+                        <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,0,6,0"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" ToolTip="Default microphone"/>
+                        <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                      </DockPanel>
+                      <Grid Margin="0,4,0,6" Background="Transparent" ui:WheelVolume.Slider="{Binding ElementName=MicSlider}">
+                          <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="Auto"/>
+                              <ColumnDefinition Width="*"/>
+                              <ColumnDefinition Width="40"/>
+                          </Grid.ColumnDefinitions>
+                          <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
+                          <Slider x:Name="MicSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
+                          <TextBlock Grid.Column="2" Foreground="{StaticResource FgBrush}" VerticalAlignment="Center"
+                                     TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+                  <!-- Other active microphones: collapsed until there is more than one -->
+                  <StackPanel x:Name="OtherMics" Visibility="Collapsed" Margin="0,0,0,8">
+                    <Button x:Name="OtherMicsToggle" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="2,0,0,2"
+                            Click="OtherMicsToggle_Click" ToolTip="Show the other microphones"/>
+                    <ItemsControl x:Name="OtherMicsList" Visibility="Collapsed">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type ui:MicChoice}">
+                          <Border Background="{StaticResource AppRowBrush}" CornerRadius="6" Padding="10,5" Margin="0,2">
+                            <DockPanel>
+                              <Button DockPanel.Dock="Right" Content="Set as default" Style="{StaticResource LinkButton}"
+                                      Click="SetDefaultMic_Click" Tag="{Binding}" ToolTip="Make this the default microphone"/>
+                              <TextBlock Text="{Binding Name}" Foreground="{StaticResource FgBrush}" FontSize="12"
+                                         TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Name}"/>
+                            </DockPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </StackPanel>
               </StackPanel>
             </ScrollViewer>
         </DockPanel>

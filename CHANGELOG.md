@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- **Mixer:** the flyout is clearer. Outputs ("Speakers and headphones") and the microphone are separate sections with their own
+  header, icon and divider; the default output and the default microphone carry a star. With more than one microphone plugged in,
+  an "other microphones" list lets you make one the Windows default, like "Set as default" for outputs.
+
 ## [1.5.1] - 2026-12-13
 
 ### Fixed
