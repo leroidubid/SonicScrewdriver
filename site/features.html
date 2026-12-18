@@ -45,6 +45,7 @@
     <h2 id="mixer">Per-app mixer</h2>
     <p>Click the tray icon to see every output device, its volume, and the apps playing on it. Each app gets its own slider and mute button, and the list updates live. You can set the default output from the mixer, or right-click an app to send it to another output. Scroll over the tray icon to change the master volume, or over a mixer row to change that app.</p>
     <p><img src="img/mixer.png" width="270" height="381" alt="The tray mixer: output devices and per-app sliders"></p>
+    <p><img class="demo" src="img/gifs/flyout.gif" width="360" height="531" loading="lazy" alt="Animation: the mixer with the speakers and apps, then the other output opened; the microphone section is at the bottom"></p>
 
     <!-- keep in sync with README -->
     <h2 id="shortcuts">Shortcuts on your media keys</h2>
@@ -93,10 +94,26 @@
     <h2 id="microphone">Microphone</h2>
     <p>A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted), and the mixer can show the microphone's volume and mute.</p>
     <p>The <strong>microphone relay</strong> is for streaming and calls: normally everyone hears you; while you hold its shortcut, only one app you chose hears you (or the reverse, with a second cable). It needs a virtual audio cable, for example <a href="https://vb-audio.com/Cable/">VB-Cable</a> or <a href="https://vb-audio.com/Voicemeeter/">Voicemeeter</a> (either one is enough; the reverse mode needs two cables, which Voicemeeter provides). The switch is greyed out until a virtual cable is installed. The relay stops with the app: it puts your real microphone back as the Windows default and restarts after a crash.</p>
+    <h3 id="relay-setup">Microphone relay: setup</h3>
+    <p>Five steps, in the <strong>Microphone</strong> tab of the settings. Install a virtual cable first (VB-Cable or Voicemeeter): without one the switch stays greyed out and the card says so.</p>
+    <ol>
+      <li>Unfold <strong>Microphone relay</strong> (click its title) and turn its switch on.</li>
+      <li>Record the <strong>Shortcut</strong> you will hold to isolate the microphone. <strong>Hold to isolate</strong> is on by default; turn it off and each press switches instead.</li>
+      <li>Under <strong>Your microphone</strong>, choose your real microphone (not the cable).</li>
+      <li>Under <strong>Cable input</strong>, choose the cable's input, for example <code>CABLE Input</code>: not your speakers.</li>
+      <li>Type the app that keeps hearing you in <strong>App that keeps hearing you</strong>, for example <code>discord.exe</code>. Optionally set <strong>Cable output</strong> to <code>CABLE Output</code> so it becomes the Windows default microphone while the relay runs.</li>
+    </ol>
+    <p>Then <strong>Save</strong>, and rejoin the voice channel in that app so it picks up the new microphone.</p>
+    <p><img class="demo" src="img/gifs/mic-relay.gif" width="640" height="722" loading="lazy" alt="Animation: the Microphone relay card is unfolded and switched on, then the shortcut, the microphone, the cable input, the app and the cable output are filled in"></p>
+
 
     <!-- keep in sync with README -->
     <h2 id="mute-all">Mute everything</h2>
     <p>One shortcut mutes every app, the next press restores each app's previous state exactly. The Windows master volume is not touched.</p>
+
+    <h2 id="quiet-hours">Quiet hours</h2>
+    <p>No loud surprise at night. Add one or more time windows (for example 23:00 to 07:00) with a maximum for the Windows master volume, 30&nbsp;% for instance: during the window the master volume is capped at that level. Off by default, and off in competitive mode.</p>
+    <p><img class="demo" src="img/gifs/quiet-hours.gif" width="640" height="552" loading="lazy" alt="Animation: the Quiet hours card is unfolded, its switch turned on, a time window added and its maximum set to 25 percent"></p>
 
     <!-- keep in sync with README -->
     <h2 id="max-volume">Maximum volume per app</h2>
@@ -137,7 +154,13 @@
 
     <!-- keep in sync with README -->
     <h2 id="settings">Settings window</h2>
-    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has three tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>Shortcuts</strong>, <strong>Audio</strong> and <strong>General</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has five tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>Shortcuts</strong>, <strong>Audio</strong>, <strong>Microphone</strong>, <strong>Apps and devices</strong> and <strong>General</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+    <h3 id="search">Find a setting</h3>
+    <p>Type in the search box at the top (or press <kbd>Ctrl</kbd> + <kbd>F</kbd>): only the cards that match stay, unfolded, and the tabs without a match are dimmed. Clear the box (<kbd>Esc</kbd> or the cross) and your own folded cards come back as they were.</p>
+    <p><img class="demo" src="img/gifs/search.gif" width="640" height="592" loading="lazy" alt="Animation: typing micro in the search box shows the matching cards and dims the other tabs; clearing it brings the full list back"></p>
+    <h3 id="fold">Fold a card, switch it from its title</h3>
+    <p>Click a card title to fold or unfold it; <strong>Expand all</strong> and <strong>Collapse all</strong> do every card. Cards with a main on/off switch show it next to the title, so you can turn a feature on without unfolding the card.</p>
+    <p><img class="demo" src="img/gifs/fold.gif" width="640" height="552" loading="lazy" alt="Animation: the Automatic ducking switch is turned on from the folded card, then the card is unfolded and folded again"></p>
 
     <!-- keep in sync with README -->
     <h2 id="light">Light</h2>
