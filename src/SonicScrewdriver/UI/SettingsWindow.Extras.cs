@@ -164,7 +164,7 @@ public partial class SettingsWindow
 
     /// <summary>
     /// "Set up Voicemeeter": starts it when needed, routes its two virtual inputs to B1 / B2 only (see <see cref="Audio.VoicemeeterSetup"/>),
-    /// then fills the relay pickers that are still empty with Voicemeeter's cables. Pickers already chosen are never changed.
+    /// then sets the four cable pickers to Voicemeeter's cables, replacing any earlier choice. The real microphone is kept when already chosen.
     /// </summary>
     private async void VoicemeeterSetup_Click(object sender, RoutedEventArgs e)
     {
@@ -190,6 +190,9 @@ public partial class SettingsWindow
             if (report.Status != Audio.SetupStatus.Ready) return;
             var snapshot = new AppSettings();
             ReadRelayChoices(snapshot);
+            // The button owns the four cable choices: it sets them again every time, so a wrong earlier choice (or none) is fixed in one click.
+            snapshot.MicGateDeviceId = snapshot.MicGateCableOutId = snapshot.MicGateTargetCableId = snapshot.MicGateTargetMicId = "";
+            snapshot.MicGateDeviceName = snapshot.MicGateCableOutName = snapshot.MicGateTargetCableName = snapshot.MicGateTargetMicName = "";
             AutoFillRelay(snapshot);
             FillRelayChoices(snapshot);
             var several = Audio.VirtualCables.HasSeveralCables();
