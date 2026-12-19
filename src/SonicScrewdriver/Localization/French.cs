@@ -387,6 +387,7 @@ internal static class French
         ["One click sets up the cables and fills in the choices below."] = "Un clic prépare les câbles et remplit les choix ci-dessous.",
         ["Set up Voicemeeter"] = "Configurer Voicemeeter",
         ["Voicemeeter cable {0}"] = "Câble Voicemeeter {0}",
+        ["The cable adds delay to your voice: about 110 ms with VB-Cable, about 180 ms with Voicemeeter (measured on one PC). With one cable and no swap, VB-Cable alone is faster; Voicemeeter is only needed for the swap mode, which uses two cables."] = "Le câble ajoute du délai à votre voix : environ 110 ms avec VB-Cable, environ 180 ms avec Voicemeeter (mesuré sur un PC). Avec un seul câble et sans inversion, VB-Cable seul est plus rapide ; Voicemeeter n'est utile que pour le mode inversion, qui utilise deux câbles.",
         ["Advanced settings"] = "Réglages avancés",
         ["Show every setting. Off: only the basic ones (a search still finds the others)."] = "Affiche tous les réglages. Désactivé : seulement les réglages de base (la recherche retrouve les autres).",
         ["Voicemeeter is running"] = "Voicemeeter tourne",

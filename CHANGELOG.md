@@ -9,6 +9,8 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ### Added
 
+- **Relay delay:** the relay card and the docs state the measured delay of the cable (about 110 ms with VB-Cable, about 180 ms with
+  Voicemeeter); the output buffer went from 20 to 10 ms (about 18 ms less). With VB-Cable devices chosen, Voicemeeter is never started.
 - **Advanced settings:** a switch at the top of the settings window. Off (default): only the basic cards (Shortcuts, Output devices
   in the cycle, Volume profiles, Microphone, Microphone relay, General, Updates). On: every card. A search still finds the hidden
   ones and shows them. A tab with only hidden cards disappears.

@@ -300,6 +300,8 @@
                             <StackPanel Visibility="{Binding IsChecked, ElementName=MicRelayOnBox, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="Normally everyone hears you. While you hold the shortcut, only one app does. The relay passes your voice through a virtual cable (a fake microphone) to choose who hears it. Off in competitive mode."/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                       Text="The cable adds delay to your voice: about 110 ms with VB-Cable, about 180 ms with Voicemeeter (measured on one PC). With one cable and no swap, VB-Cable alone is faster; Voicemeeter is only needed for the swap mode, which uses two cables."/>
                             <StackPanel x:Name="VoicemeeterPanel" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
                                 <Button x:Name="VoicemeeterSetupBtn" Content="Set up Voicemeeter" Style="{StaticResource FlatButton}" Padding="14,6" Click="VoicemeeterSetup_Click"/>
                                 <TextBlock x:Name="VoicemeeterStatus" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0" Text="One click sets up the cables and fills in the choices below."/>
