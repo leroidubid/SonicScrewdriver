@@ -157,4 +157,22 @@ public class VoicemeeterSetupTests
         Assert.Equal(2, VirtualCables.CountCableOutputs(new[] { "Voicemeeter Out B1 (VB-Audio Voicemeeter VAIO)", "Voicemeeter Out B2 (VB-Audio Voicemeeter VAIO)", "Voicemeeter Out A1 (VB-Audio Voicemeeter VAIO)", "Razer" }));
         Assert.Equal(0, VirtualCables.CountCableOutputs(new[] { "Voicemeeter Out A1 (VB-Audio Voicemeeter VAIO)", "Voicemeeter Out A2 (VB-Audio Voicemeeter VAIO)" }));
     }
+
+    [Fact]
+    public void A_closed_voicemeeter_is_started_and_a_running_one_is_left_alone()
+    {
+        var closed = new FakeRemote { LoginResult = 1, Running = false };
+        Assert.True(VoicemeeterSetup.StartIfNeeded(closed, 3, running: false));
+        Assert.Equal(1, closed.RunCalls);
+        Assert.Equal(1, closed.LogoutCalls);
+
+        var running = new FakeRemote();
+        Assert.False(VoicemeeterSetup.StartIfNeeded(running, 3, running: true));
+        Assert.Equal(0, running.RunCalls);
+        Assert.Empty(running.Written);
+
+        var standard = new FakeRemote();
+        Assert.False(VoicemeeterSetup.StartIfNeeded(standard, 1, running: false)); // Standard has no cables for the relay
+        Assert.Equal(0, standard.RunCalls);
+    }
 }

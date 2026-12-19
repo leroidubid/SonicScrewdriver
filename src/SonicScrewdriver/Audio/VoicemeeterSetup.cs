@@ -108,6 +108,34 @@ public static class VoicemeeterSetup
         finally { remote.Logout(); }
     }
 
+    /// <summary>Process names of the Voicemeeter editions (without .exe).</summary>
+    private static readonly string[] ProcessNames = { "voicemeeter8x64", "voicemeeter8", "voicemeeterpro_x64", "voicemeeterpro", "voicemeeter_x64", "voicemeeter" };
+
+    /// <summary>True when a Voicemeeter window process is running (the engine and its cables work only then).</summary>
+    public static bool IsRunning()
+    {
+        foreach (var name in ProcessNames)
+        {
+            var found = System.Diagnostics.Process.GetProcessesByName(name);
+            var any = found.Length > 0;
+            foreach (var p in found) p.Dispose();
+            if (any) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Starts Voicemeeter when it is not running (so the relay's cables carry sound after it was closed). Nothing else is touched.
+    /// Returns true when it asked Voicemeeter to start. <paramref name="running"/> is injected for tests.
+    /// </summary>
+    public static bool StartIfNeeded(IVoicemeeterRemote remote, int runType, bool running)
+    {
+        if (running || runType <= Standard) return false;
+        if (remote.Login() < 0) return false;
+        try { return remote.RunVoicemeeter(runType) >= 0; }
+        finally { remote.Logout(); }
+    }
+
     private static float Read(IVoicemeeterRemote remote, string name) => remote.GetParameterFloat(name, out var v) == 0 ? v : float.NaN;
 
     /// <summary>Which edition to start when Voicemeeter is not running: the biggest one installed (Potato, then Banana).</summary>

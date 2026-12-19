@@ -431,6 +431,7 @@ public partial class App : Application
     /// <summary>(Re)starts the relay from the settings: never in competitive mode, never half configured.</summary>
     private void ApplyMicGate()
     {
+        EnsureVoicemeeter();
         _isolateTimer.Stop();
         _isolating = false;
         _micGate.Stop();
@@ -442,6 +443,24 @@ public partial class App : Application
         }
         else RestoreRealMic();
         SyncWatchdog();
+    }
+
+    /// <summary>The relay uses Voicemeeter's cables: start Voicemeeter when it was closed (in the background, nothing else is changed).</summary>
+    private void EnsureVoicemeeter()
+    {
+        var usesVoicemeeter = new[] { _settings.MicGateDeviceName, _settings.MicGateTargetCableName, _settings.MicGateCableOutName, _settings.MicGateTargetMicName }
+            .Any(n => n.Contains("Voicemeeter", StringComparison.OrdinalIgnoreCase));
+        if (_settings.CompetitiveMode || _settings.MicRelayEnabled != true || !usesVoicemeeter || VoicemeeterSetup.IsRunning()) return;
+        Task.Run(() =>
+        {
+            try
+            {
+                var folder = VoicemeeterRemote.FindFolder();
+                using var remote = VoicemeeterRemote.TryLoad();
+                if (folder is not null && remote is not null) VoicemeeterSetup.StartIfNeeded(remote, VoicemeeterSetup.PreferredRunType(folder), running: false);
+            }
+            catch (Exception ex) { ErrorLog.Default.Write("Voicemeeter start", ex); }
+        });
     }
 
     /// <summary>Puts the real microphone back as the Windows default when the relay had made the cable the default.</summary>

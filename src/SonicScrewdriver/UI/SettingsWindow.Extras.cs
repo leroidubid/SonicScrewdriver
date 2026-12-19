@@ -38,6 +38,11 @@ public partial class SettingsWindow
         MicGateSwapBox.IsEnabled = hasSeveral;
         MicGateSwapNeeds.Visibility = hasSeveral ? Visibility.Collapsed : Visibility.Visible;
         VoicemeeterPanel.Visibility = Audio.VoicemeeterRemote.IsInstalled() ? Visibility.Visible : Visibility.Collapsed;
+        RefreshVoicemeeterRunning();
+        var vmTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        vmTimer.Tick += (_, _) => RefreshVoicemeeterRunning();
+        vmTimer.Start();
+        Closed += (_, _) => vmTimer.Stop();
         foreach (var l in current.MaxVolumes) AddLimitRow(l);
         QuietHoursBox.IsChecked = current.QuietHoursEnabled;
         QuietLightBox.IsChecked = current.QuietFollowNightLight;
@@ -221,6 +226,13 @@ public partial class SettingsWindow
             var mic = Audio.CaptureDevices.DefaultReal();
             if (mic is not null) { s.MicGateSourceId = mic.Id; s.MicGateSourceName = mic.Name; }
         }
+    }
+
+    /// <summary>"Voicemeeter: running / not running" next to the setup button, refreshed every 3 s while the window is open.</summary>
+    private void RefreshVoicemeeterRunning()
+    {
+        if (VoicemeeterPanel.Visibility != Visibility.Visible) return;
+        VoicemeeterRunning.Text = Audio.VoicemeeterSetup.IsRunning() ? Loc.T("Voicemeeter is running") : Loc.T("Voicemeeter is not running: it starts with the relay");
     }
 
     private IEnumerable<string> ExtraErrors() => Enumerable.Empty<string>();
