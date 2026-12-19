@@ -292,15 +292,15 @@
                         <StackPanel>
                             <TextBlock Text="Microphone relay" Style="{StaticResource CardTitle}"/>
                             <CheckBox x:Name="MicRelayOnBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                                      Content="Use the microphone relay (needs a virtual audio cable such as VB-Cable or Voicemeeter)"/>
+                                      Content="Use the microphone relay"/>
                             <TextBlock x:Name="MicRelayNoCable" Style="{StaticResource Hint}" Visibility="Collapsed"
-                                       Text="No virtual audio cable found. Install VB-Cable or Voicemeeter, then reopen the settings."/>
+                                       Text="The relay needs a virtual audio device (VB-Cable or Voicemeeter). None found: install one, then reopen the settings."/>
                             <StackPanel Visibility="{Binding IsChecked, ElementName=MicRelayOnBox, Converter={StaticResource BoolToVisibility}}">
                             <TextBlock Style="{StaticResource Hint}"
-                                       Text="Everyone hears you as usual; while you hold the shortcut, only one app does. Needs a virtual cable. Off in competitive mode."/>
+                                       Text="Normally everyone hears you. While you hold the shortcut, only one app does. The relay passes your voice through a virtual cable (a fake microphone) to choose who hears it. Off in competitive mode."/>
                             <StackPanel x:Name="VoicemeeterPanel" Orientation="Horizontal" Margin="0,10,0,0" Visibility="Collapsed">
                                 <Button x:Name="VoicemeeterSetupBtn" Content="Set up Voicemeeter" Style="{StaticResource FlatButton}" Padding="14,6" Click="VoicemeeterSetup_Click"/>
-                                <TextBlock x:Name="VoicemeeterStatus" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock x:Name="VoicemeeterStatus" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="12,0,0,0" Text="One click sets up the cables and fills in the choices below."/>
                             </StackPanel>
                             <Grid Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
@@ -330,38 +330,38 @@
                                 <CheckBox x:Name="MicGateHoldBox" Grid.Row="2" Grid.Column="1" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                           Content="Hold to isolate; off: each press switches"/>
 
-                                <TextBlock Grid.Row="3" Text="Your microphone" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="3" Text="Your real microphone" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                                 <ComboBox x:Name="MicGateSourceBox" Grid.Row="3" Grid.Column="1" Height="32" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="300"
-                                          SelectedValuePath="Id" ToolTip="Your real microphone (not the cable)"/>
+                                          SelectedValuePath="Id" ToolTip="The microphone you speak into"/>
 
-                                <TextBlock Grid.Row="4" Text="Cable input" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="4" Text="Send your voice to" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                                 <ComboBox x:Name="MicGateDeviceBox" Grid.Row="4" Grid.Column="1" Height="32" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="300"
-                                          SelectedValuePath="Id" ToolTip="The cable's input, not your speakers"/>
+                                          SelectedValuePath="Id" ToolTip="Pick the virtual cable's input (for example CABLE Input), not your speakers"/>
 
-                                <TextBlock Grid.Row="5" Text="App that keeps hearing you" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Grid.Row="5" Text="Chosen app" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                                 <ComboBox x:Name="MicGateTargetBox" Grid.Row="5" Grid.Column="1" IsEditable="True" Height="32" MinWidth="200" HorizontalAlignment="Left" Margin="0,8,0,0"
-                                          ToolTip="Executable name, e.g. steam.exe"/>
+                                          ToolTip="The app that hears you while you hold the shortcut, e.g. steam.exe"/>
 
                                 <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,12,0,0">
                                     <CheckBox x:Name="MicGateSwapBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"
-                                              Content="Swap: that app is deaf until you hold the shortcut (needs a second cable)"/>
+                                              Content="Swap: the chosen app does not hear you until you hold the shortcut (needs a second cable)"/>
                                     <TextBlock x:Name="MicGateSwapNeeds" Style="{StaticResource Hint}" Visibility="Collapsed"
-                                               Text="Needs two virtual cables: Voicemeeter, or VB-Cable A+B."/>
+                                               Text="Needs two virtual cables: Voicemeeter Banana or Potato, or VB-Cable A+B."/>
                                 </StackPanel>
-                                <TextBlock Grid.Row="7" Text="Second cable input" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"
+                                <TextBlock Grid.Row="7" Text="Second cable: send to" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"
                                            Visibility="{Binding IsChecked, ElementName=MicGateSwapBox, Converter={StaticResource BoolToVisibility}}"/>
                                 <ComboBox x:Name="MicGateTargetCableBox" Grid.Row="7" Grid.Column="1" Height="32" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="300"
                                           SelectedValuePath="Id" ToolTip="The second cable's input"
                                           Visibility="{Binding IsChecked, ElementName=MicGateSwapBox, Converter={StaticResource BoolToVisibility}}"/>
-                                <TextBlock Grid.Row="8" Text="Second cable output" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"
+                                <TextBlock Grid.Row="8" Text="Second cable: heard by the app" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,8,0,0"
                                            Visibility="{Binding IsChecked, ElementName=MicGateSwapBox, Converter={StaticResource BoolToVisibility}}"/>
                                 <ComboBox x:Name="MicGateTargetMicBox" Grid.Row="8" Grid.Column="1" Height="32" Margin="0,8,0,0" HorizontalAlignment="Left" MinWidth="300"
                                           SelectedValuePath="Id" ToolTip="The second cable's output"
                                           Visibility="{Binding IsChecked, ElementName=MicGateSwapBox, Converter={StaticResource BoolToVisibility}}"/>
 
-                                <TextBlock Grid.Row="9" Text="Cable output" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,12,0,0"/>
+                                <TextBlock Grid.Row="9" Text="Make default microphone" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="0,12,0,0"/>
                                 <ComboBox x:Name="MicGateCableOutBox" Grid.Row="9" Grid.Column="1" Height="32" Margin="0,12,0,0" HorizontalAlignment="Left" MinWidth="300"
-                                          SelectedValuePath="Id" ToolTip="Optional. Becomes the Windows default microphone while the relay runs."/>
+                                          SelectedValuePath="Id" ToolTip="Optional. This cable becomes the Windows default microphone while the relay runs, so apps pick your voice from it."/>
                             </Grid>
                             <TextBlock Style="{StaticResource Hint}" Margin="0,10,0,0"
                                        Text="Rejoin the voice channel after changing these settings."/>
