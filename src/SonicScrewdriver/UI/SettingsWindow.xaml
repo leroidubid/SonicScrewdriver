@@ -208,6 +208,29 @@
 
 <Border Style="{StaticResource Card}">
     <StackPanel>
+        <TextBlock Text="Loudness leveling" Style="{StaticResource CardTitle}"/>
+        <CheckBox x:Name="LevelBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Lower apps that are much louder than the rest"/>
+        <TextBlock x:Name="LevelHint" Style="{StaticResource Hint}" Margin="0,4,0,8"
+                   Text="Brings a loud app (a video ad, a game cutscene) down toward a common level, slowly and never above the level you set. Off in competitive mode."/>
+        <StackPanel x:Name="LevelSettingsPanel">
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,10">
+                <TextBlock Text="Strength" Width="170" VerticalAlignment="Center"/>
+                <ComboBox x:Name="LevelStrengthBox" Width="150" Height="32" ToolTip="How far loud apps are brought down">
+                    <ComboBoxItem Content="Gentle"/>
+                    <ComboBoxItem Content="Normal"/>
+                    <ComboBoxItem Content="Strong"/>
+                </ComboBox>
+            </StackPanel>
+            <TextBlock Text="Apps left alone" Foreground="{DynamicResource SubtleBrush}" Margin="0,0,0,4"/>
+            <StackPanel x:Name="LevelPanel"/>
+            <Button HorizontalAlignment="Left" Content="+ Add app" Style="{StaticResource FlatButton}" Click="AddLevel_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Border>
+
+<Border Style="{StaticResource Card}">
+    <StackPanel>
         <TextBlock Text="Streamer mode" Style="{StaticResource CardTitle}"/>
         <CheckBox x:Name="StreamBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
                   Content="Lower other apps while I speak"/>

@@ -39,7 +39,7 @@
   <main id="main" class="wrap prose">
     <h1>Features</h1>
     <p class="lead">A lightweight per-app volume mixer for Windows that lives in the notification area, with modifier + media key shortcuts that act on one specific app instead of the whole system.</p>
-    <p class="small muted">Jump to: <a href="#mixer">Mixer</a> &middot; <a href="#shortcuts">Shortcuts</a> &middot; <a href="#free-shortcuts">Free shortcuts</a> &middot; <a href="#remap">Remap media keys</a> &middot; <a href="#pin-hide">Pin and hide</a> &middot; <a href="#profiles">Profiles</a> &middot; <a href="#ducking">Ducking</a> &middot; <a href="#streamer">Streamer mode</a> &middot; <a href="#microphone">Microphone</a> &middot; <a href="#mute-all">Mute everything</a> &middot; <a href="#max-volume">Maximum volume</a> &middot; <a href="#routing">Routing</a> &middot; <a href="#priority">Device priority</a> &middot; <a href="#now-playing">Now playing</a> &middot; <a href="#command-line">Command line</a> &middot; <a href="#tray">Tray menu</a> &middot; <a href="#osd">On-screen display</a> &middot; <a href="#competitive">Competitive mode</a> &middot; <a href="#light">Light</a></p>
+    <p class="small muted">Jump to: <a href="#mixer">Mixer</a> &middot; <a href="#shortcuts">Shortcuts</a> &middot; <a href="#free-shortcuts">Free shortcuts</a> &middot; <a href="#remap">Remap media keys</a> &middot; <a href="#pin-hide">Pin and hide</a> &middot; <a href="#profiles">Profiles</a> &middot; <a href="#ducking">Ducking</a> &middot; <a href="#streamer">Streamer mode</a> &middot; <a href="#leveling">Loudness leveling</a> &middot; <a href="#microphone">Microphone</a> &middot; <a href="#mute-all">Mute everything</a> &middot; <a href="#max-volume">Maximum volume</a> &middot; <a href="#routing">Routing</a> &middot; <a href="#priority">Device priority</a> &middot; <a href="#now-playing">Now playing</a> &middot; <a href="#command-line">Command line</a> &middot; <a href="#tray">Tray menu</a> &middot; <a href="#osd">On-screen display</a> &middot; <a href="#competitive">Competitive mode</a> &middot; <a href="#light">Light</a></p>
 
     <!-- keep in sync with README -->
     <h2 id="mixer">Per-app mixer</h2>
@@ -91,6 +91,10 @@
     <!-- keep in sync with README -->
     <h2 id="streamer">Streamer mode</h2>
     <p>The reverse of ducking, off by default. Tick the apps to lower (a game, music...): while you speak into the default microphone they go down to the level you choose, then come back to exactly what they were. A threshold (5 % by default) ignores room noise, and delays avoid pumping on pauses. It works together with automatic ducking: the levels always come back to what you had.</p>
+
+    <!-- keep in sync with README -->
+    <h2 id="leveling">Loudness leveling</h2>
+    <p>Off by default. Apps that are much louder than the rest (a video ad, a game cutscene) are brought down toward a common level: quickly when something loud starts, and coming back slowly so the volume does not pump. It only lowers: a quiet app is never raised, and nothing goes above the level you set. Choose <strong>Gentle</strong>, <strong>Normal</strong> or <strong>Strong</strong> and list the apps to leave alone. A slider you move is respected (the app is left alone for a few seconds, then leveled from your new level), and the levels come back exactly when you turn it off, in competitive mode, or when the app quits. It works together with ducking and streamer mode. It is an advanced card: turn on Advanced settings to see it.</p>
 
     <!-- keep in sync with README -->
     <h2 id="microphone">Microphone</h2>

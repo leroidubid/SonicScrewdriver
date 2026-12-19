@@ -146,6 +146,9 @@ public sealed class AppSettings
     /// <summary>Automatic ducking: lowers some apps while a voice app speaks. Off by default and in competitive mode.</summary>
     public DuckingSettings Ducking { get; set; } = new();
 
+    /// <summary>Loudness leveling: lowers (never raises) apps that are much louder than the rest. Off by default and in competitive mode.</summary>
+    public LevelingSettings Leveling { get; set; } = new();
+
     /// <summary>Streamer mode: lowers some apps while the user speaks into the microphone. Off by default and in competitive mode.</summary>
     public StreamerSettings Streamer { get; set; } = new();
 
