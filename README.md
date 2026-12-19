@@ -78,6 +78,12 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   is running and the app starts it when the relay uses its cables. The cable adds delay (measured about 110 ms with
   VB-Cable, 180 ms with Voicemeeter); with one cable and no swap, VB-Cable alone is faster. In Voicemeeter, tick **System
   Tray (Close = Hide)** in its Menu to keep it running in the background. Other apps must use the Windows default microphone.
+- **Microphone per app.** Advanced card, off by default. Windows can only mute a microphone for every app at once; this cuts it for
+  the apps you list (Discord, say) while all the others keep hearing you. One shortcut toggles it, with an on-screen message. The
+  chosen apps are routed to a silent virtual input (Voicemeeter Potato's Out B3 or A5, or a VB-Cable output the relay does not use;
+  Voicemeeter Banana has no spare one) that the app first checks is silent, and the card is disabled when there is none. Windows
+  applies the routing when an app opens its microphone: an app already in a call keeps hearing you until you **rejoin the call**
+  (measured). It starts unmuted, and everything goes back to normal on exit, in competitive mode and when you change the settings.
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at
@@ -252,7 +258,7 @@ For online games with strict anti-cheat (Vanguard, FACEIT, EasyAntiCheat, BattlE
 | The on-screen display | The overlay shown after a shortcut |
 | Mouse wheel on the tray icon | Master volume with the wheel |
 | Lookups of other programs | App icons and friendly names (the exe name and a generic icon are shown instead) |
-| Observers and extra shortcuts | Automatic ducking, streamer mode, loudness leveling, microphone shortcut and mixer section, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
+| Observers and extra shortcuts | Automatic ducking, streamer mode, loudness leveling, microphone shortcut and mixer section, microphone per app, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
 
 The mixer, the sliders, switching the default output and the physical media keys keep working. Competitive mode
 lowers the risk but does not remove it: quitting the app is the safest choice.

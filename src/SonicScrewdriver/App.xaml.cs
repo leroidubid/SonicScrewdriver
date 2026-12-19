@@ -60,6 +60,9 @@ public partial class App : Application
     private bool _isolating;
     private int _isolateVk;
     private RoutingApplier _micRouting = null!;
+    private AppMicMute _appMic = null!;
+    private bool _appMicBusy;
+    private readonly System.Windows.Threading.DispatcherTimer _appMicTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private string _micTargetApplied = "";
     private readonly System.Windows.Threading.DispatcherTimer _routeTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly ProfileTriggers _profileTriggers = new();
@@ -218,6 +221,8 @@ public partial class App : Application
         _muteAll = new MuteAll(_audio);
         _routing = new RoutingApplier(new AudioPolicyRouter(), () => _settings.CompetitiveMode);
         _micRouting = new RoutingApplier(new AudioPolicyRouter(AudioFlow.Capture), () => _settings.CompetitiveMode);
+        _appMic = new AppMicMute(new AudioPolicyRouter(AudioFlow.Capture));
+        _appMicTimer.Tick += (_, _) => RefreshAppMic();
         _enforcer = new LimitEnforcer(_audio, () => _settings.CompetitiveMode);
         _profileRetry.Tick += (_, _) =>
         {
@@ -302,6 +307,7 @@ public partial class App : Application
         ApplyDucking();
         ApplyStreamer();
         ApplyLeveling();
+        ApplyAppMic();
         ApplyDeviceNotify();
         UpdateLedgerWatch();
         _settingsWindow?.FollowLiveMode(on); // the settings box follows a toggle made while the window is open
@@ -352,6 +358,64 @@ public partial class App : Application
         }
         _levelTimer.Stop();
         _leveler.Restore();
+    }
+
+    /// <summary>
+    /// "Microphone per app" starts unmuted: whatever was muted is put back (settings changed, competitive mode, start), and routing left
+    /// by a crash on the chosen apps is undone. Nothing runs while it is off.
+    /// </summary>
+    private void ApplyAppMic()
+    {
+        _appMicTimer.Stop();
+        _appMic.Unmute();
+        if (!_settings.AppMicMuteEnabled || _settings.CompetitiveMode || _settings.AppMicMuteApps.Count == 0) return;
+        var silent = AppMicEndpoint.Candidates(_settings).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        AppMicMute.ReleaseStale(new AudioPolicyRouter(AudioFlow.Capture), _settings.AppMicMuteApps, silent, Automation.ProcessNames.PidsOf);
+    }
+
+    /// <summary>Shortcut: cuts the microphone for the chosen apps, or gives it back. An app already recording keeps its stream until it reopens the microphone.</summary>
+    private async void ToggleAppMic()
+    {
+        if (_appMicBusy || !_settings.AppMicMuteEnabled || _settings.CompetitiveMode || _settings.AppMicMuteApps.Count == 0) return;
+        var names = string.Join(", ", _settings.AppMicMuteApps.Select(AppLabel));
+        if (_appMic.Muted)
+        {
+            _appMicTimer.Stop();
+            _appMic.Unmute();
+            _osd.Show(null, names, Loc.T("Microphone unmuted (rejoin the call)"));
+            return;
+        }
+        _appMicBusy = true;
+        try
+        {
+            var settings = _settings;
+            var silent = await Task.Run(() => AppMicEndpoint.Find(settings)); // records 0.3 s from a candidate to be sure it is silent
+            if (_settings.CompetitiveMode || !_settings.AppMicMuteEnabled || _appMic.Muted) return;
+            if (silent is null)
+            {
+                _osd.Show(null, Loc.T("Microphone per app"), Loc.T("No silent input available"));
+                return;
+            }
+            _appMic.Mute(_settings.AppMicMuteApps, silent.Value.Id, Automation.ProcessNames.PidsOf);
+            _appMicTimer.Start();
+            _osd.Show(null, names, _appMic.Routed.Count == 0 ? Loc.T("Microphone muted (when it starts)") : Loc.T("Microphone muted (rejoin the call)"));
+        }
+        finally { _appMicBusy = false; }
+    }
+
+    /// <summary>While muted: an app that started since gets routed too (before it opens its microphone, so it applies at once).</summary>
+    private void RefreshAppMic()
+    {
+        if (!_appMic.Muted || _appMicBusy) return;
+        if (_settings.CompetitiveMode || !_settings.AppMicMuteEnabled) { _appMicTimer.Stop(); _appMic.Unmute(); return; }
+        var current = _appMic.SilentId;
+        if (current is not null) _appMic.Mute(_settings.AppMicMuteApps, current, Automation.ProcessNames.PidsOf);
+    }
+
+    private string AppLabel(string exe)
+    {
+        var running = _audio.GetApps().FirstOrDefault(a => string.Equals(a.ExeName, exe, StringComparison.OrdinalIgnoreCase));
+        return running is null ? (exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exe[..^4] : exe) : running.DisplayName;
     }
 
     /// <summary>
@@ -710,6 +774,7 @@ public partial class App : Application
         if (id == ActionIds.MuteAll) ToggleMuteAll();
         else if (id == ActionIds.Mic) ToggleMic();
         else if (id == ActionIds.MicGate) OnMicIsolateKey();
+        else if (id == ActionIds.AppMic) ToggleAppMic();
         else if (id.StartsWith(ActionIds.ProfilePrefix, StringComparison.Ordinal)) ApplyProfile(id[ActionIds.ProfilePrefix.Length..]);
         else if (id.StartsWith(ActionIds.TogglePrefix, StringComparison.Ordinal)) ToggleOption(id[ActionIds.TogglePrefix.Length..]);
     }
@@ -768,6 +833,7 @@ public partial class App : Application
             AddNamed(_settings.MuteAllHotkey, ActionIds.MuteAll);
             AddNamed(_settings.MicMuteHotkey, ActionIds.Mic);
             if (_settings.MicRelayEnabled == true) AddNamed(_settings.MicGateHotkey, ActionIds.MicGate);
+            if (_settings.AppMicMuteEnabled) AddNamed(_settings.AppMicMuteHotkey, ActionIds.AppMic);
             foreach (var p in _settings.Profiles)
                 if (Hotkey.TryParse(p.Hotkey, out var chord)) items.Add((chord, ActionIds.ProfilePrefix + p.Name));
             foreach (var (toggleId, toggleChord) in _settings.ToggleHotkeys) AddNamed(toggleChord, ActionIds.TogglePrefix + toggleId);
@@ -921,7 +987,7 @@ public partial class App : Application
             _tray?.SetShortcuts(ShortcutLines(s));
             _osd.Configure(s.OsdEnabled, s.OsdSeconds);
             if (modeChanged) ApplyMode();
-            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyLeveling(); ApplyDeviceNotify(); }
+            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyLeveling(); ApplyAppMic(); ApplyDeviceNotify(); }
             RegisterModeHotkey();
             PollAutoPrograms();
             TrySave(() => StartupRegistration.Set(s.StartWithWindows));
@@ -954,8 +1020,9 @@ public partial class App : Application
         _duckTimer.Stop();
         _streamTimer.Stop();
         _levelTimer.Stop();
+        _appMicTimer.Stop();
         // Every lowered or muted app goes back to what the user had; one failure must not skip the others.
-        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _leveler?.Restore(), () => _muteAll?.Restore());
+        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _leveler?.Restore(), () => _muteAll?.Restore(), () => _appMic?.Unmute());
         _deviceNotifier.Dispose();
         _micMeter?.Dispose();
         _commandWindow?.Dispose();

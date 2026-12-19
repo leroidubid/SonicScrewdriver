@@ -96,6 +96,8 @@ public sealed class SettingsStore
         s.MicGateTargetCableName = (s.MicGateTargetCableName ?? "").Trim();
         s.MicGateTargetMicId = (s.MicGateTargetMicId ?? "").Trim();
         s.MicGateTargetMicName = (s.MicGateTargetMicName ?? "").Trim();
+        s.AppMicMuteHotkey = AppSettings.TakeChord(s.AppMicMuteHotkey, chords, allowBare: true);
+        s.AppMicMuteApps = AppSettings.SanitizeExeList(s.AppMicMuteApps);
         s.MicRelayEnabled ??= !string.IsNullOrEmpty(s.MicGateHotkey);
         s.Profiles = VolumeProfile.Sanitize(s.Profiles, chords);
         var toggles = new Dictionary<string, string>();

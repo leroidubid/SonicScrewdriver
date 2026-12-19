@@ -145,6 +145,12 @@
     <p>By hand, in Voicemeeter: strips VAIO and AUX (the first two virtual strips, after the hardware ones) get only B1 and B2 respectively, with all A buttons off; every hardware strip gets all B buttons off. Strip numbers in the API: Banana hardware 0 to 2, VAIO 3, AUX 4; Potato hardware 0 to 4, VAIO 5, AUX 6. If you used a B bus for something else (recording, streaming), that routing from the hardware strips is switched off.</p>
 
 
+    <h3 id="mic-per-app">Microphone per app</h3>
+    <p>Windows can only mute a microphone for every app at once. This advanced card (off by default) cuts it for the apps you list, Discord for example, while every other app keeps hearing you. One shortcut toggles it and an on-screen message says what happened ("Discord: Microphone muted").</p>
+    <p>The listed apps are routed to a <strong>silent recording input</strong>: a virtual cable output that nothing feeds. The app picks <strong>Voicemeeter Out B3</strong> (Potato), then <strong>Out A5</strong>, then a <strong>VB-Cable</strong> output, never one the microphone relay uses and never your default microphone, and it records 0.3 s from it to check that it really is silent. Voicemeeter Banana has no spare output, so it needs VB-Cable (or the relay turned off with another cable). With no silent input the switch is disabled and the card says why.</p>
+    <p><strong>Rejoin the call.</strong> Windows applies the routing when an app opens its microphone; measured on Windows 10, a microphone stream that is already open does <em>not</em> follow the change. After pressing the shortcut, rejoin the call (or switch the app's input device) for it to apply; the same goes for unmuting. An app that starts while muted is routed before it opens its microphone, so it applies at once.</p>
+    <p>It always starts unmuted. Everything goes back to normal when you turn the switch off, change the settings, enter competitive mode or quit, and routing left by a crash is undone at the next start.</p>
+
     <!-- keep in sync with README -->
     <h2 id="mute-all">Mute everything</h2>
     <p>One shortcut mutes every app, the next press restores each app's previous state exactly. The Windows master volume is not touched.</p>

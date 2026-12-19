@@ -152,6 +152,14 @@ public sealed class AppSettings
     /// <summary>Loudness leveling: lowers (never raises) apps that are much louder than the rest. Off by default and in competitive mode.</summary>
     public LevelingSettings Leveling { get; set; } = new();
 
+    /// <summary>
+    /// "Microphone per app": the shortcut <see cref="AppMicMuteHotkey"/> cuts the microphone for <see cref="AppMicMuteApps"/> only (they are routed to a
+    /// silent recording endpoint, the others keep hearing it). Off by default and in competitive mode. Never saved as "muted": it starts unmuted.
+    /// </summary>
+    public bool AppMicMuteEnabled { get; set; }
+    public string? AppMicMuteHotkey { get; set; }
+    public List<string> AppMicMuteApps { get; set; } = new();
+
     /// <summary>Streamer mode: lowers some apps while the user speaks into the microphone. Off by default and in competitive mode.</summary>
     public StreamerSettings Streamer { get; set; } = new();
 
@@ -280,6 +288,11 @@ public sealed class AppSettings
         ValidateChord(MuteAllHotkey, Loc.T("Mute everything shortcut"), chords, errors, allowBare: true);
         ValidateChord(MicMuteHotkey, Loc.T("Microphone shortcut"), chords, errors, allowBare: true);
         if (MicRelayEnabled == true) ValidateRelay(chords, errors);
+        if (AppMicMuteEnabled)
+        {
+            ValidateChord(AppMicMuteHotkey, Loc.T("Microphone per app shortcut"), chords, errors, allowBare: true);
+            if ((AppMicMuteApps?.Count ?? 0) == 0) errors.Add(Loc.T("Microphone per app: add at least one app."));
+        }
         return errors;
     }
 

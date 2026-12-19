@@ -156,6 +156,7 @@ public static class ActionIds
     public const string MuteAll = "muteall";
     public const string Mic = "mic";
     public const string MicGate = "micgate";
+    public const string AppMic = "appmic";
     public const string ProfilePrefix = "profile:";
     public const string FreePrefix = "free:";
     public const string TogglePrefix = "toggle:";
