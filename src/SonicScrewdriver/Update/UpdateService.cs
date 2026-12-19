@@ -3,6 +3,7 @@ using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Update;
 
@@ -51,11 +52,11 @@ public sealed class UpdateService
         {
             using var response = await Http.GetAsync($"https://api.github.com/repos/{ReleaseParser.Repo}/releases/latest", timeout.Token);
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
-            if (!response.IsSuccessStatusCode) throw new UpdateException($"GitHub answered {(int)response.StatusCode}. Try again later.");
+            if (!response.IsSuccessStatusCode) throw new UpdateException(Loc.F("GitHub answered {0}. Try again later.", (int)response.StatusCode));
             json = await response.Content.ReadAsStringAsync(timeout.Token);
         }
-        catch (HttpRequestException) { throw new UpdateException("Could not reach GitHub. Check the connection."); }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new UpdateException("GitHub did not answer in time."); }
+        catch (HttpRequestException) { throw new UpdateException(Loc.T("Could not reach GitHub. Check the connection.")); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new UpdateException(Loc.T("GitHub did not answer in time.")); }
         var release = ReleaseParser.ParseLatest(json);
         return release is not null && ReleaseParser.IsNewer(release.Version, CurrentVersion) ? release : null;
     }
@@ -66,7 +67,7 @@ public sealed class UpdateService
 
     /// <summary>Same for the portable exe of the release (<see cref="ReleaseParser.ExeName"/>).</summary>
     public Task<string> DownloadExeAsync(ReleaseInfo release, IProgress<int>? progress = null, CancellationToken ct = default) =>
-        DownloadVerifiedAsync(release, release.ExeUrl ?? throw new UpdateException("This release has no portable exe."), ReleaseParser.ExeName, progress, ct);
+        DownloadVerifiedAsync(release, release.ExeUrl ?? throw new UpdateException(Loc.T("This release has no portable exe.")), ReleaseParser.ExeName, progress, ct);
 
     private async Task<string> DownloadVerifiedAsync(ReleaseInfo release, Uri fileUrl, string fileName, IProgress<int>? progress, CancellationToken ct)
     {
@@ -78,12 +79,12 @@ public sealed class UpdateService
         {
             var sums = await ReadTextAsync(release.ChecksumsUrl, MaxChecksumBytes, ct);
             var expected = ReleaseParser.HashFor(sums, fileName)
-                ?? throw new UpdateException($"{ReleaseParser.ChecksumsName} has no entry for {fileName}.");
+                ?? throw new UpdateException(Loc.F("{0} has no entry for {1}.", ReleaseParser.ChecksumsName, fileName));
 
             using var response = await Http.GetAsync(fileUrl, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (!response.IsSuccessStatusCode) throw new UpdateException($"The download failed ({(int)response.StatusCode}).");
+            if (!response.IsSuccessStatusCode) throw new UpdateException(Loc.F("The download failed ({0}).", (int)response.StatusCode));
             var total = response.Content.Headers.ContentLength;
-            if (total > MaxInstallerBytes) throw new UpdateException("The installer is larger than expected. Nothing was installed.");
+            if (total > MaxInstallerBytes) throw new UpdateException(Loc.T("The installer is larger than expected. Nothing was installed."));
             using var sha = SHA256.Create();
             await using (var input = await response.Content.ReadAsStreamAsync(ct))
             await using (var output = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -94,7 +95,7 @@ public sealed class UpdateService
                 while ((read = await input.ReadAsync(buffer, ct)) > 0)
                 {
                     done += read;
-                    if (done > MaxInstallerBytes) throw new UpdateException("The installer is larger than expected. Nothing was installed.");
+                    if (done > MaxInstallerBytes) throw new UpdateException(Loc.T("The installer is larger than expected. Nothing was installed."));
                     sha.TransformBlock(buffer, 0, read, null, 0);
                     await output.WriteAsync(buffer.AsMemory(0, read), ct);
                     if (total > 0) progress?.Report((int)(done * 100 / total.Value));
@@ -102,19 +103,19 @@ public sealed class UpdateService
                 sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
             }
             var actual = Convert.ToHexString(sha.Hash!).ToLowerInvariant();
-            if (actual != expected) throw new UpdateException("The download does not match its SHA256 checksum. Nothing was installed.");
+            if (actual != expected) throw new UpdateException(Loc.T("The download does not match its SHA256 checksum. Nothing was installed."));
             return path;
         }
-        catch (HttpRequestException) { Discard(path); throw new UpdateException("The download failed. Check the connection."); }
-        catch (IOException ex) { Discard(path); throw new UpdateException("Could not write the installer: " + ex.Message); }
+        catch (HttpRequestException) { Discard(path); throw new UpdateException(Loc.T("The download failed. Check the connection.")); }
+        catch (IOException ex) { Discard(path); throw new UpdateException(Loc.F("Could not write the installer: {0}", ex.Message)); }
         catch (Exception) { Discard(path); throw; }
     }
 
     private static async Task<string> ReadTextAsync(Uri url, long maxBytes, CancellationToken ct)
     {
         using var response = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
-        if (!response.IsSuccessStatusCode) throw new UpdateException($"{ReleaseParser.ChecksumsName} could not be read ({(int)response.StatusCode}).");
-        if (response.Content.Headers.ContentLength > maxBytes) throw new UpdateException($"{ReleaseParser.ChecksumsName} is larger than expected.");
+        if (!response.IsSuccessStatusCode) throw new UpdateException(Loc.F("{0} could not be read ({1}).", ReleaseParser.ChecksumsName, (int)response.StatusCode));
+        if (response.Content.Headers.ContentLength > maxBytes) throw new UpdateException(Loc.F("{0} is larger than expected.", ReleaseParser.ChecksumsName));
         return await response.Content.ReadAsStringAsync(ct);
     }
 
@@ -130,9 +131,9 @@ public sealed class UpdateService
     /// </summary>
     public static void ReplaceRunningExe(string newExePath)
     {
-        var target = Environment.ProcessPath ?? throw new UpdateException("The path of the running exe is unknown.");
+        var target = Environment.ProcessPath ?? throw new UpdateException(Loc.T("The path of the running exe is unknown."));
         if (!string.Equals(Path.GetFileName(target), ReleaseParser.ExeName, StringComparison.OrdinalIgnoreCase))
-            throw new UpdateException("This is not the release exe (it was started by another program), so it cannot be replaced.");
+            throw new UpdateException(Loc.T("This is not the release exe (it was started by another program), so it cannot be replaced."));
         var old = target + ".old";
         try
         {
@@ -141,13 +142,13 @@ public sealed class UpdateService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new UpdateException($"Cannot replace {target}: {ex.Message} Move the exe to a folder you can write to, or download the new version by hand.");
+            throw new UpdateException(Loc.F("Cannot replace {0}: {1} Move the exe to a folder you can write to, or download the new version by hand.", target, ex.Message));
         }
         try { File.Copy(newExePath, target); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             try { File.Move(old, target); } catch (Exception) { /* the .old file stays next to the exe */ }
-            throw new UpdateException($"Could not write {target}: {ex.Message} The previous version was put back.");
+            throw new UpdateException(Loc.F("Could not write {0}: {1} The previous version was put back.", target, ex.Message));
         }
         Process.Start(new ProcessStartInfo(target, UpdateRelaunch.ArgumentFor(Environment.ProcessId)) { UseShellExecute = false })?.Dispose();
     }

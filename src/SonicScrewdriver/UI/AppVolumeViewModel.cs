@@ -139,6 +139,15 @@ public sealed class DeviceViewModel : ObservableObject
     public string Name { get; }
     public ObservableCollection<AppVolumeViewModel> Apps { get; } = new();
 
+    private bool _collapsed;
+
+    /// <summary>True while the flyout hides this (non-default) output behind its "other outputs" link.</summary>
+    public bool Collapsed
+    {
+        get => _collapsed;
+        set { if (value != _collapsed) { _collapsed = value; Raise(); } }
+    }
+
     public bool IsDefault
     {
         get => _isDefault;

@@ -33,7 +33,15 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   with a message in the settings. Off in competitive mode.
 - **Media keys stay normal.** A media key without a modifier, or with an unbound combination, keeps
   its usual Windows behavior.
-- **On-screen display.** A small, non-intrusive overlay shows the app icon, its name and the new level.
+- **On-screen display.** A small, non-intrusive overlay shows the app icon, its name and the new level. Settings >
+  General can switch these messages off or set how long they stay (1 to 10 s).
+- **Shortcuts for options.** Optional shortcuts (none by default) switch ducking, streamer mode, loudness leveling, quiet
+  hours, the microphone relay or the on-screen messages on and off, with a message on screen.
+- **Advanced settings.** The settings window first shows only the basic cards; a switch at the top reveals the rest
+  (free shortcuts, ducking, quiet hours, routing, competitive mode...). A search finds hidden settings and shows them.
+- **Mouse buttons in shortcuts.** The middle button and the two side buttons (Mouse 4, Mouse 5) can be part of a
+  shortcut, alone for the microphone relay or with a modifier for the others. The click still reaches the program under
+  the cursor.
 - **Device control.** Set the default output from the mixer, or right-click an app to send it to
   another output.
 - **Pin or hide apps.** Right-click an app in the mixer to **pin it to the top** of its device list (pinned apps keep
@@ -41,7 +49,7 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   touched; the **Hidden apps** card in the settings lists them with a **Show again** button.
 - **Mouse wheel.** Scroll over the tray icon to change the master volume, or over a mixer row to
   change that app.
-- **At a glance.** The tray tooltip and the right-click menu show the current output device and your shortcuts. The
+- **At a glance.** A middle click on the tray icon opens the settings. The tray tooltip and the right-click menu show the current output device and your shortcuts. The
   menu is drawn like the mixer (same theme, above the taskbar, closes on Escape or a click elsewhere, usable with the
   arrow keys) and holds the output and your shortcuts, the volume profiles, Settings, the Competitive mode switch and Quit.
 - **Competitive mode.** One switch turns off everything an anti-cheat could flag (shortcuts, overlay, process
@@ -56,8 +64,26 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   into the default microphone they go down to the level you choose, then come back to exactly what they were. A
   threshold (5 % by default) ignores room noise, and delays avoid pumping on pauses. It works together with automatic
   ducking: the levels always come back to what you had.
+- **Loudness leveling.** Off by default. Apps that are much louder than the rest (a video ad, a game cutscene) are
+  brought down toward a common level, quickly when something loud starts and coming back slowly. It only lowers: a
+  quiet app is never raised, and nothing goes above the level you set. Choose Gentle, Normal or Strong, and list the
+  apps to leave alone. A slider you move is respected, and the levels come back when you turn it off or quit. Off in
+  competitive mode.
 - **Microphone.** A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted),
   and the mixer can show the microphone's volume and mute.
+  A second shortcut, the **microphone relay**, isolates the microphone: normally everyone hears you, and while you hold
+  the shortcut only one app you chose does (or the reverse, with a second cable). It needs a virtual audio cable,
+  for example [VB-Cable](https://vb-audio.com/Cable/) or [Voicemeeter](https://vb-audio.com/Voicemeeter/) (either is
+  enough; with Voicemeeter Banana or Potato, the **Set up Voicemeeter** button does all the cable setup); the switch is greyed out until one is installed. Your default output is refused. The card shows whether Voicemeeter
+  is running and the app starts it when the relay uses its cables. The cable adds delay (measured about 110 ms with
+  VB-Cable, 180 ms with Voicemeeter); with one cable and no swap, VB-Cable alone is faster. In Voicemeeter, tick **System
+  Tray (Close = Hide)** in its Menu to keep it running in the background. Other apps must use the Windows default microphone.
+- **Microphone per app.** Advanced card, off by default. Windows can only mute a microphone for every app at once; this cuts it for
+  the apps you list (Discord, say) while all the others keep hearing you. One shortcut toggles it, with an on-screen message. The
+  chosen apps are routed to a silent virtual input (Voicemeeter Potato's Out B3 or A5, or a VB-Cable output the relay does not use;
+  Voicemeeter Banana has no spare one) that the app first checks is silent, and the card is disabled when there is none. Windows
+  applies the routing when an app opens its microphone: an app already in a call keeps hearing you until you **rejoin the call**
+  (measured). It starts unmuted, and everything goes back to normal on exit, in competitive mode and when you change the settings.
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at
@@ -99,6 +125,7 @@ the settings and keeps the window open (a short "Saved" appears, and Cancel beco
 - **Volume profiles**: for each profile its apps and volumes (with "Add running apps" to capture the current levels),
   an optional master volume, an optional shortcut and an optional program that applies it when it starts.
 - **Mute everything** and **Microphone**: the shortcut of each, and showing the microphone in the mixer.
+- **Microphone relay**: its shortcut and the output (the virtual cable's input) the microphone is sent to.
 - **Automatic ducking**: the voice apps and the apps to lower, the level to lower to, the speaking threshold, and the
   reaction and release delays. Off by default.
 - **Streamer mode**: the switch, the apps to lower while you speak (one tick per app, "Add running apps"), the level to
@@ -231,7 +258,7 @@ For online games with strict anti-cheat (Vanguard, FACEIT, EasyAntiCheat, BattlE
 | The on-screen display | The overlay shown after a shortcut |
 | Mouse wheel on the tray icon | Master volume with the wheel |
 | Lookups of other programs | App icons and friendly names (the exe name and a generic icon are shown instead) |
-| Observers and extra shortcuts | Automatic ducking, streamer mode, microphone shortcut and mixer section, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
+| Observers and extra shortcuts | Automatic ducking, streamer mode, loudness leveling, microphone shortcut and mixer section, microphone per app, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
 
 The mixer, the sliders, switching the default output and the physical media keys keep working. Competitive mode
 lowers the risk but does not remove it: quitting the app is the safest choice.

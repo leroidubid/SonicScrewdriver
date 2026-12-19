@@ -1,5 +1,6 @@
 using NAudio.CoreAudioApi;
 using NAudio.CoreAudioApi.Interfaces;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Audio;
 
@@ -83,7 +84,7 @@ public sealed class MicrophoneService : IMicrophone, IDisposable
 
     public string Name
     {
-        get { try { _ = Endpoint; return _device?.FriendlyName ?? "Microphone"; } catch (Exception) { return "Microphone"; } }
+        get { try { _ = Endpoint; return _device?.FriendlyName ?? Loc.T("Microphone"); } catch (Exception) { return Loc.T("Microphone"); } }
     }
 
     public float Volume

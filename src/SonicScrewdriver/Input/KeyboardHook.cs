@@ -22,18 +22,29 @@ public sealed class KeyboardHook : IDisposable
 
     private readonly Func<KeyDecider> _decider;
     private readonly Action<KeyBinding, MediaKey> _onAction;
+    private readonly Action<string>? _onBareKey;
+    private volatile IReadOnlyDictionary<int, string> _bare = new Dictionary<int, string>();
+    private readonly HashSet<int> _bareDown = new(); // touched only on the hook thread
     private readonly LowLevelKeyboardProc _proc; // kept in a field so the GC never collects it
     private readonly KeyLatch<KeyDecision> _latch = new(); // touched only on the hook thread
     private Thread? _thread;
     private uint _threadId;
     private IntPtr _hook;
 
-    public KeyboardHook(Func<KeyDecider> decider, Action<KeyBinding, MediaKey> onAction)
+    public KeyboardHook(Func<KeyDecider> decider, Action<KeyBinding, MediaKey> onAction, Action<string>? onBareKey = null)
     {
         _decider = decider;
         _onAction = onAction;
+        _onBareKey = onBareKey;
         _proc = HookProc;
     }
+
+    /// <summary>
+    /// Keys that act alone (virtual key to action id), such as the numpad minus. Unlike a chord they are not taken from the
+    /// other programs: the key is seen here and passed on, so it keeps working everywhere else. Callbacks run on the hook
+    /// thread and must post their work elsewhere.
+    /// </summary>
+    public IReadOnlyDictionary<int, string> BareKeys { set => _bare = value; }
 
     /// <summary>Starts the hook thread; throws if the hook cannot be installed.</summary>
     public void Install()
@@ -97,6 +108,17 @@ public sealed class KeyboardHook : IDisposable
             var vk = (int)data.vkCode;
 
             if ((nuint)(nint)data.dwExtraInfo == (nuint)InjectedMarker) return CallNextHookEx(_hook, nCode, wParam, lParam);
+
+            var bare = _bare;
+            if (bare.Count > 0 && bare.TryGetValue(vk, out var bareId))
+            {
+                if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN)
+                {
+                    // Once per press (not on auto-repeat) and only with no modifier held; the key itself is never swallowed.
+                    if (_bareDown.Add(vk) && CurrentModifiers() == Modifiers.None) _onBareKey?.Invoke(bareId);
+                }
+                else if (msg == WM_KEYUP || msg == WM_SYSKEYUP) _bareDown.Remove(vk);
+            }
 
             // Other injected events are processed too: vendor keyboard utilities and AutoHotkey
             // commonly inject media keys. SonicScrewdriver only injects VK_MASK (not a media key) and

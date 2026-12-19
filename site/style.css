@@ -112,6 +112,7 @@ th { background: var(--panel-2); }
 
 /* Text pages */
 .prose { max-width: 46rem; padding-top: 2rem; }
+img.demo { border-radius: 8px; box-shadow: var(--shadow); }
 .shots { display: flex; flex-wrap: wrap; gap: 1rem; }
 .prose code { overflow-wrap: anywhere; }
 .prose pre code { overflow-wrap: normal; }

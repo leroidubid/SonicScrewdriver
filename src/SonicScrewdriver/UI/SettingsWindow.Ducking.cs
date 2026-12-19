@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -27,8 +28,8 @@ public partial class SettingsWindow
     private void AddDuckRow(DuckApp? app)
     {
         var exe = NewExeBox(app?.ExeName, "discord.exe");
-        var voice = new CheckBox { Content = "Voice", IsChecked = app?.Voice ?? false, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Its speech lowers the other apps" };
-        var ducked = new CheckBox { Content = "Lowered", IsChecked = app?.Ducked ?? true, Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Lowered while a voice app speaks" };
+        var voice = new CheckBox { Content = Loc.T("Voice"), IsChecked = app?.Voice ?? false, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Loc.T("Its speech lowers the other apps") };
+        var ducked = new CheckBox { Content = Loc.T("Lowered"), IsChecked = app?.Ducked ?? true, Margin = new Thickness(10, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = Loc.T("Lowered while a voice app speaks") };
         var row = new DuckRow(exe, voice, ducked);
         RemovableRow(DuckPanel, () => _duckRows.Remove(row), exe, voice, ducked);
         _duckRows.Add(row);
@@ -50,7 +51,7 @@ public partial class SettingsWindow
         var running = _audioService.GetApps().FirstOrDefault(a => string.Equals(a.ExeName, exeName, StringComparison.OrdinalIgnoreCase));
         return new ComboBox
         {
-            IsEditable = true, Height = 32, MinWidth = 150, ItemsSource = AutoChoices, ToolTip = "Executable name, e.g. " + example,
+            IsEditable = true, Height = 32, MinWidth = 150, ItemsSource = AutoChoices, ToolTip = Loc.F("Executable name, e.g. {0}", example),
             Text = running is null ? exeName ?? "" : BindingRowViewModel.Label(running.DisplayName, running.ExeName),
         };
     }

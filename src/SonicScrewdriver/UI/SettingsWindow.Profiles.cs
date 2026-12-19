@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using SonicScrewdriver.Audio;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -38,27 +39,27 @@ public partial class SettingsWindow
     private void AddProfileEditor(VolumeProfile? p)
     {
         var ed = new ProfileEditor();
-        ed.Name = new TextBox { Height = 32, Text = p?.Name ?? "", MaxLength = VolumeProfile.MaxNameLength, ToolTip = "Profile name, e.g. Game night" };
+        ed.Name = new TextBox { Height = 32, Text = p?.Name ?? "", MaxLength = VolumeProfile.MaxNameLength, ToolTip = Loc.T("Profile name, e.g. Game night") };
         ed.Hotkey = new KeyCaptureBox { Chord = true, Width = 190, Height = 32, Style = (Style)FindResource(typeof(TextBox)), Value = p?.Hotkey };
         ed.Error = new TextBlock { Style = (Style)FindResource("ErrorText") };
         SetupChordBox(ed.Hotkey, ed.Error);
-        var clear = new Button { Content = "Clear", Style = (Style)FindResource("FlatButton"), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(8, 0, 0, 0) };
+        var clear = new Button { Content = Loc.T("Clear"), Style = (Style)FindResource("FlatButton"), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(8, 0, 0, 0) };
         clear.Click += (_, _) => { ed.Hotkey.Value = null; ed.Error.Text = ""; };
-        ed.MasterOn = new CheckBox { Content = "Master volume", IsChecked = p?.MasterVolume is not null, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Also set the volume of the default output device" };
+        ed.MasterOn = new CheckBox { Content = Loc.T("Master volume"), IsChecked = p?.MasterVolume is not null, VerticalAlignment = VerticalAlignment.Center, ToolTip = Loc.T("Also set the volume of the default output device") };
         ed.Master = new TextBox { Width = 48, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (p?.MasterVolume ?? 50).ToString(), Margin = new Thickness(8, 0, 6, 0) };
-        ed.Start = new ComboBox { IsEditable = true, Height = 32, MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = AutoChoices, Text = p?.OnProgramStart ?? "", ToolTip = "Optional: apply this profile when this program starts, e.g. game.exe" };
+        ed.Start = new ComboBox { IsEditable = true, Height = 32, MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = AutoChoices, Text = p?.OnProgramStart ?? "", ToolTip = Loc.T("Optional: apply this profile when this program starts, e.g. game.exe") };
         ed.AppsPanel = new StackPanel();
 
-        var addApp = new Button { Content = "+ Add app", Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0) };
+        var addApp = new Button { Content = Loc.T("+ Add app"), Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0) };
         addApp.Click += (_, _) => AddProfileApp(ed, null);
-        var addRunning = new Button { Content = "+ Add running apps", Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Add every app that plays sound now, at its current volume" };
+        var addRunning = new Button { Content = Loc.T("+ Add running apps"), Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Add every app that plays sound now, at its current volume" };
         addRunning.Click += (_, _) =>
         {
             foreach (var a in _audioService.GetApps())
                 if (!ed.Apps.Any(r => string.Equals(BindingRowViewModel.ExeFromLabel(r.Exe.Text ?? ""), a.ExeName, StringComparison.OrdinalIgnoreCase)))
                     AddProfileApp(ed, new ProfileApp(a.ExeName, (int)Math.Round(a.Volume * 100)));
         };
-        var remove = new Button { Content = "Remove profile", Style = (Style)FindResource("FlatButton") };
+        var remove = new Button { Content = Loc.T("Remove profile"), Style = (Style)FindResource("FlatButton") };
         remove.Click += (_, _) => { ProfilePanel.Children.Remove(ed.Root); _profileEditors.Remove(ed); _chordBoxes.Remove(ed.Hotkey); };
 
         var chordRow = new StackPanel { Orientation = Orientation.Horizontal };
@@ -76,15 +77,15 @@ public partial class SettingsWindow
         var stack = new StackPanel();
         stack.Children.Add(ed.Name);
         var shortcutPart = new StackPanel();
-        shortcutPart.Children.Add(SmallLabel("Shortcut (off in competitive mode)"));
+        shortcutPart.Children.Add(SmallLabel(Loc.T("Shortcut (off in competitive mode)")));
         shortcutPart.Children.Add(chordRow);
-        shortcutPart.Children.Add(SmallLabel("Apply when this program starts (off in competitive mode)"));
+        shortcutPart.Children.Add(SmallLabel(Loc.T("Apply when this program starts (off in competitive mode)")));
         shortcutPart.Children.Add(ed.Start);
         _shortcutOnly.Add(shortcutPart);
         stack.Children.Add(shortcutPart);
         stack.Children.Add(ed.Error);
         stack.Children.Add(masterRow);
-        stack.Children.Add(SmallLabel("Apps (volume 0-100 %)"));
+        stack.Children.Add(SmallLabel(Loc.T("Apps (volume 0-100 %)")));
         stack.Children.Add(ed.AppsPanel);
         stack.Children.Add(buttons);
         ed.Root = new Border
@@ -101,7 +102,7 @@ public partial class SettingsWindow
         var running = _audioService.GetApps().FirstOrDefault(a => string.Equals(a.ExeName, app?.ExeName, StringComparison.OrdinalIgnoreCase));
         var exe = new ComboBox
         {
-            IsEditable = true, Height = 32, ItemsSource = AutoChoices, ToolTip = "Executable name, e.g. discord.exe",
+            IsEditable = true, Height = 32, ItemsSource = AutoChoices, ToolTip = Loc.T("Executable name, e.g. discord.exe"),
             Text = running is null ? app?.ExeName ?? "" : BindingRowViewModel.Label(running.DisplayName, running.ExeName),
         };
         var volume = new TextBox { Width = 48, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (app?.Volume ?? 50).ToString(), Margin = new Thickness(6, 0, 0, 0) };
