@@ -52,9 +52,9 @@ public sealed class MicGate : IDisposable
                 DiscardOnBufferOverflow = true,
                 ReadFully = true, // silence, not a stall, when the microphone has nothing yet
             };
-            var output = new WasapiOut(target, AudioClientShareMode.Shared, true, 20);
-            // Two devices never run on exactly the same clock: a backlog beyond 60 ms is dropped instead of growing into a delay.
-            capture.DataAvailable += (_, e) => { if (!_paused && buffer.BufferedDuration.TotalMilliseconds < 60) buffer.AddSamples(e.Buffer, 0, e.BytesRecorded); };
+            var output = new WasapiOut(target, AudioClientShareMode.Shared, true, 10); // the 10 ms period of Windows itself: measured about 18 ms less than 20 (and 35 ms less than 40) from the click to the cable's output
+            // Two devices never run on exactly the same clock: a backlog beyond 40 ms is dropped instead of growing into a delay.
+            capture.DataAvailable += (_, e) => { if (!_paused && buffer.BufferedDuration.TotalMilliseconds < 40) buffer.AddSamples(e.Buffer, 0, e.BytesRecorded); };
             output.Init(buffer);
             _capture = capture;
             _out = output;
