@@ -414,7 +414,6 @@ internal static class French
         ["On-screen messages"] = "Messages à l'écran",
         ["On. Default microphone: {0}"] = "Activé. Microphone par défaut : {0}",
         ["Off. Default microphone: {0}"] = "Désactivé. Microphone par défaut : {0}",
-        ["The relay is off. Turn it on with the switch next to the title to see its settings."] = "Le relais est désactivé. Activez-le avec l'interrupteur à côté du titre pour voir ses réglages.",
         ["Advanced settings"] = "Réglages avancés",
         ["Show every setting. Off: only the basic ones (a search still finds the others)."] = "Affiche tous les réglages. Désactivé : seulement les réglages de base (la recherche retrouve les autres).",
         ["Voicemeeter is running"] = "Voicemeeter tourne",

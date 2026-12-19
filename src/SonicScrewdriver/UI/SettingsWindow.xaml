@@ -320,10 +320,7 @@
                                       Content="Use the microphone relay"/>
                             <TextBlock x:Name="MicRelayNoCable" Style="{StaticResource Hint}" Visibility="Collapsed"
                                        Text="The relay needs a virtual audio device (VB-Cable or Voicemeeter). None found: install one, then reopen the settings."/>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0"
-                                       Visibility="{Binding IsChecked, ElementName=MicRelayOnBox, Converter={StaticResource InverseBoolToVisibility}}"
-                                       Text="The relay is off. Turn it on with the switch next to the title to see its settings."/>
-                            <StackPanel Visibility="{Binding IsChecked, ElementName=MicRelayOnBox, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
                             <TextBlock Style="{StaticResource Hint}"
                                        Text="Normally everyone hears you. While you hold the shortcut, only one app does. The relay passes your voice through a virtual cable (a fake microphone) to choose who hears it. Off in competitive mode."/>
                             <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
