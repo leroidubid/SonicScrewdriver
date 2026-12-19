@@ -230,10 +230,46 @@ public class WindowSmokeTests
             var w = new SettingsWindow(settings, new FakeAudio());
             var title = FindAll<TextBlock>(w).First(t => t.Text == "Mute everything");
             var box = (FrameworkElement)w.FindName("MuteAllBox");
-            return (title.IsEnabled, box.IsEnabled);
+            var cardTitle = (Style)w.FindResource("CardTitle");
+            var disabledTitles = FindAll<TextBlock>(w).Where(t => ReferenceEquals(t.Style, cardTitle) && !t.IsEnabled).Select(t => t.Text).ToList();
+            return (title.IsEnabled, box.IsEnabled, disabledTitles);
         });
         Assert.True(r.Item1);   // the title (the fold click) stays enabled
         Assert.False(r.Item2);  // the options of the card are greyed out
+        Assert.True(r.Item3.Count == 0, "Card titles that cannot be clicked: " + string.Join(", ", r.Item3));
+    }
+
+    [Fact]
+    public void No_unfolded_card_is_empty()
+    {
+        var r = OnSta(() =>
+        {
+            EnsureApp();
+            var s = AppSettings.CreateDefault();
+            s.CollapsedCards = new List<string>();
+            s.ShowAdvancedSettings = true;
+            var w = new SettingsWindow(s, new FakeAudio());
+            var f = typeof(SettingsWindow).GetField("_cards", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+            var empty = new List<string>();
+            foreach (var item in (System.Collections.IEnumerable)f.GetValue(w)!)
+            {
+                var card = (Border)item.GetType().GetField("Item1")!.GetValue(item)!;
+                var name = (string)item.GetType().GetField("Item2")!.GetValue(item)!;
+                var content = card.Child is Grid g ? g.Children.OfType<StackPanel>().First() : (StackPanel)card.Child;
+                if (!HasVisibleContent(content.Children[^1])) empty.Add(name);
+            }
+            return empty;
+        });
+        Assert.True(r.Count == 0, "Unfolded cards with nothing to show: " + string.Join(", ", r));
+    }
+
+    private static bool HasVisibleContent(DependencyObject d)
+    {
+        if (d is UIElement { Visibility: not Visibility.Visible }) return false;
+        if (d is TextBlock { Text.Length: > 0 }) return true;
+        if (d is Control and not ContentControl) return true;
+        if (d is ContentControl { Content: string }) return true;
+        return LogicalTreeHelper.GetChildren(d).OfType<DependencyObject>().Any(HasVisibleContent);
     }
 
     [Fact]
