@@ -33,7 +33,13 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   with a message in the settings. Off in competitive mode.
 - **Media keys stay normal.** A media key without a modifier, or with an unbound combination, keeps
   its usual Windows behavior.
-- **On-screen display.** A small, non-intrusive overlay shows the app icon, its name and the new level.
+- **On-screen display.** A small, non-intrusive overlay shows the app icon, its name and the new level. Settings >
+  General can switch these messages off or set how long they stay (1 to 10 s).
+- **Advanced settings.** The settings window first shows only the basic cards; a switch at the top reveals the rest
+  (free shortcuts, ducking, quiet hours, routing, competitive mode...). A search finds hidden settings and shows them.
+- **Mouse buttons in shortcuts.** The middle button and the two side buttons (Mouse 4, Mouse 5) can be part of a
+  shortcut, alone for the microphone relay or with a modifier for the others. The click still reaches the program under
+  the cursor.
 - **Device control.** Set the default output from the mixer, or right-click an app to send it to
   another output.
 - **Pin or hide apps.** Right-click an app in the mixer to **pin it to the top** of its device list (pinned apps keep
@@ -66,7 +72,10 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   A second shortcut, the **microphone relay**, isolates the microphone: normally everyone hears you, and while you hold
   the shortcut only one app you chose does (or the reverse, with a second cable). It needs a virtual audio cable,
   for example [VB-Cable](https://vb-audio.com/Cable/) or [Voicemeeter](https://vb-audio.com/Voicemeeter/) (either is
-  enough; with Voicemeeter Banana or Potato, the **Set up Voicemeeter** button does all the cable setup); the switch is greyed out until one is installed. Your default output is refused.
+  enough; with Voicemeeter Banana or Potato, the **Set up Voicemeeter** button does all the cable setup); the switch is greyed out until one is installed. Your default output is refused. The card shows whether Voicemeeter
+  is running and the app starts it when the relay uses its cables. The cable adds delay (measured about 110 ms with
+  VB-Cable, 180 ms with Voicemeeter); with one cable and no swap, VB-Cable alone is faster. In Voicemeeter, tick **System
+  Tray (Close = Hide)** in its Menu to keep it running in the background. Other apps must use the Windows default microphone.
 - **Mute everything.** One shortcut mutes every app, the next press restores each app's previous state exactly. The
   Windows master volume is not touched.
 - **Maximum volume per app.** A cap for an app (a browser at 40 %): sliders, shortcuts, profiles and commands stop at
