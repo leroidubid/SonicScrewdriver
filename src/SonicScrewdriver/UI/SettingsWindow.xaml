@@ -343,8 +343,9 @@
                                           ToolTip="The app that hears you while you hold the shortcut, e.g. steam.exe"/>
 
                                 <StackPanel Grid.Row="6" Grid.Column="1" Margin="0,12,0,0">
-                                    <CheckBox x:Name="MicGateSwapBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left"
-                                              Content="Swap: the chosen app does not hear you until you hold the shortcut (needs a second cable)"/>
+                                    <CheckBox x:Name="MicGateSwapBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left">
+                                        <TextBlock TextWrapping="Wrap" MaxWidth="360" Text="Swap: the chosen app is muted until you hold the shortcut"/>
+                                    </CheckBox>
                                     <TextBlock x:Name="MicGateSwapNeeds" Style="{StaticResource Hint}" Visibility="Collapsed"
                                                Text="Needs two virtual cables: Voicemeeter Banana or Potato, or VB-Cable A+B."/>
                                 </StackPanel>

@@ -351,7 +351,7 @@ internal static class French
         ["Input device removed"] = "Entrée audio retirée",
         ["Default output changed"] = "Sortie par défaut modifiée",
         ["Default input changed"] = "Entrée par défaut modifiée",
-        ["Swap: the chosen app does not hear you until you hold the shortcut (needs a second cable)"] = "Inversion : l'application choisie ne vous entend pas tant que vous ne maintenez pas le raccourci (nécessite un second câble)",
+        ["Swap: the chosen app is muted until you hold the shortcut"] = "Inversion : l'application choisie est coupée tant que vous ne maintenez pas le raccourci",
         ["Switch on automatically"] = "Activer automatiquement",
         ["Takes effect the next time Sonic Screwdriver starts."] = "Prend effet au prochain démarrage de Sonic Screwdriver.",
         ["Backup"] = "Sauvegarde",

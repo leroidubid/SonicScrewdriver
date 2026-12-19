@@ -59,7 +59,7 @@ public class DocGifCapture
     {
         if (Application.Current is not null) return;
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SonicScrewdriver;component/UI/Theme.xaml") });
+        app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SonicScrewdriver;component/UI/Theme.xaml") });        SonicScrewdriver.UI.ThemeManager.Apply("dark");
     }
 
     private static void Flush(Window w)
@@ -344,7 +344,7 @@ public class DocGifCapture
         OnSta(() =>
         {
             EnsureApp();
-            foreach (var lang in new[] { "en", "fr" })
+            foreach (var lang in new[] { "en" })
             {
                 using var _ = Loc.Use(lang);
                 var scripts = new (string Name, Action<Recorder> Run)[]
