@@ -98,6 +98,10 @@ public sealed class SettingsStore
         s.MicGateTargetMicName = (s.MicGateTargetMicName ?? "").Trim();
         s.MicRelayEnabled ??= !string.IsNullOrEmpty(s.MicGateHotkey);
         s.Profiles = VolumeProfile.Sanitize(s.Profiles, chords);
+        var toggles = new Dictionary<string, string>();
+        foreach (var toggle in OptionToggles.All)
+            if (s.ToggleHotkeys is not null && s.ToggleHotkeys.TryGetValue(toggle.Id, out var chord) && AppSettings.TakeChord(chord, chords) is { } taken) toggles[toggle.Id] = taken;
+        s.ToggleHotkeys = toggles;
         s.CompetitiveHotkey =Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) ? hotkey.ToString() : null;
         return s;
     }

@@ -460,6 +460,25 @@ public partial class App : Application
         }
         else RestoreRealMic();
         SyncWatchdog();
+        AnnounceRelay();
+    }
+
+    private string? _relayAnnounced;
+
+    /// <summary>
+    /// Says on screen what the relay did when it starts, stops or changes the default microphone (not on every save): the relay is on
+    /// and which microphone is now the Windows default, or off and the real microphone is the default again.
+    /// </summary>
+    private void AnnounceRelay()
+    {
+        var on = _micGate.Active;
+        var state = on ? "on:" + _settings.MicGateCableOutId : "off";
+        if (_relayAnnounced == state || (_relayAnnounced is null && !on)) { _relayAnnounced = state; return; }
+        _relayAnnounced = state;
+        string detail;
+        if (on) detail = _settings.MicGateCableOutName.Length > 0 ? Loc.F("On. Default microphone: {0}", _settings.MicGateCableOutName) : Loc.T("On");
+        else detail = _settings.MicGateSourceName.Length > 0 ? Loc.F("Off. Default microphone: {0}", _settings.MicGateSourceName) : Loc.T("Off");
+        _osd.Show(null, Loc.T("Microphone relay"), detail);
     }
 
     /// <summary>The relay uses Voicemeeter's cables: start Voicemeeter when it was closed (in the background, nothing else is changed).</summary>
@@ -692,6 +711,28 @@ public partial class App : Application
         else if (id == ActionIds.Mic) ToggleMic();
         else if (id == ActionIds.MicGate) OnMicIsolateKey();
         else if (id.StartsWith(ActionIds.ProfilePrefix, StringComparison.Ordinal)) ApplyProfile(id[ActionIds.ProfilePrefix.Length..]);
+        else if (id.StartsWith(ActionIds.TogglePrefix, StringComparison.Ordinal)) ToggleOption(id[ActionIds.TogglePrefix.Length..]);
+    }
+
+    /// <summary>
+    /// Switches an option on or off from its shortcut, saves it and applies it at once. Ignored while the settings window is open
+    /// (its Save would overwrite the change); the on-screen message says the new state.
+    /// </summary>
+    private void ToggleOption(string id)
+    {
+        if (_settingsWindow is { IsLoaded: true } || OptionToggles.Find(id) is not { } toggle) return;
+        var on = OptionToggles.Flip(_settings, id) == true;
+        switch (toggle.Id)
+        {
+            case "ducking": ApplyDucking(); break;
+            case "streamer": ApplyStreamer(); break;
+            case "leveling": ApplyLeveling(); break;
+            case "quiet": ApplyLimits(); break;
+            case "relay": ApplyHotkeys(); ApplyMicGate(); break;
+            case "osd": _osd.Configure(_settings.OsdEnabled, _settings.OsdSeconds); break;
+        }
+        _osd.Show(null, Loc.T(toggle.Label), on ? Loc.T("On") : Loc.T("Off"));
+        TrySave();
     }
 
     /// <summary>Applies a profile by name (tray menu, shortcut, command line); false when there is none. The OSD (when on) says what it did.</summary>
@@ -729,6 +770,7 @@ public partial class App : Application
             if (_settings.MicRelayEnabled == true) AddNamed(_settings.MicGateHotkey, ActionIds.MicGate);
             foreach (var p in _settings.Profiles)
                 if (Hotkey.TryParse(p.Hotkey, out var chord)) items.Add((chord, ActionIds.ProfilePrefix + p.Name));
+            foreach (var (toggleId, toggleChord) in _settings.ToggleHotkeys) AddNamed(toggleChord, ActionIds.TogglePrefix + toggleId);
         }
         if (_hook is not null) _hook.BareKeys = bare;
         var failed = _hotkeys.Apply(items);

@@ -9,6 +9,11 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ### Added
 
+- **Shortcuts for options** (Settings > General, advanced card): a shortcut can switch on or off automatic ducking, streamer mode,
+  loudness leveling, quiet hours, the microphone relay or the on-screen messages, with a message on screen. None is set by
+  default; they are ignored while the settings window is open and off in competitive mode.
+- **Relay feedback:** when the relay starts, stops or changes the default microphone, a message on screen says so and names the
+  microphone that is now the Windows default.
 - **Middle click on the tray icon** opens the settings directly (no need for right click > Settings).
 - **Relay delay:** the relay card and the docs state the measured delay of the cable (about 110 ms with VB-Cable, about 180 ms with
   Voicemeeter); the output buffer went from 20 to 10 ms (about 18 ms less). With VB-Cable devices chosen, Voicemeeter is never started.

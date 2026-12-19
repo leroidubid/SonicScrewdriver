@@ -158,4 +158,5 @@ public static class ActionIds
     public const string MicGate = "micgate";
     public const string ProfilePrefix = "profile:";
     public const string FreePrefix = "free:";
+    public const string TogglePrefix = "toggle:";
 }

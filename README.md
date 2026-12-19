@@ -35,6 +35,8 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   its usual Windows behavior.
 - **On-screen display.** A small, non-intrusive overlay shows the app icon, its name and the new level. Settings >
   General can switch these messages off or set how long they stay (1 to 10 s).
+- **Shortcuts for options.** Optional shortcuts (none by default) switch ducking, streamer mode, loudness leveling, quiet
+  hours, the microphone relay or the on-screen messages on and off, with a message on screen.
 - **Advanced settings.** The settings window first shows only the basic cards; a switch at the top reveals the rest
   (free shortcuts, ducking, quiet hours, routing, competitive mode...). A search finds hidden settings and shows them.
 - **Mouse buttons in shortcuts.** The middle button and the two side buttons (Mouse 4, Mouse 5) can be part of a

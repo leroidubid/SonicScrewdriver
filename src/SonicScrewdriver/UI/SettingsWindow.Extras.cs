@@ -14,9 +14,35 @@ public partial class SettingsWindow
     /// <summary>Parts of cards outside the Shortcuts section that depend on shortcuts or observers: greyed out in competitive mode.</summary>
     private readonly List<FrameworkElement> _shortcutOnly = new();
 
+    private readonly Dictionary<string, KeyCaptureBox> _toggleBoxes = new();
+
+    /// <summary>One row per switchable option: its name, a chord box (modifier plus a key or a mouse button) and Clear.</summary>
+    private void InitToggleShortcuts(AppSettings current)
+    {
+        foreach (var toggle in OptionToggles.All)
+        {
+            var box = new KeyCaptureBox { Chord = true, Width = 220, Height = 32, Style = (Style)FindResource(typeof(TextBox)) };
+            if (current.ToggleHotkeys.TryGetValue(toggle.Id, out var chord)) box.Value = chord;
+            SetupChordBox(box, ToggleShortcutError);
+            _toggleBoxes[toggle.Id] = box;
+            var clear = new Button { Content = "Clear", Style = (Style)FindResource("FlatButton"), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(8, 0, 0, 0) };
+            clear.Click += (_, _) => { box.Value = null; ToggleShortcutError.Text = ""; };
+            var label = new TextBlock { Text = toggle.Label, Width = 190, VerticalAlignment = VerticalAlignment.Center, Foreground = (System.Windows.Media.Brush)FindResource("SubtleBrush") };
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
+            row.Children.Add(label);
+            row.Children.Add(box);
+            row.Children.Add(clear);
+            ToggleShortcutPanel.Children.Add(row);
+        }
+    }
+
+    private Dictionary<string, string> ReadToggleShortcuts() =>
+        _toggleBoxes.Where(p => p.Value.Value is { Length: > 0 }).ToDictionary(p => p.Key, p => p.Value.Value!);
+
     private void InitExtras(AppSettings current, IAudioSessionService audio)
     {
         _audioService = audio;
+        InitToggleShortcuts(current);
         _deviceChoices = audio.GetDevices().Select(d => new DeviceChoice(d.Id, d.Name)).ToList();
         MuteAllBox.Value = current.MuteAllHotkey;
         SetupChordBox(MuteAllBox, MuteAllError);
@@ -130,6 +156,7 @@ public partial class SettingsWindow
         s.MuteAllHotkey = MuteAllBox.Value;
         s.MicMuteHotkey = MicBox.Value;
         s.MicGateHotkey = MicGateBox.Value;
+        s.ToggleHotkeys = ReadToggleShortcuts();
         ReadRelayChoices(s);
         s.MicGateTargetExe = BindingRowViewModel.ExeFromLabel(MicGateTargetBox.Text ?? "");
         s.MicGateHold = MicGateHoldBox.IsChecked == true;

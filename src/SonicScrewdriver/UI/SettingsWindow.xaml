@@ -499,7 +499,7 @@
         <CheckBox x:Name="NotifyDevicesBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
                   Content="Notify when an audio device is plugged in, removed or becomes the default"/>
         <CheckBox x:Name="OsdBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                  Content="Show on-screen messages (volume, mute, microphone...)"/>
+                  Content="On-screen messages"/>
         <TextBlock Text="Message duration" Style="{StaticResource Label}"/>
         <ComboBox x:Name="OsdSecondsBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"/>
         <TextBlock Text="Language" Style="{StaticResource Label}"/>
@@ -537,6 +537,16 @@
                    Text="Off by default: no network request on its own. A check asks GitHub for the latest release; installing verifies its SHA256 and restarts the app. Off in competitive mode."/>
     </StackPanel>
 </Border>
+
+                <Border Style="{StaticResource Card}" Tag="Dim">
+                    <StackPanel>
+                        <TextBlock Text="Shortcuts for options" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
+                                   Text="A shortcut that switches an option on or off, with a message on screen. None is set by default. Off in competitive mode, and ignored while this window is open."/>
+                        <StackPanel x:Name="ToggleShortcutPanel"/>
+                        <TextBlock x:Name="ToggleShortcutError" Style="{StaticResource ErrorText}"/>
+                    </StackPanel>
+                </Border>
 
                 <Border Style="{StaticResource Card}">
                     <StackPanel>

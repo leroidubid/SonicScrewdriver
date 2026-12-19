@@ -95,7 +95,7 @@ public partial class SettingsWindow
     private static readonly HashSet<string> AdvancedCards = new(StringComparer.OrdinalIgnoreCase)
     {
         "Free shortcuts", "Media keys", "Mute everything", "Automatic ducking", "Streamer mode", "Loudness leveling", "Now playing", "Quiet hours",
-        "Maximum volume per app", "Remembered routing", "Output device priority", "Competitive mode", "Backup", "Hidden apps",
+        "Maximum volume per app", "Remembered routing", "Output device priority", "Competitive mode", "Shortcuts for options", "Backup", "Hidden apps",
     };
 
     private void SearchClear_Click(object sender, RoutedEventArgs e)

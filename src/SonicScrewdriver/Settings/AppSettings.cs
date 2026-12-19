@@ -137,6 +137,9 @@ public sealed class AppSettings
     /// <summary>Shows the on-screen messages (volume, mute, microphone relay, device changes...). Always off in competitive mode.</summary>
     public bool OsdEnabled { get; set; } = true;
 
+    /// <summary>Shortcuts that switch an option on or off (option id from <see cref="OptionToggles"/> to chord). Empty by default.</summary>
+    public Dictionary<string, string> ToggleHotkeys { get; set; } = new();
+
     /// <summary>Shows every card of the settings window. Off (default): only the basic cards; a search still finds the others.</summary>
     public bool ShowAdvancedSettings { get; set; }
 
@@ -283,6 +286,8 @@ public sealed class AppSettings
     private void ValidateRelay(HashSet<Hotkey> chords, List<string> errors)
     {
         ValidateChord(MicGateHotkey, Loc.T("Microphone relay shortcut"), chords, errors, allowBare: true);
+        foreach (var toggle in OptionToggles.All)
+            if (ToggleHotkeys.TryGetValue(toggle.Id, out var toggleChord)) ValidateChord(toggleChord, Loc.F("{0} shortcut", Loc.T(toggle.Label)), chords, errors);
         var gateUsed = !string.IsNullOrWhiteSpace(MicGateHotkey) || !string.IsNullOrWhiteSpace(MicGateTargetExe);
         if (gateUsed && string.IsNullOrWhiteSpace(MicGateSourceId))
             errors.Add(Loc.T("Microphone relay: choose your real microphone."));
