@@ -9,6 +9,7 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ### Added
 
+- **Middle click on the tray icon** opens the settings directly (no need for right click > Settings).
 - **Relay delay:** the relay card and the docs state the measured delay of the cable (about 110 ms with VB-Cable, about 180 ms with
   Voicemeeter); the output buffer went from 20 to 10 ms (about 18 ms less). With VB-Cable devices chosen, Voicemeeter is never started.
 - **Loudness leveling** (Settings > Audio, advanced card, off by default): apps that are much louder than the rest (a video ad,

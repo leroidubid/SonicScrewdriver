@@ -18,7 +18,7 @@ public sealed class TrayIcon : IDisposable
 {
     private const int WM_APP_TRAY = 0x8000 + 1;
     private const int WM_INPUT = 0x00FF;
-    private const int WM_MOUSEMOVE = 0x0200, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205;
+    private const int WM_MOUSEMOVE = 0x0200, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205, WM_MBUTTONUP = 0x0208;
     private const uint IconId = 1;
 
     private readonly HwndSource _window;
@@ -177,6 +177,7 @@ public sealed class TrayIcon : IDisposable
                     _lastClickTick = now;
                     break;
                 case WM_RBUTTONUP: ShowMenu(); break;
+                case WM_MBUTTONUP: OpenSettingsRequested?.Invoke(this, EventArgs.Empty); break; // middle click: settings, without the menu
                 case WM_MOUSEMOVE:
                     if (!_wheelArmed) UpdateTip(); // once per hover, before the tooltip appears
                     ArmWheel();

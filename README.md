@@ -47,7 +47,7 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   touched; the **Hidden apps** card in the settings lists them with a **Show again** button.
 - **Mouse wheel.** Scroll over the tray icon to change the master volume, or over a mixer row to
   change that app.
-- **At a glance.** The tray tooltip and the right-click menu show the current output device and your shortcuts. The
+- **At a glance.** A middle click on the tray icon opens the settings. The tray tooltip and the right-click menu show the current output device and your shortcuts. The
   menu is drawn like the mixer (same theme, above the taskbar, closes on Escape or a click elsewhere, usable with the
   arrow keys) and holds the output and your shortcuts, the volume profiles, Settings, the Competitive mode switch and Quit.
 - **Competitive mode.** One switch turns off everything an anti-cheat could flag (shortcuts, overlay, process
