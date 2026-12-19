@@ -220,6 +220,23 @@ public class WindowSmokeTests
     }
 
     [Fact]
+    public void A_card_greyed_out_in_competitive_mode_can_still_be_folded_and_unfolded()
+    {
+        var r = OnSta(() =>
+        {
+            EnsureApp();
+            var settings = AppSettings.CreateDefault();
+            settings.CompetitiveMode = true;
+            var w = new SettingsWindow(settings, new FakeAudio());
+            var title = FindAll<TextBlock>(w).First(t => t.Text == "Mute everything");
+            var box = (FrameworkElement)w.FindName("MuteAllBox");
+            return (title.IsEnabled, box.IsEnabled);
+        });
+        Assert.True(r.Item1);   // the title (the fold click) stays enabled
+        Assert.False(r.Item2);  // the options of the card are greyed out
+    }
+
+    [Fact]
     public void Search_does_not_mark_the_window_as_modified()
     {
         var content = OnSta(() =>

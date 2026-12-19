@@ -56,6 +56,18 @@ public partial class SettingsWindow
             }
             content.Children.RemoveAt(0);
 
+            // A card greyed out in competitive mode is disabled as a whole; its title must stay clickable to fold or unfold it,
+            // so only the body is disabled (the header switch still follows the greyed state through its binding).
+            if (_dimmed is not null && _dimmed.IndexOf(content) is var at and >= 0)
+            {
+                var on = content.IsEnabled;
+                _dimmed[at] = body;
+                content.IsEnabled = true;
+                content.Opacity = 1;
+                body.IsEnabled = on;
+                body.Opacity = on ? 1 : 0.4;
+            }
+
             var chevron = new TextBlock
             {
                 Text = "\uE70D", // Segoe MDL2 Assets: ChevronDown
