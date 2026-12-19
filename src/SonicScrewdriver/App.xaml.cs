@@ -282,6 +282,7 @@ public partial class App : Application
         var on = _settings.CompetitiveMode;
         ProcessInfo.Minimal = on;
         _osd.Enabled = !on;
+        _osd.Configure(_settings.OsdEnabled, _settings.OsdSeconds);
         _tray!.WheelEnabled = !on;
         _tray.SetCompetitive(on);
         if (on) { _hook!.Dispose(); _muteAll.Restore(); _profileRetry.Stop(); _retry.Clear(); }
@@ -840,6 +841,7 @@ public partial class App : Application
             RebuildDecider();
             _dispatcher.CycleDeviceIds = s.CycleDeviceIds;
             _tray?.SetShortcuts(ShortcutLines(s));
+            _osd.Configure(s.OsdEnabled, s.OsdSeconds);
             if (modeChanged) ApplyMode();
             else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyDeviceNotify(); }
             RegisterModeHotkey();

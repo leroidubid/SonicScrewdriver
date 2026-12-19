@@ -76,6 +76,7 @@ public sealed class SettingsStore
         s.MaxVolumes = SanitizeLimits(s.MaxVolumes);
         s.QuietHours = Audio.NightCap.Sanitize(s.QuietHours);
         s.QuietNightLightCap = Math.Clamp(s.QuietNightLightCap, 1, 100);
+        s.OsdSeconds = double.IsFinite(s.OsdSeconds) ? Math.Clamp(s.OsdSeconds, 0.5, 30) : 1.5;
         s.RoutingRules = SanitizeRouting(s.RoutingRules);
         s.DevicePriority = SanitizeDevices(s.DevicePriority);
         s.MuteAllHotkey = AppSettings.TakeChord(s.MuteAllHotkey, chords, allowBare: true);

@@ -134,6 +134,12 @@ public sealed class AppSettings
     /// <summary>Shows a message on screen when an audio device is plugged in or removed, or the Windows default device changes. Off in competitive mode.</summary>
     public bool NotifyDeviceChanges { get; set; } = true;
 
+    /// <summary>Shows the on-screen messages (volume, mute, microphone relay, device changes...). Always off in competitive mode.</summary>
+    public bool OsdEnabled { get; set; } = true;
+
+    /// <summary>How long an on-screen message stays, in seconds (0.5 to 30).</summary>
+    public double OsdSeconds { get; set; } = 1.5;
+
     /// <summary>Automatic ducking: lowers some apps while a voice app speaks. Off by default and in competitive mode.</summary>
     public DuckingSettings Ducking { get; set; } = new();
 

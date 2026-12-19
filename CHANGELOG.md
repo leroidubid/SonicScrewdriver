@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **On-screen messages:** Settings > General: switch the messages off, or choose how long they stay (1, 1.5, 3, 5 or 10 s).
 - **Mouse buttons in shortcuts:** the middle button and the two side buttons (Mouse 4, Mouse 5) can be recorded in a shortcut, alone for the
   microphone relay or with a modifier for the others. Left and right buttons are refused. The click still reaches the program under
   the cursor. The mouse hook looks only at those buttons and runs only while such a shortcut exists.

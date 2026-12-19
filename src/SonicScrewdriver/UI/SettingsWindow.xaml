@@ -470,6 +470,10 @@
                   Content="Start with Windows"/>
         <CheckBox x:Name="NotifyDevicesBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
                   Content="Notify when an audio device is plugged in, removed or becomes the default"/>
+        <CheckBox x:Name="OsdBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Show on-screen messages (volume, mute, microphone...)"/>
+        <TextBlock Text="Message duration" Style="{StaticResource Label}"/>
+        <ComboBox x:Name="OsdSecondsBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"/>
         <TextBlock Text="Language" Style="{StaticResource Label}"/>
         <ComboBox x:Name="LanguageBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
                   SelectedValuePath="Id"/>

@@ -90,6 +90,9 @@ public partial class SettingsWindow : Window
         RowsList.ItemsSource = _rows;
         StartupBox.IsChecked = current.StartWithWindows;
         NotifyDevicesBox.IsChecked = current.NotifyDeviceChanges;
+        OsdBox.IsChecked = current.OsdEnabled;
+        foreach (var seconds in OsdDurations) OsdSecondsBox.Items.Add(Loc.F("{0} s", seconds.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)));
+        OsdSecondsBox.SelectedIndex = Array.IndexOf(OsdDurations, OsdDurations.OrderBy(d => Math.Abs(d - current.OsdSeconds)).First());
         CompetitiveBox.IsChecked = current.CompetitiveMode;
         _competitive.Saved(current.CompetitiveMode);
         ModeHotkeyBox.Value = current.CompetitiveHotkey;
@@ -392,6 +395,8 @@ public partial class SettingsWindow : Window
     }
 
     /// <summary>The settings as the window shows them now (not validated).</summary>
+    private static readonly double[] OsdDurations = { 1, 1.5, 3, 5, 10 };
+
     private AppSettings BuildSettings()
     {
         var settings = new AppSettings
@@ -399,6 +404,8 @@ public partial class SettingsWindow : Window
             Bindings = _rows.Select(r => r.ToBinding()).ToList(),
             StartWithWindows = StartupBox.IsChecked == true,
             NotifyDeviceChanges = NotifyDevicesBox.IsChecked == true,
+            OsdEnabled = OsdBox.IsChecked == true,
+            OsdSeconds = OsdDurations[Math.Clamp(OsdSecondsBox.SelectedIndex, 0, OsdDurations.Length - 1)],
             CompetitiveMode = CompetitiveBox.IsChecked == true,
             CompetitiveHotkey = ModeHotkeyBox.Value,
             FreeHotkeys = _freeRows.Select(r => new FreeHotkey(r.Box.Value ?? "", RemapActions[Math.Max(0, r.Action.SelectedIndex)].Action,
