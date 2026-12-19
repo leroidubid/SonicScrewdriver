@@ -1,9 +1,9 @@
 # Changelog
 
 All notable changes to this project are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From the release after 1.5.1, versions are a
-single number that goes up with each release, written in the SemVer shape with only the major part: 2.0.0, 3.0.0, 4.0.0.
-A minor or patch number is used only if a fix really has to ship between two releases. (Before that: [Semantic Versioning](https://semver.org/).)
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/), applied lightly: the major number changes when behaviour or settings change in
+a way you will notice, the minor number for new features, the patch number for bug fixes.
 
 ## [Unreleased]
 
