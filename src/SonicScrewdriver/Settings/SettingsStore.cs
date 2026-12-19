@@ -81,6 +81,7 @@ public sealed class SettingsStore
         s.DevicePriority = SanitizeDevices(s.DevicePriority);
         s.MuteAllHotkey = AppSettings.TakeChord(s.MuteAllHotkey, chords, allowBare: true);
         s.Ducking = DuckingSettings.Sanitize(s.Ducking);
+        s.Leveling = LevelingSettings.Sanitize(s.Leveling);
         s.Streamer = StreamerSettings.Sanitize(s.Streamer);
         s.MicMuteHotkey = AppSettings.TakeChord(s.MicMuteHotkey, chords, allowBare: true);
         s.MicGateHotkey = AppSettings.TakeChord(s.MicGateHotkey, chords, allowBare: true);

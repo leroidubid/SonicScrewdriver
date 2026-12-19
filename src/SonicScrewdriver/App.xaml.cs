@@ -40,9 +40,11 @@ public partial class App : Application
     private readonly System.Windows.Threading.DispatcherTimer _quietTimer = new() { Interval = TimeSpan.FromSeconds(60) }; // quiet hours: the clock moves slowly
     private DuckingEngine _ducking = null!;
     private DuckingEngine _streamer = null!;
+    private LoudnessLeveler _leveler = null!;
     private DuckLedger _ledger = null!;
     private MicrophoneMeter? _micMeter;
     private readonly System.Windows.Threading.DispatcherTimer _streamTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly System.Windows.Threading.DispatcherTimer _levelTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly System.Windows.Threading.DispatcherTimer _duckTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private MicrophoneService? _mic;
     private readonly MicMuteGuard _micGuard = new();
@@ -247,6 +249,8 @@ public partial class App : Application
         _duckTimer.Tick += (_, _) => _ducking.Tick(Environment.TickCount64);
         _streamer = new DuckingEngine(_audio, () => _settings.Streamer.ToDucking(), _ledger, () => _micMeter?.Peak(), () => _settings.CompetitiveMode);
         _streamTimer.Tick += (_, _) => _streamer.Tick(Environment.TickCount64);
+        _leveler = new LoudnessLeveler(_audio, () => _settings.Leveling, _ledger, () => _settings.CompetitiveMode);
+        _levelTimer.Tick += (_, _) => _leveler.Tick(Environment.TickCount64);
         _limitTimer.Tick += (_, _) => { _limitTimer.Stop(); _enforcer.Enforce(); EnforceQuietHours(); };
         _quietTimer.Tick += (_, _) => EnforceQuietHours();
         _runner = new CommandRunner(_audio, () => _settings.CompetitiveMode, on => SetCompetitive(on, notify: true))
@@ -297,6 +301,7 @@ public partial class App : Application
         ApplyMicGate();
         ApplyDucking();
         ApplyStreamer();
+        ApplyLeveling();
         ApplyDeviceNotify();
         UpdateLedgerWatch();
         _settingsWindow?.FollowLiveMode(on); // the settings box follows a toggle made while the window is open
@@ -335,6 +340,18 @@ public partial class App : Application
         }
         _audio.SessionsChanged += OnDuckingEvent;
         UpdateDuckTimer();
+    }
+
+    /// <summary>Loudness leveling reads the peak level of every app: its timer runs only while it is on and competitive mode is off; turning it off gives the levels back.</summary>
+    private void ApplyLeveling()
+    {
+        if (_settings.Leveling.Enabled && !_settings.CompetitiveMode)
+        {
+            if (!_levelTimer.IsEnabled) _levelTimer.Start();
+            return;
+        }
+        _levelTimer.Stop();
+        _leveler.Restore();
     }
 
     /// <summary>
@@ -862,7 +879,7 @@ public partial class App : Application
             _tray?.SetShortcuts(ShortcutLines(s));
             _osd.Configure(s.OsdEnabled, s.OsdSeconds);
             if (modeChanged) ApplyMode();
-            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyDeviceNotify(); }
+            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyLeveling(); ApplyDeviceNotify(); }
             RegisterModeHotkey();
             PollAutoPrograms();
             TrySave(() => StartupRegistration.Set(s.StartWithWindows));
@@ -894,8 +911,9 @@ public partial class App : Application
         _profileRetry.Stop();
         _duckTimer.Stop();
         _streamTimer.Stop();
+        _levelTimer.Stop();
         // Every lowered or muted app goes back to what the user had; one failure must not skip the others.
-        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _muteAll?.Restore());
+        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _leveler?.Restore(), () => _muteAll?.Restore());
         _deviceNotifier.Dispose();
         _micMeter?.Dispose();
         _commandWindow?.Dispose();

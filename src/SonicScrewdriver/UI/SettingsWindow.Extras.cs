@@ -51,6 +51,7 @@ public partial class SettingsWindow
         InitProfiles(current);
         InitDucking(current);
         InitStreamer(current);
+        InitLeveling(current);
         InitPriority(current);
         InitRouting(current);
         NowPlayingBox.IsChecked = current.NowPlayingInMixer;
@@ -138,6 +139,7 @@ public partial class SettingsWindow
         s.Profiles = ReadProfiles();
         s.Ducking = ReadDucking();
         s.Streamer = ReadStreamer();
+        s.Leveling = ReadLeveling();
         ReadPriority(s);
         s.RoutingRules = ReadRouting();
         s.NowPlayingInMixer = NowPlayingBox.IsChecked == true;

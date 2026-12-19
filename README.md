@@ -56,6 +56,11 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   into the default microphone they go down to the level you choose, then come back to exactly what they were. A
   threshold (5 % by default) ignores room noise, and delays avoid pumping on pauses. It works together with automatic
   ducking: the levels always come back to what you had.
+- **Loudness leveling.** Off by default. Apps that are much louder than the rest (a video ad, a game cutscene) are
+  brought down toward a common level, quickly when something loud starts and coming back slowly. It only lowers: a
+  quiet app is never raised, and nothing goes above the level you set. Choose Gentle, Normal or Strong, and list the
+  apps to leave alone. A slider you move is respected, and the levels come back when you turn it off or quit. Off in
+  competitive mode.
 - **Microphone.** A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted),
   and the mixer can show the microphone's volume and mute.
   A second shortcut, the **microphone relay**, isolates the microphone: normally everyone hears you, and while you hold
@@ -236,7 +241,7 @@ For online games with strict anti-cheat (Vanguard, FACEIT, EasyAntiCheat, BattlE
 | The on-screen display | The overlay shown after a shortcut |
 | Mouse wheel on the tray icon | Master volume with the wheel |
 | Lookups of other programs | App icons and friendly names (the exe name and a generic icon are shown instead) |
-| Observers and extra shortcuts | Automatic ducking, streamer mode, microphone shortcut and mixer section, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
+| Observers and extra shortcuts | Automatic ducking, streamer mode, loudness leveling, microphone shortcut and mixer section, remembered routing, the output priority list, the now-playing line, the maximum-volume watch, program-start profiles, the mute-everything and profile shortcuts, and the command line (except `--toggle-competitive`) |
 
 The mixer, the sliders, switching the default output and the physical media keys keep working. Competitive mode
 lowers the risk but does not remove it: quitting the app is the safest choice.

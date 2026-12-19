@@ -11,6 +11,11 @@ a way you will notice, the minor number for new features, the patch number for b
 
 - **Relay delay:** the relay card and the docs state the measured delay of the cable (about 110 ms with VB-Cable, about 180 ms with
   Voicemeeter); the output buffer went from 20 to 10 ms (about 18 ms less). With VB-Cable devices chosen, Voicemeeter is never started.
+- **Loudness leveling** (Settings > Audio, advanced card, off by default): apps that are much louder than the rest (a video ad,
+  a game cutscene) are brought down toward a common level, quickly when something loud starts and coming back slowly. It only
+  lowers: a quiet app is never raised and nothing goes above the level you set. Gentle, Normal or Strong, and a list of apps to
+  leave alone. A slider you move is respected. Levels come back exactly when turned off, in competitive mode and on exit; it
+  shares its levels with ducking and streamer mode. A 250 ms timer runs only while the switch is on.
 - **Advanced settings:** a switch at the top of the settings window. Off (default): only the basic cards (Shortcuts, Output devices
   in the cycle, Volume profiles, Microphone, Microphone relay, General, Updates). On: every card. A search still finds the hidden
   ones and shows them. A tab with only hidden cards disappears.
