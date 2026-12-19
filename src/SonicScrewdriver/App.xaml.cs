@@ -827,7 +827,8 @@ public partial class App : Application
             void AddNamed(string? text, string id)
             {
                 if (!Hotkey.TryParse(text, out var chord, allowBare: true)) return;
-                if (chord.Modifiers == Modifiers.None) bare[chord.VirtualKey] = id;
+                // Mouse buttons go through the registry (mouse hook): the keyboard hook never sees them.
+                if (chord.Modifiers == Modifiers.None && !MouseHotkeyHook.IsMouseButton(chord.VirtualKey)) bare[chord.VirtualKey] = id;
                 else items.Add((chord, id));
             }
             AddNamed(_settings.MuteAllHotkey, ActionIds.MuteAll);
