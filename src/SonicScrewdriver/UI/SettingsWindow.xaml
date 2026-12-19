@@ -48,6 +48,8 @@
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <CheckBox x:Name="AdvancedBox" Style="{StaticResource SwitchToggle}" Content="Advanced settings" Margin="0,0,18,0" VerticalAlignment="Center"
+                          ToolTip="Show every setting. Off: only the basic ones (a search still finds the others)." Checked="Advanced_Changed" Unchecked="Advanced_Changed"/>
                 <Grid Width="170" Margin="0,0,18,0" VerticalAlignment="Center">
                     <TextBox x:Name="SearchBox" Height="24" FontSize="12" Padding="8,0,24,0" TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"/>
                     <TextBlock x:Name="SearchHint" Text="Search settings" Style="{StaticResource Hint}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>

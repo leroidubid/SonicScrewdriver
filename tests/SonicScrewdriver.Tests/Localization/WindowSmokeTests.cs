@@ -168,6 +168,7 @@ public class WindowSmokeTests
             using var _ = Loc.Use("fr");
             var settings = AppSettings.CreateDefault();
             settings.CollapsedCards = new List<string> { "Automatic ducking" };
+            settings.ShowAdvancedSettings = true;
             var w = new SettingsWindow(settings, new FakeAudio());
             var duckBox = (FrameworkElement)w.FindName("DuckToBox");
             var rows = (FrameworkElement)w.FindName("FreePanel");
@@ -191,6 +192,31 @@ public class WindowSmokeTests
         Assert.Equal("", r.after.Item3);
         Assert.Equal(new[] { "Automatic ducking" }, r.after.Item4);
         Assert.Equal(0, r.noneAfter);
+    }
+
+    [Fact]
+    public void Advanced_cards_and_tabs_stay_hidden_until_the_switch_or_a_search_shows_them()
+    {
+        var r = OnSta(() =>
+        {
+            EnsureApp();
+            var settings = AppSettings.CreateDefault();
+            settings.CollapsedCards = new List<string>(); // nothing folded: only the advanced switch decides
+            var w = new SettingsWindow(settings, new FakeAudio());
+            var rows = (FrameworkElement)w.FindName("FreePanel");        // "Free shortcuts": advanced
+            var shortcuts = (FrameworkElement)w.FindName("RowsList");    // "Shortcuts": basic
+            var routingTab = (TabItem)w.FindName("TabRouting");          // only advanced cards
+            var hidden = (Shown(rows), Shown(shortcuts), routingTab.Visibility);
+            w.SearchText = "free";
+            var searching = Shown(rows);
+            w.SearchText = "";
+            ((CheckBox)w.FindName("AdvancedBox")).IsChecked = true;
+            return (hidden, searching, Shown(rows), routingTab.Visibility);
+        });
+        Assert.Equal((false, true, Visibility.Collapsed), r.hidden);
+        Assert.True(r.searching);
+        Assert.True(r.Item3);
+        Assert.Equal(Visibility.Visible, r.Item4);
     }
 
     [Fact]

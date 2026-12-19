@@ -387,6 +387,8 @@ internal static class French
         ["One click sets up the cables and fills in the choices below."] = "Un clic prépare les câbles et remplit les choix ci-dessous.",
         ["Set up Voicemeeter"] = "Configurer Voicemeeter",
         ["Voicemeeter cable {0}"] = "Câble Voicemeeter {0}",
+        ["Advanced settings"] = "Réglages avancés",
+        ["Show every setting. Off: only the basic ones (a search still finds the others)."] = "Affiche tous les réglages. Désactivé : seulement les réglages de base (la recherche retrouve les autres).",
         ["Voicemeeter is running"] = "Voicemeeter tourne",
         ["Voicemeeter is not running: it starts with the relay"] = "Voicemeeter ne tourne pas : il démarre avec le relais",
         ["Voicemeeter ready"] = "Voicemeeter prêt",

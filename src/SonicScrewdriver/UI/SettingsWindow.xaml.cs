@@ -102,6 +102,8 @@ public partial class SettingsWindow : Window
         InitLanguage(current.Language);
         InitTheme(current.Theme);
         InitSearch();
+        AdvancedBox.IsChecked = current.ShowAdvancedSettings;
+        ApplySearch();
         Loc.Translate(this); // after InitCollapse: the folded cards are remembered under their English title
         // Any edit marks the window as modified (Close becomes Cancel, the "Saved" note goes away). Text and selection
         // changes only count while the keyboard focus is in the control: bindings that fill a tab when it is first shown do not.
@@ -405,6 +407,7 @@ public partial class SettingsWindow : Window
             StartWithWindows = StartupBox.IsChecked == true,
             NotifyDeviceChanges = NotifyDevicesBox.IsChecked == true,
             OsdEnabled = OsdBox.IsChecked == true,
+            ShowAdvancedSettings = AdvancedBox.IsChecked == true,
             OsdSeconds = OsdDurations[Math.Clamp(OsdSecondsBox.SelectedIndex, 0, OsdDurations.Length - 1)],
             CompetitiveMode = CompetitiveBox.IsChecked == true,
             CompetitiveHotkey = ModeHotkeyBox.Value,

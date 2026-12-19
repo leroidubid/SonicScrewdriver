@@ -86,6 +86,18 @@ public partial class SettingsWindow
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySearch();
 
+    private void Advanced_Changed(object sender, RoutedEventArgs e) => ApplySearch();
+
+    /// <summary>
+    /// Cards that stay out of sight until "Advanced settings" is on (by their English title). The first run needs only the basic ones:
+    /// shortcuts, microphone and relay, general. A search still finds and shows a hidden card.
+    /// </summary>
+    private static readonly HashSet<string> AdvancedCards = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Free shortcuts", "Media keys", "Mute everything", "Automatic ducking", "Streamer mode", "Now playing", "Quiet hours",
+        "Maximum volume per app", "Remembered routing", "Output device priority", "Competitive mode", "Backup", "Hidden apps",
+    };
+
     private void SearchClear_Click(object sender, RoutedEventArgs e)
     {
         SearchBox.Clear();
@@ -108,13 +120,22 @@ public partial class SettingsWindow
         SearchClearButton.Visibility = SearchBox.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _searchOpen.Clear();
         var tabHasMatch = new Dictionary<TabItem, bool>();
+        var tabHasBasic = new Dictionary<TabItem, bool>(); // a tab with only hidden advanced cards disappears
+        var showAdvanced = AdvancedBox.IsChecked == true;
         foreach (var (card, name, tab) in _cards)
         {
             var match = !active || SettingsSearch.Matches(query, CardTexts(card));
-            card.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            var hiddenAdvanced = !showAdvanced && AdvancedCards.Contains(name) && !active;
+            card.Visibility = match && !hiddenAdvanced ? Visibility.Visible : Visibility.Collapsed;
             if (match && active) _searchOpen.Add(name);
-            if (tab is not null) tabHasMatch[tab] = tabHasMatch.GetValueOrDefault(tab) || match;
+            if (tab is not null)
+            {
+                tabHasMatch[tab] = tabHasMatch.GetValueOrDefault(tab) || match;
+                tabHasBasic[tab] = tabHasBasic.GetValueOrDefault(tab) || !hiddenAdvanced;
+            }
         }
+        foreach (var (tab, has) in tabHasBasic) tab.Visibility = has ? Visibility.Visible : Visibility.Collapsed;
+        if (Tabs.SelectedItem is TabItem { Visibility: Visibility.Collapsed }) Tabs.SelectedItem = Tabs.Items.OfType<TabItem>().FirstOrDefault(t => t.Visibility == Visibility.Visible);
         foreach (var apply in _applyFolds) apply();
         foreach (var (tab, has) in tabHasMatch)
         {

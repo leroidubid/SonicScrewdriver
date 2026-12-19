@@ -137,6 +137,9 @@ public sealed class AppSettings
     /// <summary>Shows the on-screen messages (volume, mute, microphone relay, device changes...). Always off in competitive mode.</summary>
     public bool OsdEnabled { get; set; } = true;
 
+    /// <summary>Shows every card of the settings window. Off (default): only the basic cards; a search still finds the others.</summary>
+    public bool ShowAdvancedSettings { get; set; }
+
     /// <summary>How long an on-screen message stays, in seconds (0.5 to 30).</summary>
     public double OsdSeconds { get; set; } = 1.5;
 

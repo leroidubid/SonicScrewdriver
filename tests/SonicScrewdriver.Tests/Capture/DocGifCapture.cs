@@ -97,6 +97,7 @@ public class DocGifCapture
     {
         var s = AppSettings.CreateDefault();
         s.CollapsedCards = null; // every card folded, as on a first launch
+        s.ShowAdvancedSettings = true; // the guides show the advanced cards too
         return s;
     }
 

@@ -1,13 +1,17 @@
 # Changelog
 
 All notable changes to this project are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From the release after 1.5.1, versions are a
+single number that goes up with each release, written in the SemVer shape with only the major part: 2.0.0, 3.0.0, 4.0.0.
+A minor or patch number is used only if a fix really has to ship between two releases. (Before that: [Semantic Versioning](https://semver.org/).)
 
 ## [Unreleased]
 
 ### Added
 
+- **Advanced settings:** a switch at the top of the settings window. Off (default): only the basic cards (Shortcuts, Output devices
+  in the cycle, Volume profiles, Microphone, Microphone relay, General, Updates). On: every card. A search still finds the hidden
+  ones and shows them. A tab with only hidden cards disappears.
 - **Voicemeeter status and start:** the relay card shows whether Voicemeeter is running, and the app starts it when the relay uses
   its cables and it was closed.
 - **On-screen messages:** Settings > General: switch the messages off, or choose how long they stay (1, 1.5, 3, 5 or 10 s).
