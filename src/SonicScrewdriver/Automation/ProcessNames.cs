@@ -48,6 +48,10 @@ public static class ProcessNames
         return map;
     }
 
+    /// <summary>The ids of the running processes of <paramref name="exe"/> (e.g. "discord.exe"), from the process list.</summary>
+    public static IReadOnlyList<int> PidsOf(string exe)
+        => Snapshot().Where(p => string.Equals(p.Value.Exe, exe, StringComparison.OrdinalIgnoreCase)).Select(p => p.Key).ToList();
+
     /// <summary>Lower-case exe names ("valorant.exe"); empty if the snapshot cannot be taken.</summary>
     public static HashSet<string> Running()
     {

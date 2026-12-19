@@ -4,6 +4,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using SonicScrewdriver.Interop;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -17,6 +18,7 @@ public partial class TrayMenuWindow : Window
     private DateTime _hiddenAt = DateTime.MinValue;
 
     public event EventHandler? SettingsRequested;
+    public event EventHandler? SetupRequested;
     public event EventHandler? CompetitiveToggleRequested;
     public event EventHandler? QuitRequested;
     /// <summary>The "update available" entry was chosen.</summary>
@@ -63,7 +65,7 @@ public partial class TrayMenuWindow : Window
     {
         if ((DateTime.UtcNow - _hiddenAt).TotalMilliseconds < 400) return;
 
-        DeviceText.Text = "Output: " + device;
+        DeviceText.Text = Loc.T("Output: ") + device;
         UpdateItem.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
         UpdateItemText.Text = update ?? "";
         Lines.Children.Clear();
@@ -74,7 +76,7 @@ public partial class TrayMenuWindow : Window
         foreach (var name in profiles)
         {
             var item = new Button { Style = (Style)FindResource("MenuItemButton"), Tag = name };
-            System.Windows.Automation.AutomationProperties.SetName(item, "Profile " + name);
+            System.Windows.Automation.AutomationProperties.SetName(item, Loc.F("Profile {0}", name));
             var row = new DockPanel();
             row.Children.Add(new TextBlock { Text = "", FontFamily = new FontFamily("Segoe MDL2 Assets"), Width = 22, VerticalAlignment = VerticalAlignment.Center });
             row.Children.Add(new TextBlock { Text = name, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -112,6 +114,7 @@ public partial class TrayMenuWindow : Window
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => Run(SettingsRequested);
+    private void Setup_Click(object sender, RoutedEventArgs e) => Run(SetupRequested);
     private void Competitive_Click(object sender, RoutedEventArgs e) => Run(CompetitiveToggleRequested);
     private void Quit_Click(object sender, RoutedEventArgs e) => Run(QuitRequested);
     private void Update_Click(object sender, RoutedEventArgs e) => Run(UpdateRequested);

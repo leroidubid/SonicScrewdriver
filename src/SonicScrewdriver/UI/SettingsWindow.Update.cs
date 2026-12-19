@@ -1,5 +1,6 @@
 using System.Windows;
 using SonicScrewdriver.Update;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -17,7 +18,7 @@ public partial class SettingsWindow
     private void InitUpdates(bool atStart, ReleaseInfo? known)
     {
         UpdatesAtStartBox.IsChecked = atStart;
-        UpdateVersionText.Text = $"Version {UpdateService.CurrentVersion}";
+        UpdateVersionText.Text = Loc.F("Version {0}", UpdateService.CurrentVersion);
         Closed += (_, _) => _updateCancel?.Cancel();
         if (known is not null) ShowAvailable(known);
         RefreshUpdateButtons();
@@ -29,15 +30,15 @@ public partial class SettingsWindow
     {
         CheckUpdateButton.IsEnabled = !_updateBusy && !InCompetitiveMode;
         InstallUpdateButton.IsEnabled = !_updateBusy && !InCompetitiveMode;
-        if (InCompetitiveMode && !_updateBusy) UpdateStatus.Text = "Updates are off in competitive mode.";
-        else if (UpdateStatus.Text == "Updates are off in competitive mode.") UpdateStatus.Text = "";
+        if (InCompetitiveMode && !_updateBusy) UpdateStatus.Text = Loc.T("Updates are off in competitive mode.");
+        else if (UpdateStatus.Text == Loc.T("Updates are off in competitive mode.")) UpdateStatus.Text = "";
     }
 
     private void ShowAvailable(ReleaseInfo release)
     {
         _release = release;
-        UpdateStatus.Text = $"Version {release.Version} is available.";
-        InstallUpdateButton.Content = $"Install {release.Version}";
+        UpdateStatus.Text = Loc.F("Version {0} is available.", release.Version);
+        InstallUpdateButton.Content = Loc.F("Install {0}", release.Version);
         InstallUpdateButton.Visibility = Visibility.Visible;
         SkipUpdateButton.Visibility = Visibility.Visible;
         UpdateNotesText.Text = release.Notes ?? "";
@@ -57,7 +58,7 @@ public partial class SettingsWindow
         if (_release is null) return;
         var version = _release.Version.ToString();
         HideAvailable();
-        UpdateStatus.Text = $"Version {version} skipped. Check for updates still offers it.";
+        UpdateStatus.Text = Loc.F("Version {0} skipped. Check for updates still offers it.", version);
         UpdateSkipped?.Invoke(version);
     }
 
@@ -65,12 +66,12 @@ public partial class SettingsWindow
     {
         _updateBusy = true;
         RefreshUpdateButtons();
-        UpdateStatus.Text = "Checking…";
+        UpdateStatus.Text = Loc.T("Checking…");
         _updateCancel = new CancellationTokenSource();
         try
         {
             var release = await _updates.CheckAsync(_updateCancel.Token);
-            if (release is null) { HideAvailable(); UpdateStatus.Text = "You have the latest version."; }
+            if (release is null) { HideAvailable(); UpdateStatus.Text = Loc.T("You have the latest version."); }
             else ShowAvailable(release);
         }
         catch (UpdateException ex) { UpdateStatus.Text = ex.Message; }
@@ -81,14 +82,14 @@ public partial class SettingsWindow
     private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
     {
         if (_release is null) return;
-        if (CancelButton.Content as string == "Cancel" &&
-            MessageBox.Show(this, "Some changes in this window are not saved and will be lost when the app restarts. Install anyway?",
+        if (CancelButton.Content as string == Loc.T("Cancel") &&
+            MessageBox.Show(this, Loc.T("Unsaved changes in this window will be lost. Install anyway?"),
                 "Sonic Screwdriver", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         _updateBusy = true;
         RefreshUpdateButtons();
         UpdateProgress.Value = 0;
         UpdateProgress.Visibility = Visibility.Visible;
-        UpdateStatus.Text = $"Downloading {_release.Version}…";
+        UpdateStatus.Text = Loc.F("Downloading {0}…", _release.Version);
         _updateCancel = new CancellationTokenSource();
         try
         {
@@ -98,14 +99,14 @@ public partial class SettingsWindow
             var path = portable
                 ? await _updates.DownloadExeAsync(_release, progress, _updateCancel.Token)
                 : await _updates.DownloadAsync(_release, progress, _updateCancel.Token);
-            UpdateStatus.Text = "Checksum verified. Updating…";
+            UpdateStatus.Text = Loc.T("Checksum verified. Updating…");
             if (portable) UpdateService.ReplaceRunningExe(path);
             else UpdateService.Launch(path);
             Application.Current.Shutdown(); // the installer replaces the exe and starts the app again
         }
         catch (UpdateException ex) { UpdateStatus.Text = ex.Message; }
         catch (OperationCanceledException) { }
-        catch (System.ComponentModel.Win32Exception ex) { UpdateStatus.Text = "The installer could not be started: " + ex.Message; }
+        catch (System.ComponentModel.Win32Exception ex) { UpdateStatus.Text = Loc.F("The installer could not be started: {0}", ex.Message); }
         finally { _updateBusy = false; UpdateProgress.Visibility = Visibility.Collapsed; RefreshUpdateButtons(); }
     }
 }

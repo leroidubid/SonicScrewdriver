@@ -1,3 +1,5 @@
+using SonicScrewdriver.Localization;
+
 namespace SonicScrewdriver.Settings;
 
 /// <summary>
@@ -10,10 +12,10 @@ public static class SaveSteps
     {
         var problems = new List<string>();
         try { saveFile(); }
-        catch (Exception ex) { problems.Add($"Could not save settings: {ex.Message}. Changes apply until Sonic Screwdriver restarts."); }
+        catch (Exception ex) { problems.Add(Loc.F("Could not save settings: {0}. Changes apply until Sonic Screwdriver restarts.", ex.Message)); }
         if (changeStartup is null) return problems;
         try { changeStartup(); }
-        catch (Exception ex) { problems.Add($"Settings saved, but \"Start with Windows\" could not be changed: {ex.Message}"); }
+        catch (Exception ex) { problems.Add(Loc.F("Settings saved, but \"Start with Windows\" could not be changed: {0}", ex.Message)); }
         return problems;
     }
 }

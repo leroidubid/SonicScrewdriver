@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Télécharger - Sonic Screwdriver</title>
+  <meta name="description" content="Télécharger Sonic Screwdriver pour Windows 10 et 11 : installeur par utilisateur ou exe portable, prérequis, vérification des fichiers et sens de l'avertissement SmartScreen.">
+  <meta name="theme-color" content="#1b1b1d">
+  <link rel="icon" href="../img/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="fr" href="https://leroidubid.github.io/SonicScrewdriver/fr/download.html">
+  <link rel="alternate" hreflang="en" href="https://leroidubid.github.io/SonicScrewdriver/download.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sonic Screwdriver">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Télécharger - Sonic Screwdriver">
+  <meta property="og:description" content="Télécharger Sonic Screwdriver pour Windows 10 et 11 : installeur par utilisateur ou exe portable, prérequis, vérification des fichiers et sens de l'avertissement SmartScreen.">
+  <meta property="og:url" content="https://leroidubid.github.io/SonicScrewdriver/fr/download.html">
+  <meta property="og:image" content="https://leroidubid.github.io/SonicScrewdriver/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="../site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html"><img src="../img/icon-64.png" width="36" height="36" alt="">Sonic Screwdriver</a>
+      <nav aria-label="Menu principal">
+      <ul>
+        <li><a href="../features.html" lang="en">Fonctionnalités (EN)</a></li>
+        <li><a href="download.html" aria-current="page">Télécharger</a></li>
+        <li><a href="../command-line.html" lang="en">Ligne de commande (EN)</a></li>
+        <li><a href="../security.html" lang="en">Sécurité (EN)</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/leroidubid/SonicScrewdriver">GitHub</a></li>
+        <li><a href="../download.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose">
+    <h1>Télécharger</h1>
+    <p class="cta cta-stack">
+      <a class="button" id="download-button" data-release-installer href="https://github.com/leroidubid/SonicScrewdriver/releases/download/v1.5.1/SonicScrewdriver-Setup-1.5.1.exe">Télécharger l'installeur<span class="ver" data-release-version>v1.5.1</span></a>
+      <a class="button secondary" data-release-portable href="https://github.com/leroidubid/SonicScrewdriver/releases/latest/download/SonicScrewdriver.exe">Télécharger la version portable<span class="ver" data-release-version>v1.5.1</span></a>
+    </p>
+    <p class="small muted">Les deux boutons téléchargent directement la dernière version depuis GitHub.
+    <span data-release-date-wrap hidden>Publiée le <span data-release-date></span>.</span>
+    <a href="https://github.com/leroidubid/SonicScrewdriver/releases">Toutes les versions</a>.</p>
+
+    <h2 id="requirements">Prérequis</h2>
+    <ul>
+      <li>Windows 10 version 1809 ou plus récent, 64 bits. Voir <a href="../games.html#tested-systems" lang="en">les systèmes testés (EN)</a> : Windows 10 22H2 est le seul vérifié pour l'instant, Windows 11 n'est pas encore testé.</li>
+      <li>Le <a href="https://dotnet.microsoft.com/download/dotnet/8.0">runtime .NET 8 Desktop</a>, si vous ne l'avez pas (l'installeur le vérifie et donne le lien).</li>
+    </ul>
+
+    <h2 id="install">Quel fichier choisir ?</h2>
+    <p>Sur la page des versions, téléchargez au choix :</p>
+    <ul>
+      <li><code>SonicScrewdriver-Setup-x.y.z.exe</code> : installation par utilisateur, sans droits administrateur, raccourci dans le menu Démarrer, démarrage avec Windows en option, désinstallation propre, disponible en anglais, français, allemand, espagnol, italien et portugais du Brésil (il suit la langue d'affichage de Windows) ;</li>
+      <li>ou <code>SonicScrewdriver.exe</code> : version portable, il suffit de la lancer.</li>
+    </ul>
+    <p>Faites ensuite un clic droit sur l'icône de la zone de notification, choisissez <strong>Settings</strong> (Paramètres) et ajoutez vos raccourcis. Les réglages sont enregistrés dans <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+
+    <h2 id="chocolatey">Avec Chocolatey</h2>
+    <p>Le paquet du <a href="https://community.chocolatey.org/packages/sonicscrewdriver">dépôt communautaire Chocolatey</a> installe l'application et le runtime .NET 8 Desktop :</p>
+<pre><code>choco install sonicscrewdriver</code></pre>
+
+    <h2 id="smartscreen">Avertissement SmartScreen</h2>
+    <p>Windows SmartScreen peut afficher un avertissement au premier lancement car les fichiers ne sont pas signés : cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>. Certains antivirus peuvent aussi signaler les fichiers : voir <a href="../security.html#false-positives" lang="en">les faux positifs antivirus (EN)</a>.</p>
+
+    <h2 id="verify">Vérifier votre téléchargement</h2>
+    <ul>
+      <li>Les versions sont compilées par GitHub Actions à partir du commit étiqueté et fournies avec <code>SHA256SUMS.txt</code> : comparez l'empreinte de votre fichier avec celui-ci.</li>
+      <li>Vous pouvez vérifier qu'un fichier a bien été compilé à partir de ce dépôt (nécessite la <a href="https://cli.github.com">CLI GitHub</a>) :</li>
+    </ul>
+<pre><code>gh attestation verify SonicScrewdriver-Setup-x.y.z.exe --repo leroidubid/SonicScrewdriver</code></pre>
+    <p>Plus de détails sur la chaîne de compilation et d'analyse : <a href="../security.html" lang="en">Sécurité (EN)</a>.</p>
+
+    <h2 id="uninstall">Désinstaller</h2>
+    <p>L'installeur fournit une désinstallation propre. La version portable n'a rien à désinstaller : quittez-la depuis le menu de la zone de notification et supprimez le fichier. Les réglages restent dans <code>%APPDATA%\SonicScrewdriver</code> jusqu'à ce que vous supprimiez ce dossier vous-même.</p>
+
+    <h2 id="build">Le compiler vous-même</h2>
+    <p>Le code source est sur <a href="https://github.com/leroidubid/SonicScrewdriver">GitHub</a> (logiciel libre, GPL-3.0). La compilation nécessite le SDK .NET 8 ; les commandes sont dans le README.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="https://github.com/leroidubid/SonicScrewdriver">Code source sur GitHub</a> &middot;
+      <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/LICENSE">Licence : GPL-3.0</a>
+      (logiciel libre : utilisation, modification et partage aux mêmes conditions) &middot;
+      <a href="../changelog.html" lang="en">Changelog (EN)</a> &middot; <a href="../games.html" lang="en">Jeux (EN)</a></p>
+      <p>Non affilié à la BBC et non approuvé par elle.</p>
+    </div>
+  </footer>
+</body>
+</html>

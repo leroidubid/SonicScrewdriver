@@ -5,7 +5,7 @@ using SonicScrewdriver.Interop;
 
 namespace SonicScrewdriver.UI;
 
-/// <summary>Non-activating, click-through overlay shown bottom-center for 1.5 s.</summary>
+/// <summary>Non-activating, click-through overlay shown bottom-center (1.5 s by default, see <see cref="Configure"/>).</summary>
 public partial class OsdWindow : Window, IOsd
 {
     private readonly DispatcherTimer _hideTimer = new() { Interval = TimeSpan.FromMilliseconds(1500) };
@@ -24,7 +24,17 @@ public partial class OsdWindow : Window, IOsd
         SizeChanged += (_, _) => Reposition();
     }
 
-    private bool _enabled = true;
+    private bool _enabled = true, _shown = true;
+
+    /// <summary>The user's choice: whether messages show at all and for how many seconds (0.5 to 30).</summary>
+    public void Configure(bool shown, double seconds)
+    {
+        _shown = shown;
+        _hideTimer.Interval = TimeSpan.FromSeconds(Math.Clamp(seconds, 0.5, 30));
+        if (shown) return;
+        _hideTimer.Stop();
+        if (IsVisible) Hide();
+    }
 
     /// <summary>Competitive mode turns the OSD off: nothing is ever shown.</summary>
     public bool Enabled
@@ -41,7 +51,7 @@ public partial class OsdWindow : Window, IOsd
 
     public void Show(string? exe, string title, string detail)
     {
-        if (!_enabled) return;
+        if (!_enabled || !_shown) return;
         var icon = IconCache.Get(exe);
         AppIcon.Source = icon;
         Fallback.Visibility = icon is null ? Visibility.Visible : Visibility.Collapsed;

@@ -47,6 +47,9 @@ public static class KeyNames
         d["Backslash"] = 0xDC;
         d["CloseBracket"] = 0xDD;
         d["Quote"] = 0xDE;
+        d["MouseMiddle"] = 0x04; // mouse buttons are virtual keys 4-6 (watched by MouseHotkeyHook, not RegisterHotKey)
+        d["Mouse4"] = 0x05;
+        d["Mouse5"] = 0x06;
         return d;
     }
 
@@ -60,10 +63,11 @@ public static class KeyNames
 
     /// <summary>
     /// Keys that may replace a media key: never typing keys (letters, digits, Space, arrows, Enter...),
-    /// which would break text input. F1-F24, Pause, Scroll Lock, Insert, Home/End, Page Up/Down and the numpad.
+    /// which would break text input. F1-F24, Pause, Scroll Lock, Insert, Home/End, Page Up/Down, the numpad and the middle and side mouse buttons.
     /// </summary>
     public static bool IsRemappable(int vk) =>
         vk is >= 0x70 and <= 0x87           // F1-F24
         or >= 0x60 and <= 0x6F              // numpad
-        or 0x13 or 0x91 or 0x2D or 0x24 or 0x23 or 0x21 or 0x22; // Pause, ScrollLock, Insert, Home, End, PageUp, PageDown
+        or 0x13 or 0x91 or 0x2D or 0x24 or 0x23 or 0x21 or 0x22 // Pause, ScrollLock, Insert, Home, End, PageUp, PageDown
+        or 0x04 or 0x05 or 0x06;            // middle button, side buttons
 }

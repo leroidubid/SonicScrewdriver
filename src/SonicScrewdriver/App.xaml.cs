@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using SonicScrewdriver.Actions;
 using SonicScrewdriver.Audio;
 using SonicScrewdriver.Automation;
@@ -6,6 +6,7 @@ using SonicScrewdriver.Bindings;
 using SonicScrewdriver.Cli;
 using SonicScrewdriver.Input;
 using SonicScrewdriver.Interop;
+using SonicScrewdriver.Localization;
 using SonicScrewdriver.Media;
 using SonicScrewdriver.Settings;
 using SonicScrewdriver.UI;
@@ -36,17 +37,33 @@ public partial class App : Application
     private FreeHotkeyMap _freeMap = FreeHotkeyMap.Empty;
     private MuteAll _muteAll = null!;
     private LimitEnforcer _enforcer = null!;
+    private readonly System.Windows.Threading.DispatcherTimer _quietTimer = new() { Interval = TimeSpan.FromSeconds(60) }; // quiet hours: the clock moves slowly
     private DuckingEngine _ducking = null!;
     private DuckingEngine _streamer = null!;
+    private LoudnessLeveler _leveler = null!;
     private DuckLedger _ledger = null!;
     private MicrophoneMeter? _micMeter;
     private readonly System.Windows.Threading.DispatcherTimer _streamTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly System.Windows.Threading.DispatcherTimer _levelTimer = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly System.Windows.Threading.DispatcherTimer _duckTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private MicrophoneService? _mic;
     private readonly MicMuteGuard _micGuard = new();
     private readonly DevicePriorityPolicy _devicePriority = new();
     private readonly System.Windows.Threading.DispatcherTimer _priorityTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private RoutingApplier _routing = null!;
+    private readonly MicGate _micGate = new();
+    private readonly DeviceNotifier _deviceNotifier = new();
+    private readonly MicGate _micGate2 = new(); // swap mode: the second cable, for the target app
+    private System.Diagnostics.Process? _watchdog;
+    private bool _micDefaultOnCable;
+    private readonly System.Windows.Threading.DispatcherTimer _isolateTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
+    private bool _isolating;
+    private int _isolateVk;
+    private RoutingApplier _micRouting = null!;
+    private AppMicMute _appMic = null!;
+    private bool _appMicBusy;
+    private readonly System.Windows.Threading.DispatcherTimer _appMicTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private string _micTargetApplied = "";
     private readonly System.Windows.Threading.DispatcherTimer _routeTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly ProfileTriggers _profileTriggers = new();
     private readonly System.Windows.Threading.DispatcherTimer _profileRetry = new() { Interval = TimeSpan.FromSeconds(10) };
@@ -63,9 +80,22 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Loc.Init("auto"); // until the settings are read (command line messages follow the Windows language)
 
         // Errors outside the UI thread cannot be cancelled: write them to the log (the process may still end).
-        AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception ex) ErrorLog.Default.Write("Unhandled", ex); };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex) ErrorLog.Default.Write("Unhandled", ex);
+            try { if (_micGate.Active) { RestoreRealMic(); System.Media.SystemSounds.Hand.Play(); Thread.Sleep(400); } } catch (Exception) { }
+        };
+
+        // The watcher of the microphone relay (the same exe): it never shows anything and ends with the app it watches.
+        if (RelayWatchdog.TryParse(e.Args, out var watchedPid, out var watchedMic))
+        {
+            RelayWatchdog.Run(watchedPid, watchedMic);
+            Shutdown();
+            return;
+        }
         TaskScheduler.UnobservedTaskException += (_, args) => { ErrorLog.Default.Write("Task", args.Exception); args.SetObserved(); };
 
         // A command line call (--set, --mute, ...) is parsed first: it never starts a second instance.
@@ -117,7 +147,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             // Never linger as an invisible process holding the single-instance mutex.
-            MessageBox.Show($"Sonic Screwdriver could not start: {ex.Message}", "Sonic Screwdriver", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Loc.F("Sonic Screwdriver could not start: {0}", ex.Message), "Sonic Screwdriver", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
             return;
         }
@@ -132,6 +162,7 @@ public partial class App : Application
         // Once startup settles, give unused memory back to Windows.
         Dispatcher.BeginInvoke(MemoryTrim.Trim, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
+        RunFirstSetupIfNeeded(); // before the update check: the wizard may switch it on
         if (_settings.CheckUpdatesAtStart) _ = CheckUpdateLaterAsync();
     }
 
@@ -147,8 +178,8 @@ public partial class App : Application
             var release = await new UpdateService().CheckAsync();
             if (release is null || release.Version.ToString() == _settings.SkippedUpdateVersion) return;
             _availableUpdate = release;
-            if (_tray is not null) _tray.UpdateText = $"Update {release.Version} available";
-            _tray?.Notify("Update available", $"Sonic Screwdriver {release.Version} is available. Click its entry in the tray menu to install it.");
+            if (_tray is not null) _tray.UpdateText = Loc.F("Update {0} available", release.Version);
+            _tray?.Notify(Loc.T("Update available"), Loc.F("Version {0} is available. Install it from the tray menu.", release.Version));
         }
         catch (UpdateException) { /* offline or rate-limited: the manual button reports it */ }
         catch (Exception ex) { ErrorLog.Default.Write("Update check", ex); }
@@ -157,7 +188,10 @@ public partial class App : Application
     private void StartServices()
     {
         _store = new SettingsStore(SettingsStore.DefaultPath);
+        _noSettingsFile = !System.IO.File.Exists(SettingsStore.DefaultPath);
         _settings = _store.Load();
+        Loc.Init(_settings.Language);
+        ThemeManager.Apply(_settings.Theme); // before any window is built
         _settings.StartWithWindows = StartupRegistration.IsEnabled(); // the installer may have set it
         ProcessInfo.Minimal = _settings.CompetitiveMode; // before any session is listed
         RebuildDecider();
@@ -174,27 +208,40 @@ public partial class App : Application
         _tray.ProfileRequested += (_, name) => ApplyProfile(name);
         _tray.OpenFlyoutRequested += (_, _) => ShowFlyout();
         _tray.OpenSettingsRequested += (_, _) => OpenSettings();
+        _tray.SetupRequested += (_, _) => RequestSetup();
         _tray.ExitRequested += (_, _) => Shutdown();
         _tray.CompetitiveModeToggled += (_, on) => SetCompetitive(on, notify: false);
         _tray.WheelScrolled += (_, notches) =>
         {
             var v = Math.Clamp(_audio.MasterVolume + notches * (float)(WheelVolume.StepPerNotch / 100), 0f, 1f);
             _audio.MasterVolume = v;
-            _osd.Show(null, "Master volume", $"{(int)MathF.Round(v * 100)} %");
+            _osd.Show(null, Loc.T("Master volume"), $"{(int)MathF.Round(v * 100)} %");
         };
 
         _muteAll = new MuteAll(_audio);
         _routing = new RoutingApplier(new AudioPolicyRouter(), () => _settings.CompetitiveMode);
+        _micRouting = new RoutingApplier(new AudioPolicyRouter(AudioFlow.Capture), () => _settings.CompetitiveMode);
+        _appMic = new AppMicMute(new AudioPolicyRouter(AudioFlow.Capture));
+        _appMicTimer.Tick += (_, _) => RefreshAppMic();
         _enforcer = new LimitEnforcer(_audio, () => _settings.CompetitiveMode);
         _profileRetry.Tick += (_, _) =>
         {
             _profileRetry.Stop();
             _retry.Run(_audio, () => _settings.CompetitiveMode);
         };
+        _isolateTimer.Tick += (_, _) =>
+        {
+            if (Interop.NativeMethods.IsKeyDown(_isolateVk)) return;
+            _isolateTimer.Stop();
+            SetIsolated(false);
+        };
         _routeTimer.Tick += (_, _) =>
         {
             _routeTimer.Stop();
-            _routing.Apply(_settings.RoutingRules, _audio.GetDevices().Select(d => d.Id).ToList(), _audio.GetProcessIds);
+            if (_settings.RoutingRules.Count > 0)
+                _routing.Apply(_settings.RoutingRules, _audio.GetDevices().Select(d => d.Id).ToList(), _audio.GetProcessIds);
+            if (MicTargetRule() is { } micRule)
+                _micRouting.Apply(new[] { micRule }, CaptureDevices.List().Select(d => d.Id).ToList(), Automation.ProcessNames.PidsOf);
         };
         _priorityTimer.Tick += (_, _) =>
         {
@@ -207,7 +254,10 @@ public partial class App : Application
         _duckTimer.Tick += (_, _) => _ducking.Tick(Environment.TickCount64);
         _streamer = new DuckingEngine(_audio, () => _settings.Streamer.ToDucking(), _ledger, () => _micMeter?.Peak(), () => _settings.CompetitiveMode);
         _streamTimer.Tick += (_, _) => _streamer.Tick(Environment.TickCount64);
-        _limitTimer.Tick += (_, _) => { _limitTimer.Stop(); _enforcer.Enforce(); };
+        _leveler = new LoudnessLeveler(_audio, () => _settings.Leveling, _ledger, () => _settings.CompetitiveMode);
+        _levelTimer.Tick += (_, _) => _leveler.Tick(Environment.TickCount64);
+        _limitTimer.Tick += (_, _) => { _limitTimer.Stop(); _enforcer.Enforce(); EnforceQuietHours(); };
+        _quietTimer.Tick += (_, _) => EnforceQuietHours();
         _runner = new CommandRunner(_audio, () => _settings.CompetitiveMode, on => SetCompetitive(on, notify: true))
         {
             ToggleMuteAll = ToggleMuteAll,
@@ -217,7 +267,7 @@ public partial class App : Application
         _commandWindow = CommandChannel.CreateServer(args => CommandLine.Parse(args, out _) is { } c ? _runner.Run(c) : ExitCode.Usage);
 
         _hotkeys.Pressed += OnHotkey;
-        _hook = new KeyboardHook(() => _decider, OnMediaAction);
+        _hook = new KeyboardHook(() => _decider, OnMediaAction, id => Dispatcher.BeginInvoke(() => OnActionHotkey(id)));
         ApplyMode(runtimeChange: false);
 
         // RegisterHotKey, not the keyboard hook: it keeps working while competitive mode has uninstalled the hook.
@@ -229,7 +279,7 @@ public partial class App : Application
         PollAutoPrograms();
 
         if (_store.RecoveredFromCorruption)
-            _tray.Notify("Sonic Screwdriver", "Settings file was unreadable: defaults restored (backup in settings.json.bak).");
+            _tray.Notify("Sonic Screwdriver", Loc.T("Settings file was unreadable: defaults restored (backup in settings.json.bak)."));
     }
 
     /// <summary>
@@ -241,6 +291,7 @@ public partial class App : Application
         var on = _settings.CompetitiveMode;
         ProcessInfo.Minimal = on;
         _osd.Enabled = !on;
+        _osd.Configure(_settings.OsdEnabled, _settings.OsdSeconds);
         _tray!.WheelEnabled = !on;
         _tray.SetCompetitive(on);
         if (on) { _hook!.Dispose(); _muteAll.Restore(); _profileRetry.Stop(); _retry.Clear(); }
@@ -252,8 +303,12 @@ public partial class App : Application
         ApplyRouting();
         ApplyDevicePriority();
         ApplyMicrophone();
+        ApplyMicGate();
         ApplyDucking();
         ApplyStreamer();
+        ApplyLeveling();
+        ApplyAppMic();
+        ApplyDeviceNotify();
         UpdateLedgerWatch();
         _settingsWindow?.FollowLiveMode(on); // the settings box follows a toggle made while the window is open
     }
@@ -291,6 +346,76 @@ public partial class App : Application
         }
         _audio.SessionsChanged += OnDuckingEvent;
         UpdateDuckTimer();
+    }
+
+    /// <summary>Loudness leveling reads the peak level of every app: its timer runs only while it is on and competitive mode is off; turning it off gives the levels back.</summary>
+    private void ApplyLeveling()
+    {
+        if (_settings.Leveling.Enabled && !_settings.CompetitiveMode)
+        {
+            if (!_levelTimer.IsEnabled) _levelTimer.Start();
+            return;
+        }
+        _levelTimer.Stop();
+        _leveler.Restore();
+    }
+
+    /// <summary>
+    /// "Microphone per app" starts unmuted: whatever was muted is put back (settings changed, competitive mode, start), and routing left
+    /// by a crash on the chosen apps is undone. Nothing runs while it is off.
+    /// </summary>
+    private void ApplyAppMic()
+    {
+        _appMicTimer.Stop();
+        _appMic.Unmute();
+        if (!_settings.AppMicMuteEnabled || _settings.CompetitiveMode || _settings.AppMicMuteApps.Count == 0) return;
+        var silent = AppMicEndpoint.Candidates(_settings).Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+        AppMicMute.ReleaseStale(new AudioPolicyRouter(AudioFlow.Capture), _settings.AppMicMuteApps, silent, Automation.ProcessNames.PidsOf);
+    }
+
+    /// <summary>Shortcut: cuts the microphone for the chosen apps, or gives it back. An app already recording keeps its stream until it reopens the microphone.</summary>
+    private async void ToggleAppMic()
+    {
+        if (_appMicBusy || !_settings.AppMicMuteEnabled || _settings.CompetitiveMode || _settings.AppMicMuteApps.Count == 0) return;
+        var names = string.Join(", ", _settings.AppMicMuteApps.Select(AppLabel));
+        if (_appMic.Muted)
+        {
+            _appMicTimer.Stop();
+            _appMic.Unmute();
+            _osd.Show(null, names, Loc.T("Microphone unmuted (rejoin the call)"));
+            return;
+        }
+        _appMicBusy = true;
+        try
+        {
+            var settings = _settings;
+            var silent = await Task.Run(() => AppMicEndpoint.Find(settings)); // records 0.3 s from a candidate to be sure it is silent
+            if (_settings.CompetitiveMode || !_settings.AppMicMuteEnabled || _appMic.Muted) return;
+            if (silent is null)
+            {
+                _osd.Show(null, Loc.T("Microphone per app"), Loc.T("No silent input available"));
+                return;
+            }
+            _appMic.Mute(_settings.AppMicMuteApps, silent.Value.Id, Automation.ProcessNames.PidsOf);
+            _appMicTimer.Start();
+            _osd.Show(null, names, _appMic.Routed.Count == 0 ? Loc.T("Microphone muted (when it starts)") : Loc.T("Microphone muted (rejoin the call)"));
+        }
+        finally { _appMicBusy = false; }
+    }
+
+    /// <summary>While muted: an app that started since gets routed too (before it opens its microphone, so it applies at once).</summary>
+    private void RefreshAppMic()
+    {
+        if (!_appMic.Muted || _appMicBusy) return;
+        if (_settings.CompetitiveMode || !_settings.AppMicMuteEnabled) { _appMicTimer.Stop(); _appMic.Unmute(); return; }
+        var current = _appMic.SilentId;
+        if (current is not null) _appMic.Mute(_settings.AppMicMuteApps, current, Automation.ProcessNames.PidsOf);
+    }
+
+    private string AppLabel(string exe)
+    {
+        var running = _audio.GetApps().FirstOrDefault(a => string.Equals(a.ExeName, exe, StringComparison.OrdinalIgnoreCase));
+        return running is null ? (exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? exe[..^4] : exe) : running.DisplayName;
     }
 
     /// <summary>
@@ -360,6 +485,125 @@ public partial class App : Application
     });
 
     /// <summary>Mutes or unmutes the default microphone; false when there is none. Works without the observer too (one-shot).</summary>
+    /// <summary>
+    /// The microphone isolation. While it is configured, the real microphone is relayed to the cable all the time, so every app
+    /// that records from the cable's output hears it. Holding the shortcut (or switching it on) pauses that relay: only the
+    /// target app, which records from the real microphone directly, still hears it.
+    /// </summary>
+    private void OnMicIsolateKey()
+    {
+        if (!_micGate.Active) return;
+        if (!_settings.MicGateHold) { SetIsolated(!_isolating); return; }
+        if (_isolating) return;
+        _isolateVk = Hotkey.TryParse(_settings.MicGateHotkey, out var chord, allowBare: true) ? chord.VirtualKey : 0;
+        SetIsolated(true);
+        if (_isolateVk != 0) _isolateTimer.Start(); // a chord gives no key-up: the key is watched until it is released
+    }
+
+    private void SetIsolated(bool on)
+    {
+        _isolating = on;
+        _micGate.Paused = on;
+        if (_micGate2.Active) _micGate2.Paused = !on;
+        var app = _settings.MicGateTargetExe.Length > 0 ? _settings.MicGateTargetExe : Loc.T("one app");
+        _osd.Show(null, Loc.T("Microphone"), on ? Loc.F("Only {0} hears you", app) : Loc.T("Everyone hears you"));
+    }
+
+    /// <summary>(Re)starts the relay from the settings: never in competitive mode, never half configured.</summary>
+    private void ApplyMicGate()
+    {
+        EnsureVoicemeeter();
+        _isolateTimer.Stop();
+        _isolating = false;
+        _micGate.Stop();
+        _micGate2.Stop();
+        if (StartRelay())
+        {
+            if (_settings.MicGateCableOutId.Length > 0) _micDefaultOnCable |= AudioPolicy.SetDefaultDevice(_settings.MicGateCableOutId);
+            else RestoreRealMic();
+        }
+        else RestoreRealMic();
+        SyncWatchdog();
+        AnnounceRelay();
+    }
+
+    private string? _relayAnnounced;
+
+    /// <summary>
+    /// Says on screen what the relay did when it starts, stops or changes the default microphone (not on every save): the relay is on
+    /// and which microphone is now the Windows default, or off and the real microphone is the default again.
+    /// </summary>
+    private void AnnounceRelay()
+    {
+        var on = _micGate.Active;
+        var state = on ? "on:" + _settings.MicGateCableOutId : "off";
+        if (_relayAnnounced == state || (_relayAnnounced is null && !on)) { _relayAnnounced = state; return; }
+        _relayAnnounced = state;
+        string detail;
+        if (on) detail = _settings.MicGateCableOutName.Length > 0 ? Loc.F("On. Default microphone: {0}", _settings.MicGateCableOutName) : Loc.T("On");
+        else detail = _settings.MicGateSourceName.Length > 0 ? Loc.F("Off. Default microphone: {0}", _settings.MicGateSourceName) : Loc.T("Off");
+        _osd.Show(null, Loc.T("Microphone relay"), detail);
+    }
+
+    /// <summary>The relay uses Voicemeeter's cables: start Voicemeeter when it was closed (in the background, nothing else is changed).</summary>
+    private void EnsureVoicemeeter()
+    {
+        var usesVoicemeeter = new[] { _settings.MicGateDeviceName, _settings.MicGateTargetCableName, _settings.MicGateCableOutName, _settings.MicGateTargetMicName }
+            .Any(n => n.Contains("Voicemeeter", StringComparison.OrdinalIgnoreCase));
+        if (_settings.CompetitiveMode || _settings.MicRelayEnabled != true || !usesVoicemeeter || VoicemeeterSetup.IsRunning()) return;
+        Task.Run(() =>
+        {
+            try
+            {
+                var folder = VoicemeeterRemote.FindFolder();
+                using var remote = VoicemeeterRemote.TryLoad();
+                if (folder is not null && remote is not null) VoicemeeterSetup.StartIfNeeded(remote, VoicemeeterSetup.PreferredRunType(folder), running: false);
+            }
+            catch (Exception ex) { ErrorLog.Default.Write("Voicemeeter start", ex); }
+        });
+    }
+
+    /// <summary>Puts the real microphone back as the Windows default when the relay had made the cable the default.</summary>
+    private void RestoreRealMic()
+    {
+        if (_micDefaultOnCable && _settings.MicGateSourceId.Length > 0) AudioPolicy.SetDefaultDevice(_settings.MicGateSourceId);
+        _micDefaultOnCable = false;
+    }
+
+    /// <summary>The watcher runs exactly while the relay does.</summary>
+    private void SyncWatchdog()
+    {
+        if (_micGate.Active)
+        {
+            if (_watchdog is null || _watchdog.HasExited) _watchdog = RelayWatchdog.Spawn(Environment.ProcessId, _settings.MicGateSourceId);
+        }
+        else if (_watchdog is not null)
+        {
+            try { _watchdog.Kill(); } catch (Exception) { }
+            _watchdog = null;
+        }
+    }
+
+    private bool StartRelay()
+    {
+        if (_settings.CompetitiveMode || _settings.MicRelayEnabled != true || string.IsNullOrWhiteSpace(_settings.MicGateHotkey)
+            || _settings.MicGateSourceId.Length == 0 || _settings.MicGateDeviceId.Length == 0) return false;
+        if (!_micGate.Start(_settings.MicGateDeviceId, _settings.MicGateSourceId, out var error))
+        {
+            _tray?.Notify("Sonic Screwdriver", Loc.F("Microphone relay: {0}", error));
+            return false;
+        }
+        if (!_settings.MicGateSwap) return true;
+        if (_settings.MicGateTargetCableId.Length == 0 || !_micGate2.Start(_settings.MicGateTargetCableId, _settings.MicGateSourceId, out error))
+        {
+            _micGate.Stop();
+            _tray?.Notify("Sonic Screwdriver", Loc.F("Microphone relay: {0}", _settings.MicGateTargetCableId.Length == 0 ? Loc.T("choose the second cable.") : error));
+            return false;
+        }
+        _micGate2.Paused = true; // swap mode: the target app hears you only while the shortcut is held
+        return true;
+    }
+
     private bool ToggleMic()
     {
         var temporary = _mic is null ? new MicrophoneService() : null;
@@ -367,7 +611,7 @@ public partial class App : Application
         {
             var muted = MicrophoneToggle.Toggle(_micGuard.Wrap((IMicrophone?)_mic ?? temporary!));
             if (muted is null) return false;
-            _osd.Show(null, (_mic ?? temporary)!.Name, muted.Value ? "Microphone muted" : "Microphone unmuted");
+            _osd.Show(null, (_mic ?? temporary)!.Name, muted.Value ? Loc.T("Microphone muted") : Loc.T("Microphone unmuted"));
             _tray?.SetMicMuted(_mic is not null && muted.Value);
             return true;
         }
@@ -388,10 +632,36 @@ public partial class App : Application
         _priorityTimer.Start();
     }
 
+    /// <summary>The device watcher runs while the setting is on and competitive mode is off.</summary>
+    private void ApplyDeviceNotify()
+    {
+        _deviceNotifier.Notice -= OnDeviceNotice;
+        _deviceNotifier.Stop();
+        if (!_settings.NotifyDeviceChanges || _settings.CompetitiveMode) return;
+        _deviceNotifier.Notice += OnDeviceNotice;
+        _deviceNotifier.Start();
+    }
+
+    // Thread-pool thread: the display belongs to the UI thread.
+    private void OnDeviceNotice(DeviceNotice notice) => Dispatcher.BeginInvoke(() =>
+    {
+        if (_settings.CompetitiveMode || !_settings.NotifyDeviceChanges) return;
+        var detail = DeviceNoticeBatcher.Detail(notice) switch
+        {
+            "Output device connected" => Loc.T("Output device connected"),
+            "Output device removed" => Loc.T("Output device removed"),
+            "Input device connected" => Loc.T("Input device connected"),
+            "Input device removed" => Loc.T("Input device removed"),
+            "Default output changed" => Loc.T("Default output changed"),
+            _ => Loc.T("Default input changed"),
+        };
+        _osd.Show(null, notice.Name, detail);
+    });
+
     private void ApplyDevicePriorityNow()
     {
         var pick = _devicePriority.Apply(_audio, _settings.DevicePriority.Select(d => d.Id).ToList(), () => _settings.CompetitiveMode);
-        if (pick is not null) _osd.Show(null, pick.Name, "Default output (priority list)");
+        if (pick is not null) _osd.Show(null, pick.Name, Loc.T("Default output (priority list)"));
     }
 
     // Any thread: wakes the UI thread, which evaluates once the burst of events is over.
@@ -406,9 +676,34 @@ public partial class App : Application
         _audio.SessionsChanged -= OnRoutingEvent;
         _routeTimer.Stop();
         _routing.Reset();
-        if (_settings.RoutingRules.Count == 0 || _settings.CompetitiveMode) return;
+        _micRouting.Reset();
+        if (_settings.CompetitiveMode) return;
+        ReleaseMicTarget();
+        if (_settings.RoutingRules.Count == 0 && MicTargetRule() is null) return;
         _audio.SessionsChanged += OnRoutingEvent;
         _routeTimer.Start();
+    }
+
+    /// <summary>The routing rule of the isolation's target app (it records from the real microphone), or null when none is set.</summary>
+    private RoutingRule? MicTargetRule()
+    {
+        if (_settings.MicRelayEnabled != true || _settings.MicGateTargetExe.Length == 0) return null;
+        if (_settings.MicGateSwap)
+            return _settings.MicGateTargetMicId.Length > 0
+                ? new RoutingRule(_settings.MicGateTargetExe, _settings.MicGateTargetMicId, _settings.MicGateTargetMicName)
+                : null;
+        return _settings.MicGateSourceId.Length > 0
+            ? new RoutingRule(_settings.MicGateTargetExe, _settings.MicGateSourceId, _settings.MicGateSourceName)
+            : null;
+    }
+
+    /// <summary>An app that is no longer the target goes back to the default microphone (the setting is kept by Windows).</summary>
+    private void ReleaseMicTarget()
+    {
+        var current = MicTargetRule()?.ExeName ?? "";
+        if (_micTargetApplied.Length > 0 && !string.Equals(_micTargetApplied, current, StringComparison.OrdinalIgnoreCase))
+            foreach (var pid in Automation.ProcessNames.PidsOf(_micTargetApplied)) AudioPolicy.SetAppDevice(pid, null, AudioFlow.Capture);
+        _micTargetApplied = current;
     }
 
     // Any thread: wakes the UI thread, which routes once the burst of events is over.
@@ -424,10 +719,23 @@ public partial class App : Application
         _audio.VolumesChanged -= OnLimitEvent;
         _audio.SessionsChanged -= OnLimitEvent;
         _limitTimer.Stop();
-        if (!_audio.Limits.Any || _settings.CompetitiveMode) return;
-        _audio.VolumesChanged += OnLimitEvent;
-        _audio.SessionsChanged += OnLimitEvent;
+        _quietTimer.Stop();
+        if (_settings.CompetitiveMode) return;
+        var quiet = _settings.QuietHoursEnabled && (_settings.QuietHours.Count > 0 || _settings.QuietFollowNightLight);
+        if (!_audio.Limits.Any && !quiet) return;
+        _audio.VolumesChanged += OnLimitEvent; // the master volume notifies here too
+        if (_audio.Limits.Any) _audio.SessionsChanged += OnLimitEvent;
+        if (quiet) _quietTimer.Start();
         _enforcer.Enforce();
+        EnforceQuietHours();
+    }
+
+    /// <summary>During quiet hours the master volume goes down to the cap when it is above it; outside them nothing is touched.</summary>
+    private void EnforceQuietHours()
+    {
+        if (_settings.CompetitiveMode) return;
+        float? lightCap = _settings.QuietFollowNightLight && NightLight.IsOn() == true ? _settings.QuietNightLightCap / 100f : null; // unreadable: manual windows only
+        if (NightCap.Evaluate(DateTime.Now, _settings.QuietHoursEnabled, _settings.QuietHours, _audio.MasterVolume, lightCap) is { } cap) _audio.MasterVolume = cap;
     }
 
     // Any thread: only wakes the UI thread, which re-checks once the burst of events is over.
@@ -449,7 +757,7 @@ public partial class App : Application
     {
         _muteAll.Excluded = _settings.HiddenApps;
         var result = _muteAll.Toggle();
-        if (result is not null) _osd.Show(null, "Mute everything", result.Value ? "All apps muted" : "Restored");
+        if (result is not null) _osd.Show(null, Loc.T("Mute everything"), result.Value ? Loc.T("All apps muted") : Loc.T("Restored"));
         return result is not null;
     }
 
@@ -465,7 +773,31 @@ public partial class App : Application
         if (_settings.CompetitiveMode) return;
         if (id == ActionIds.MuteAll) ToggleMuteAll();
         else if (id == ActionIds.Mic) ToggleMic();
+        else if (id == ActionIds.MicGate) OnMicIsolateKey();
+        else if (id == ActionIds.AppMic) ToggleAppMic();
         else if (id.StartsWith(ActionIds.ProfilePrefix, StringComparison.Ordinal)) ApplyProfile(id[ActionIds.ProfilePrefix.Length..]);
+        else if (id.StartsWith(ActionIds.TogglePrefix, StringComparison.Ordinal)) ToggleOption(id[ActionIds.TogglePrefix.Length..]);
+    }
+
+    /// <summary>
+    /// Switches an option on or off from its shortcut, saves it and applies it at once. Ignored while the settings window is open
+    /// (its Save would overwrite the change); the on-screen message says the new state.
+    /// </summary>
+    private void ToggleOption(string id)
+    {
+        if (_settingsWindow is { IsLoaded: true } || OptionToggles.Find(id) is not { } toggle) return;
+        var on = OptionToggles.Flip(_settings, id) == true;
+        switch (toggle.Id)
+        {
+            case "ducking": ApplyDucking(); break;
+            case "streamer": ApplyStreamer(); break;
+            case "leveling": ApplyLeveling(); break;
+            case "quiet": ApplyLimits(); break;
+            case "relay": ApplyHotkeys(); ApplyMicGate(); break;
+            case "osd": _osd.Configure(_settings.OsdEnabled, _settings.OsdSeconds); break;
+        }
+        _osd.Show(null, Loc.T(toggle.Label), on ? Loc.T("On") : Loc.T("Off"));
+        TrySave();
     }
 
     /// <summary>Applies a profile by name (tray menu, shortcut, command line); false when there is none. The OSD (when on) says what it did.</summary>
@@ -474,8 +806,8 @@ public partial class App : Application
         if (VolumeProfile.Find(_settings.Profiles, name) is not { } profile) return false;
         var r = ProfileApplier.Apply(profile, _audio);
         var total = r.Applied + r.Missing;
-        _osd.Show(null, "Profile: " + profile.Name,
-            total == 0 ? (r.MasterSet ? "Master volume set" : "Empty profile") : r.Missing == 0 ? $"{r.Applied} app(s) set" : $"{r.Applied} of {total} apps set (others not playing)");
+        _osd.Show(null, Loc.F("Profile: {0}", profile.Name),
+            total == 0 ? (r.MasterSet ? Loc.T("Master volume set") : Loc.T("Empty profile")) : r.Missing == 0 ? Loc.F("{0} app(s) set", r.Applied) : Loc.F("{0} of {1} apps set (others not playing)", r.Applied, total));
         return true;
     }
 
@@ -486,18 +818,30 @@ public partial class App : Application
     private void ApplyHotkeys()
     {
         var items = new List<(Hotkey, string)>();
+        var bare = new Dictionary<int, string>();
         _freeMap = _settings.CompetitiveMode ? FreeHotkeyMap.Empty : FreeHotkeyMap.From(_settings.FreeHotkeys);
         for (var i = 0; i < _freeMap.Entries.Count; i++) items.Add((_freeMap.Entries[i].Hotkey, ActionIds.FreePrefix + i));
         if (!_settings.CompetitiveMode)
         {
-            if (Hotkey.TryParse(_settings.MuteAllHotkey, out var muteAll)) items.Add((muteAll, ActionIds.MuteAll));
-            if (Hotkey.TryParse(_settings.MicMuteHotkey, out var micChord)) items.Add((micChord, ActionIds.Mic));
+            // A key alone goes to the keyboard hook (it passes the key on); a chord is registered with Windows.
+            void AddNamed(string? text, string id)
+            {
+                if (!Hotkey.TryParse(text, out var chord, allowBare: true)) return;
+                if (chord.Modifiers == Modifiers.None) bare[chord.VirtualKey] = id;
+                else items.Add((chord, id));
+            }
+            AddNamed(_settings.MuteAllHotkey, ActionIds.MuteAll);
+            AddNamed(_settings.MicMuteHotkey, ActionIds.Mic);
+            if (_settings.MicRelayEnabled == true) AddNamed(_settings.MicGateHotkey, ActionIds.MicGate);
+            if (_settings.AppMicMuteEnabled) AddNamed(_settings.AppMicMuteHotkey, ActionIds.AppMic);
             foreach (var p in _settings.Profiles)
                 if (Hotkey.TryParse(p.Hotkey, out var chord)) items.Add((chord, ActionIds.ProfilePrefix + p.Name));
+            foreach (var (toggleId, toggleChord) in _settings.ToggleHotkeys) AddNamed(toggleChord, ActionIds.TogglePrefix + toggleId);
         }
+        if (_hook is not null) _hook.BareKeys = bare;
         var failed = _hotkeys.Apply(items);
         if (failed.Count > 0)
-            _tray?.Notify("Sonic Screwdriver", $"Shortcut {string.Join(", ", failed)} is already used by Windows or another program and was not registered.");
+            _tray?.Notify("Sonic Screwdriver", Loc.F("Shortcut {0} is already taken and was not registered.", string.Join(", ", failed)));
     }
 
     /// <summary>Switches competitive mode from the tray menu or the shortcut, and saves the choice.</summary>
@@ -510,8 +854,8 @@ public partial class App : Application
         PollAutoPrograms(); // the program-start profiles are watched again after leaving the mode (and the timer follows)
         TrySave();
         if (notify)
-            _tray?.Notify("Competitive mode: " + (on ? "on" : "off"),
-                on ? "Shortcuts, on-screen display and wheel are off." : "Shortcuts, on-screen display and wheel are back.");
+            _tray?.Notify(on ? Loc.T("Competitive mode: on") : Loc.T("Competitive mode: off"),
+                on ? Loc.T("Shortcuts, on-screen display and wheel are off.") : Loc.T("Shortcuts, on-screen display and wheel are back."));
     }
 
     /// <summary>
@@ -529,8 +873,8 @@ public partial class App : Application
         {
             _settings.CompetitiveMode = on; // not saved: it follows the program, not a preference
             ApplyMode();
-            _tray?.Notify("Competitive mode: " + (on ? "on" : "off"),
-                on ? $"Turned on because {program} is running." : "The program has exited.");
+            _tray?.Notify(on ? Loc.T("Competitive mode: on") : Loc.T("Competitive mode: off"),
+                on ? Loc.F("Turned on because {0} is running.", program) : Loc.T("The program has exited."));
         }
         if (_settings.CompetitiveMode || !ProfileTriggers.Any(_settings.Profiles)) _profileTriggers.Reset();
         else
@@ -547,7 +891,7 @@ public partial class App : Application
         Hotkey? hotkey = Hotkey.TryParse(_settings.CompetitiveHotkey, out var h) ? h : null;
         _tray!.ModeHotkeyText = hotkey?.ToString();
         if (_modeHotkey!.Apply(hotkey is { } h2 ? new[] { (h2, "mode") } : Array.Empty<(Hotkey, string)>()).Count > 0)
-            _tray?.Notify("Sonic Screwdriver", $"The shortcut {hotkey} for competitive mode is already used by another program.");
+            _tray?.Notify("Sonic Screwdriver", Loc.F("The shortcut {0} for competitive mode is already taken.", hotkey));
     }
 
     private void InstallHook()
@@ -558,7 +902,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Could not install the keyboard hook: {ex.Message}", "Sonic Screwdriver",
+            MessageBox.Show(Loc.F("Could not install the keyboard hook: {0}", ex.Message), "Sonic Screwdriver",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -601,28 +945,49 @@ public partial class App : Application
             catch (Exception ex) { ErrorLog.Default.Write("Shortcut action", ex); }
         });
 
-    private void OpenSettings()
+    private void OpenSettings(AppSettings? imported = null)
     {
         if (_settingsWindow is { IsLoaded: true })
         {
             _settingsWindow.Activate();
             return;
         }
-        _settingsWindow = new SettingsWindow(_settings, _audio, _hotkeys.IsAvailable, _availableUpdate);
+        // An import keeps what belongs to this installation; its mixer lists (hidden and pinned apps) are used by the first save.
+        List<string>? importedHidden = null, importedPinned = null;
+        if (imported is not null)
+        {
+            importedHidden = imported.HiddenApps;
+            importedPinned = imported.PinnedApps;
+            imported.CollapsedCards = _settings.CollapsedCards;
+            imported.SkippedUpdateVersion = _settings.SkippedUpdateVersion;
+        }
+        _settingsWindow = new SettingsWindow(imported ?? _settings, _audio, _hotkeys.IsAvailable, _availableUpdate, imported is not null);
+        _settingsWindow.SetupRequested += () =>
+        {
+            _settingsWindow!.Close();
+            Dispatcher.BeginInvoke(() => RunSetup(firstRun: false));
+        };
+        _settingsWindow.ImportRequested += s =>
+        {
+            _settingsWindow!.Close();
+            OpenSettings(s);
+        };
         _settingsWindow.Saved += s =>
         {
             if (!_settingsWindow.CompetitiveModeEdited) s.CompetitiveMode = _settings.CompetitiveMode; // keep a toggle made while the window was open
             var modeChanged = s.CompetitiveMode != _settings.CompetitiveMode;
             if (_settingsWindow!.CompetitiveModeEdited) _autoMode.UserChanged(s.CompetitiveMode);
-            s.PinnedApps = _settings.PinnedApps; // changed from the mixer, not from this window
+            s.PinnedApps = importedPinned ?? _settings.PinnedApps; // changed from the mixer, not from this window
             s.SkippedUpdateVersion = _settings.SkippedUpdateVersion; // set by the Skip button, saved at once
-            s.HiddenApps = _settings.HiddenApps.Except(_settingsWindow.ShownAgain, StringComparer.OrdinalIgnoreCase).ToList();
+            s.HiddenApps = (importedHidden ?? _settings.HiddenApps).Except(_settingsWindow.ShownAgain, StringComparer.OrdinalIgnoreCase).ToList();
+            importedHidden = importedPinned = null; // later saves follow the mixer again
             _settings = s;
             RebuildDecider();
             _dispatcher.CycleDeviceIds = s.CycleDeviceIds;
             _tray?.SetShortcuts(ShortcutLines(s));
+            _osd.Configure(s.OsdEnabled, s.OsdSeconds);
             if (modeChanged) ApplyMode();
-            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyDucking(); ApplyStreamer(); }
+            else { ApplyHotkeys(); ApplyLimits(); ApplyRouting(); ApplyDevicePriority(); ApplyMicrophone(); ApplyMicGate(); ApplyDucking(); ApplyStreamer(); ApplyLeveling(); ApplyAppMic(); ApplyDeviceNotify(); }
             RegisterModeHotkey();
             PollAutoPrograms();
             TrySave(() => StartupRegistration.Set(s.StartWithWindows));
@@ -636,6 +1001,7 @@ public partial class App : Application
         };
         _settingsWindow.Closed += (_, _) =>
         {
+            if (_settingsWindow is not null && _settings.CollapsedCards is null || !_settings.CollapsedCards.SequenceEqual(_settingsWindow.CollapsedCards)) { _settings.CollapsedCards = _settingsWindow.CollapsedCards; TrySave(); } // folding a card is saved even without Save
             _settingsWindow = null;
             Dispatcher.BeginInvoke(MemoryTrim.Trim, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         };
@@ -647,16 +1013,29 @@ public partial class App : Application
     {
         _autoTimer.Stop();
         _limitTimer.Stop();
+        _quietTimer.Stop();
         _routeTimer.Stop();
         _priorityTimer.Stop();
         _profileRetry.Stop();
         _duckTimer.Stop();
         _streamTimer.Stop();
+        _levelTimer.Stop();
+        _appMicTimer.Stop();
         // Every lowered or muted app goes back to what the user had; one failure must not skip the others.
-        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _muteAll?.Restore());
+        ShutdownSteps.RunAll(() => _ducking?.Restore(), () => _streamer?.Restore(), () => _leveler?.Restore(), () => _muteAll?.Restore(), () => _appMic?.Unmute());
+        _deviceNotifier.Dispose();
         _micMeter?.Dispose();
         _commandWindow?.Dispose();
         _mic?.Dispose();
+        if (_micGate.Active)
+        {
+            RestoreRealMic();
+            System.Media.SystemSounds.Exclamation.Play(); // the relay ends with the app: everyone else loses the cable
+            Thread.Sleep(400);
+        }
+        RelayWatchdog.SignalCleanExit();
+        _micGate.Dispose();
+        _micGate2.Dispose();
         _hook?.Dispose();
         _modeHotkey?.Dispose();
         _hotkeys.Dispose();

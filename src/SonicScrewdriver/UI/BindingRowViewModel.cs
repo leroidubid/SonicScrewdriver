@@ -1,13 +1,14 @@
 using SonicScrewdriver.Bindings;
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
 /// <summary>Editable row of the settings window.</summary>
 public sealed class BindingRowViewModel : ObservableObject
 {
-    public const string ForegroundLabel = "Foreground app";
-    public const string OutputDeviceLabel = "Output device";
+    public static string ForegroundLabel => Loc.T("Foreground app");
+    public static string OutputDeviceLabel => Loc.T("Output device");
 
     private static readonly System.Text.RegularExpressions.Regex ExeInParens =
         new(@"\(([^()]+\.exe)\)\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
@@ -64,8 +65,9 @@ public sealed class BindingRowViewModel : ObservableObject
     public static Target ParseTarget(string text)
     {
         var t = text.Trim();
-        if (string.Equals(t, ForegroundLabel, StringComparison.OrdinalIgnoreCase)) return Target.Foreground;
-        if (string.Equals(t, OutputDeviceLabel, StringComparison.OrdinalIgnoreCase)) return Target.OutputDevice;
+        // Both the label of the current language and the English one (a text typed or saved before the language changed).
+        if (string.Equals(t, ForegroundLabel, StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Foreground app", StringComparison.OrdinalIgnoreCase)) return Target.Foreground;
+        if (string.Equals(t, OutputDeviceLabel, StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Output device", StringComparison.OrdinalIgnoreCase)) return Target.OutputDevice;
         return Target.Process(ExeFromLabel(t));
     }
 
