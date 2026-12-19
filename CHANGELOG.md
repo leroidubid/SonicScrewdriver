@@ -1,9 +1,11 @@
 # Changelog
 
 All notable changes to this project are documented here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From the release after 1.5.1, versions are a
-single number that goes up with each release, written in the SemVer shape with only the major part: 2.0.0, 3.0.0, 4.0.0.
-A minor or patch number is used only if a fix really has to ship between two releases. (Before that: [Semantic Versioning](https://semver.org/).)
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From the release after 1.5.1, a version is a
+single number that goes up with each release: the app and the release titles say 2, 3, 4. Tags, installer names and the
+winget and Chocolatey packages keep three parts (2.0.0, 3.0.0, 4.0.0), which those tools and Windows require. A minor or patch
+number is used only if a fix really has to ship between two releases. It is not Semantic Versioning: a higher number means a newer
+release, nothing else. (Up to 1.5.1: [Semantic Versioning](https://semver.org/).)
 
 ## [Unreleased]
 

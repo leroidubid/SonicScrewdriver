@@ -164,4 +164,14 @@ public class UpdateRelaunchTests
         var json = $$"""{"tag_name":"v1.3.1","assets":[{"name":"SonicScrewdriver-Setup-1.3.1.exe","browser_download_url":"{{b}}SonicScrewdriver-Setup-1.3.1.exe"},{"name":"SHA256SUMS.txt","browser_download_url":"{{b}}SHA256SUMS.txt"},{"name":"SonicScrewdriver.exe","browser_download_url":"{{b}}SonicScrewdriver.exe"}]}""";
         Assert.Equal(b + "SonicScrewdriver.exe", ReleaseParser.ParseLatest(json)!.ExeUrl!.ToString());
     }
+
+    [Theory]
+    [InlineData("2.0.0", "2")]
+    [InlineData("10.0.0", "10")]
+    [InlineData("1.5.1", "1.5.1")]
+    [InlineData("1.0.0", "1.0.0")]
+    [InlineData("2.1.0", "2.1.0")]
+    [InlineData("3.0.2", "3.0.2")]
+    public void The_version_is_shown_as_a_single_number_when_only_the_major_part_is_used(string text, string shown) =>
+        Assert.Equal(shown, SonicScrewdriver.Update.ReleaseParser.Display(Version.Parse(text)));
 }
