@@ -204,7 +204,7 @@ internal static class French
         ["Hold Ctrl, Alt, Shift or Win with the key, or use a key that does not type (F1–F24, Pause, Insert...)."] = "Maintenez Ctrl, Alt, Shift ou Win avec la touche, ou utilisez une touche qui n'écrit pas (F1–F24, Pause, Inser...).",
         ["Hold at least one of Ctrl, Alt, Shift or Win with the key."] = "Maintenez au moins une des touches Ctrl, Alt, Shift ou Win avec la touche.",
         ["None"] = "Aucune",
-        ["Press a key…"] = "Appuyez sur une touche…",
+        ["Press a key or a mouse button…"] = "Appuyez sur une touche ou un bouton de souris…",
         ["This key cannot be used in a shortcut."] = "Cette touche ne peut pas être utilisée dans un raccourci.",
         ["Typing keys are not allowed: use F1–F24, Pause, Insert, Home, End, Page Up/Down or a numpad key."] = "Les touches de saisie sont interdites : utilisez F1–F24, Pause, Inser, Début, Fin, Page préc./suiv. ou le pavé numérique.",
         ["Click to fold or unfold"] = "Cliquer pour replier ou déplier",

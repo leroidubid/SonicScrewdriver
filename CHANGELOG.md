@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Mouse buttons in shortcuts:** the middle button and the two side buttons (Mouse 4, Mouse 5) can be recorded in a shortcut, alone for the
+  microphone relay or with a modifier for the others. Left and right buttons are refused. A matching click is not passed on to the
+  program under the cursor; other clicks are untouched. The mouse hook runs only while such a shortcut exists.
 - **Themes:** Settings > General > Theme: Dark (as before, default), Light, or High contrast (black and white, thick borders,
   yellow accent, cyan keyboard focus). Applies to the settings window, flyout, on-screen display and tray menu. Takes effect
   at the next start. Light and High contrast meet WCAG AA contrast (checked by a unit test); state is never shown by color alone.

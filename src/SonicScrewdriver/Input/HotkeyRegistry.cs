@@ -17,6 +17,10 @@ public sealed class HotkeyRegistry : IDisposable
 
     private HwndSource? _window;
     private readonly HotkeyTable _table = new();
+    private readonly MouseHotkeyHook _mouse;
+    private SynchronizationContext? _context;
+
+    public HotkeyRegistry() => _mouse = new MouseHotkeyHook(id => (_context ?? SynchronizationContext.Current)?.Post(_ => Pressed?.Invoke(id), null));
 
     /// <summary>A registered chord was pressed; the argument is the id given to <see cref="Apply"/>.</summary>
     public event Action<string>? Pressed;
@@ -26,9 +30,20 @@ public sealed class HotkeyRegistry : IDisposable
     {
         Clear();
         if (items.Count == 0) return Array.Empty<Hotkey>();
+        _context = SynchronizationContext.Current;
         _window = NewWindow("SonicScrewdriverHotkeys");
         _window.AddHook(WndProc);
-        var failed = _table.Fill(items, (id, h) => RegisterHotKey(_window.Handle, id, ToNative(h.Modifiers), (uint)h.VirtualKey));
+        var mouse = new Dictionary<Hotkey, string>();
+        var failed = _table.Fill(items, (id, h) =>
+        {
+            if (MouseHotkeyHook.IsMouseButton(h.VirtualKey)) { mouse[h] = items[id - 1].Id; return true; } // RegisterHotKey cannot see the mouse
+            return RegisterHotKey(_window.Handle, id, ToNative(h.Modifiers), (uint)h.VirtualKey);
+        });
+        if (mouse.Count > 0)
+        {
+            try { _mouse.Set(mouse); }
+            catch (Exception) { failed.AddRange(mouse.Keys); } // hook refused: the chords are reported like a refused RegisterHotKey
+        }
         if (_table.Count == 0) DisposeWindow();
         return failed;
     }
@@ -39,7 +54,7 @@ public sealed class HotkeyRegistry : IDisposable
     /// <summary>True when the chord is one of ours or Windows would accept it (tried and released at once).</summary>
     public bool IsAvailable(Hotkey hotkey)
     {
-        if (Owns(hotkey)) return true;
+        if (Owns(hotkey) || MouseHotkeyHook.IsMouseButton(hotkey.VirtualKey)) return true;
         var probe = NewWindow("SonicScrewdriverHotkeyProbe");
         try
         {
@@ -79,6 +94,7 @@ public sealed class HotkeyRegistry : IDisposable
         if (_window is not null)
             foreach (var id in _table.NativeIds) UnregisterHotKey(_window.Handle, id);
         _table.Clear();
+        _mouse.Set(new Dictionary<Hotkey, string>());
         DisposeWindow();
     }
 
