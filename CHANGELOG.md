@@ -7,6 +7,8 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-19
+
 ### Added
 
 - **Shortcuts for options** (Settings > General, advanced card): a shortcut can switch on or off automatic ducking, streamer mode,
@@ -324,6 +326,7 @@ First public release.
   anti-cheat software strips and may log). It reads their path with the minimal right, and app names and icons come
   from the file on disk.
 
+[2.0.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v2.0.0
 [1.2.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v1.2.0
 [1.1.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v1.1.0
 [1.0.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v1.0.0
