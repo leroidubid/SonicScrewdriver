@@ -63,6 +63,149 @@
         </DockPanel>
 
         <TabControl x:Name="Tabs">
+        <TabItem x:Name="TabGeneral" Header="General">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,12,12,0">
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Competitive mode" Style="{StaticResource CardTitle}"/>
+                        <CheckBox x:Name="CompetitiveBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                  Checked="Competitive_Changed" Unchecked="Competitive_Changed" Content="Anti-cheat friendly"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Turns off shortcuts, the on-screen display, the tray wheel, app icons and the microphone relay (no added latency), so nothing here looks like cheating software. No guarantee: quitting the app is safer."/>
+
+                        <TextBlock Text="Shortcut to switch it on or off" Style="{StaticResource Label}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <ui:KeyCaptureBox x:Name="ModeHotkeyBox" Chord="True" Width="220" Height="32" Style="{StaticResource {x:Type TextBox}}"/>
+                            <Button Content="Clear" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="ClearModeHotkey_Click"/>
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Click the box, then press the keys. It still works while the mode is on."/>
+                        <TextBlock x:Name="HotkeyError" Style="{StaticResource ErrorText}"/>
+
+                        <TextBlock Text="Switch on automatically" Style="{StaticResource Label}"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Off by default. While a ticked program runs, competitive mode turns on; it turns off when the program exits."/>
+                        <ItemsControl x:Name="AutoList" Margin="0,10,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox IsChecked="{Binding Enabled}" ToolTip="{loc:Localize 'Turn competitive mode on while this program runs'}" Margin="0,0,10,0"/>
+                                            <ComboBox Grid.Column="1" IsEditable="True" Margin="0,0,10,0" Height="32"
+                                                      ItemsSource="{Binding DataContext.AutoChoices, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      Text="{Binding ExeText, UpdateSourceTrigger=PropertyChanged}"
+                                                      ToolTip="{loc:Localize 'Executable name, e.g. valorant.exe'}"/>
+                                            <Button Grid.Column="2" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Localize Remove}" Width="32" Height="32"
+                                                    Padding="0" Style="{StaticResource FlatButton}" Click="RemoveAuto_Click" Tag="{Binding}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button HorizontalAlignment="Left" Content="+ Add program" Style="{StaticResource FlatButton}" Click="AddAuto_Click" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+<Border Style="{StaticResource Card}">
+    <StackPanel>
+        <TextBlock Text="General" Style="{StaticResource CardTitle}"/>
+        <CheckBox x:Name="StartupBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Start with Windows"/>
+        <CheckBox x:Name="NotifyDevicesBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="Notify when an audio device is plugged in, removed or becomes the default"/>
+        <CheckBox x:Name="OsdBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                  Content="On-screen messages"/>
+        <TextBlock Text="Message duration" Style="{StaticResource Label}"/>
+        <ComboBox x:Name="OsdSecondsBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+        <TextBlock Text="Language" Style="{StaticResource Label}"/>
+        <ComboBox x:Name="LanguageBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  SelectedValuePath="Id"/>
+        <TextBlock Text="Theme" Style="{StaticResource Label}"/>
+        <ComboBox x:Name="ThemeBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
+                  SelectedValuePath="Id"/>
+        <TextBlock Style="{StaticResource Hint}"
+                   Text="Takes effect the next time Sonic Screwdriver starts."/>
+        <Button Content="Run setup again" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Setup_Click"/>
+    </StackPanel>
+</Border>
+
+<Border Style="{StaticResource Card}">
+    <StackPanel>
+        <TextBlock Text="Updates" Style="{StaticResource CardTitle}"/>
+        <TextBlock x:Name="UpdateVersionText" Style="{StaticResource Hint}"/>
+        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="CheckUpdateButton" Content="Check for updates" Style="{StaticResource FlatButton}" Padding="14,6" Click="CheckUpdate_Click"/>
+            <Button x:Name="InstallUpdateButton" Content="Install" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Visibility="Collapsed" Click="InstallUpdate_Click"/>
+            <Button x:Name="SkipUpdateButton" Content="Skip this version" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Visibility="Collapsed" Click="SkipUpdate_Click"/>
+        </StackPanel>
+        <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,10,0,0" Minimum="0" Maximum="100" Visibility="Collapsed"/>
+        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Hint}"/>
+        <Border x:Name="UpdateNotesBox" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" CornerRadius="6" MaxHeight="150"
+                BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <TextBlock x:Name="UpdateNotesText" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgBrush}"/>
+            </ScrollViewer>
+        </Border>
+        <CheckBox x:Name="UpdatesAtStartBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,12,0,0"
+                  Content="Check at startup"/>
+        <TextBlock Style="{StaticResource Hint}"
+                   Text="Off by default: no network request on its own. A check asks GitHub for the latest release; installing verifies its SHA256 and restarts the app. Off in competitive mode."/>
+    </StackPanel>
+</Border>
+
+                <Border Style="{StaticResource Card}" Tag="Dim">
+                    <StackPanel>
+                        <TextBlock Text="Shortcuts for options" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
+                                   Text="A shortcut that switches an option on or off, with a message on screen. None is set by default. Off in competitive mode, and ignored while this window is open."/>
+                        <StackPanel x:Name="ToggleShortcutPanel"/>
+                        <TextBlock x:Name="ToggleShortcutError" Style="{StaticResource ErrorText}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Backup" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Move your settings to another PC or keep a copy. Importing fills this window: check it, then press Save."/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="ExportButton" Content="Export settings…" Style="{StaticResource FlatButton}" Padding="14,6" Click="Export_Click"/>
+                            <Button x:Name="ImportButton" Content="Import settings…" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="Import_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="BackupStatus" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Hidden apps" Style="{StaticResource CardTitle}"/>
+                        <TextBlock Style="{StaticResource Hint}"
+                                   Text="Apps hidden from the mixer. They keep working with shortcuts."/>
+                        <TextBlock x:Name="HiddenEmpty" Style="{StaticResource Hint}" Text="No hidden app." Margin="0,8,0,0"/>
+                        <ItemsControl x:Name="HiddenList" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="{loc:Localize 'Show again'}" Style="{StaticResource FlatButton}" Padding="14,6"
+                                                    Click="ShowAgain_Click" Tag="{Binding}"/>
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
         <TabItem x:Name="TabShortcuts" Header="Shortcuts">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="ShortcutsSection" Margin="0,12,12,0">
@@ -462,149 +605,6 @@
                     </StackPanel>
                 </Border>
 
-                </StackPanel>
-            </ScrollViewer>
-        </TabItem>
-        <TabItem x:Name="TabGeneral" Header="General">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="0,12,12,0">
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="Competitive mode" Style="{StaticResource CardTitle}"/>
-                        <CheckBox x:Name="CompetitiveBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                                  Checked="Competitive_Changed" Unchecked="Competitive_Changed" Content="Anti-cheat friendly"/>
-                        <TextBlock Style="{StaticResource Hint}"
-                                   Text="Turns off shortcuts, the on-screen display, the tray wheel, app icons and the microphone relay (no added latency), so nothing here looks like cheating software. No guarantee: quitting the app is safer."/>
-
-                        <TextBlock Text="Shortcut to switch it on or off" Style="{StaticResource Label}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <ui:KeyCaptureBox x:Name="ModeHotkeyBox" Chord="True" Width="220" Height="32" Style="{StaticResource {x:Type TextBox}}"/>
-                            <Button Content="Clear" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="ClearModeHotkey_Click"/>
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Hint}"
-                                   Text="Click the box, then press the keys. It still works while the mode is on."/>
-                        <TextBlock x:Name="HotkeyError" Style="{StaticResource ErrorText}"/>
-
-                        <TextBlock Text="Switch on automatically" Style="{StaticResource Label}"/>
-                        <TextBlock Style="{StaticResource Hint}"
-                                   Text="Off by default. While a ticked program runs, competitive mode turns on; it turns off when the program exits."/>
-                        <ItemsControl x:Name="AutoList" Margin="0,10,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <CheckBox IsChecked="{Binding Enabled}" ToolTip="{loc:Localize 'Turn competitive mode on while this program runs'}" Margin="0,0,10,0"/>
-                                            <ComboBox Grid.Column="1" IsEditable="True" Margin="0,0,10,0" Height="32"
-                                                      ItemsSource="{Binding DataContext.AutoChoices, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                      Text="{Binding ExeText, UpdateSourceTrigger=PropertyChanged}"
-                                                      ToolTip="{loc:Localize 'Executable name, e.g. valorant.exe'}"/>
-                                            <Button Grid.Column="2" Content="&#xE74D;" FontFamily="Segoe MDL2 Assets" ToolTip="{loc:Localize Remove}" Width="32" Height="32"
-                                                    Padding="0" Style="{StaticResource FlatButton}" Click="RemoveAuto_Click" Tag="{Binding}"/>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Button HorizontalAlignment="Left" Content="+ Add program" Style="{StaticResource FlatButton}" Click="AddAuto_Click" Margin="0,2,0,0"/>
-                    </StackPanel>
-                </Border>
-
-<Border Style="{StaticResource Card}">
-    <StackPanel>
-        <TextBlock Text="General" Style="{StaticResource CardTitle}"/>
-        <CheckBox x:Name="StartupBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                  Content="Start with Windows"/>
-        <CheckBox x:Name="NotifyDevicesBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                  Content="Notify when an audio device is plugged in, removed or becomes the default"/>
-        <CheckBox x:Name="OsdBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
-                  Content="On-screen messages"/>
-        <TextBlock Text="Message duration" Style="{StaticResource Label}"/>
-        <ComboBox x:Name="OsdSecondsBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"/>
-        <TextBlock Text="Language" Style="{StaticResource Label}"/>
-        <ComboBox x:Name="LanguageBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
-                  SelectedValuePath="Id"/>
-        <TextBlock Text="Theme" Style="{StaticResource Label}"/>
-        <ComboBox x:Name="ThemeBox" Width="260" Height="32" HorizontalAlignment="Left" Margin="0,6,0,0"
-                  SelectedValuePath="Id"/>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="Takes effect the next time Sonic Screwdriver starts."/>
-        <Button Content="Run setup again" Style="{StaticResource FlatButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Setup_Click"/>
-    </StackPanel>
-</Border>
-
-<Border Style="{StaticResource Card}">
-    <StackPanel>
-        <TextBlock Text="Updates" Style="{StaticResource CardTitle}"/>
-        <TextBlock x:Name="UpdateVersionText" Style="{StaticResource Hint}"/>
-        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-            <Button x:Name="CheckUpdateButton" Content="Check for updates" Style="{StaticResource FlatButton}" Padding="14,6" Click="CheckUpdate_Click"/>
-            <Button x:Name="InstallUpdateButton" Content="Install" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Visibility="Collapsed" Click="InstallUpdate_Click"/>
-            <Button x:Name="SkipUpdateButton" Content="Skip this version" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Visibility="Collapsed" Click="SkipUpdate_Click"/>
-        </StackPanel>
-        <ProgressBar x:Name="UpdateProgress" Height="4" Margin="0,10,0,0" Minimum="0" Maximum="100" Visibility="Collapsed"/>
-        <TextBlock x:Name="UpdateStatus" Style="{StaticResource Hint}"/>
-        <Border x:Name="UpdateNotesBox" Visibility="Collapsed" Margin="0,10,0,0" Padding="10,8" CornerRadius="6" MaxHeight="150"
-                BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                <TextBlock x:Name="UpdateNotesText" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource FgBrush}"/>
-            </ScrollViewer>
-        </Border>
-        <CheckBox x:Name="UpdatesAtStartBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,12,0,0"
-                  Content="Check at startup"/>
-        <TextBlock Style="{StaticResource Hint}"
-                   Text="Off by default: no network request on its own. A check asks GitHub for the latest release; installing verifies its SHA256 and restarts the app. Off in competitive mode."/>
-    </StackPanel>
-</Border>
-
-                <Border Style="{StaticResource Card}" Tag="Dim">
-                    <StackPanel>
-                        <TextBlock Text="Shortcuts for options" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,12"
-                                   Text="A shortcut that switches an option on or off, with a message on screen. None is set by default. Off in competitive mode, and ignored while this window is open."/>
-                        <StackPanel x:Name="ToggleShortcutPanel"/>
-                        <TextBlock x:Name="ToggleShortcutError" Style="{StaticResource ErrorText}"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="Backup" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Style="{StaticResource Hint}"
-                                   Text="Move your settings to another PC or keep a copy. Importing fills this window: check it, then press Save."/>
-                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                            <Button x:Name="ExportButton" Content="Export settings…" Style="{StaticResource FlatButton}" Padding="14,6" Click="Export_Click"/>
-                            <Button x:Name="ImportButton" Content="Import settings…" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="Import_Click"/>
-                        </StackPanel>
-                        <TextBlock x:Name="BackupStatus" Style="{StaticResource Hint}"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="Hidden apps" Style="{StaticResource CardTitle}"/>
-                        <TextBlock Style="{StaticResource Hint}"
-                                   Text="Apps hidden from the mixer. They keep working with shortcuts."/>
-                        <TextBlock x:Name="HiddenEmpty" Style="{StaticResource Hint}" Text="No hidden app." Margin="0,8,0,0"/>
-                        <ItemsControl x:Name="HiddenList" Margin="0,8,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="{DynamicResource RowBrush}" CornerRadius="8" Padding="10" Margin="0,0,0,6">
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="{loc:Localize 'Show again'}" Style="{StaticResource FlatButton}" Padding="14,6"
-                                                    Click="ShowAgain_Click" Tag="{Binding}"/>
-                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                        </DockPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
                 </StackPanel>
             </ScrollViewer>
         </TabItem>
