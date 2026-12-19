@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using SonicScrewdriver.Interop;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -17,7 +18,7 @@ public sealed class TrayIcon : IDisposable
 {
     private const int WM_APP_TRAY = 0x8000 + 1;
     private const int WM_INPUT = 0x00FF;
-    private const int WM_MOUSEMOVE = 0x0200, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205;
+    private const int WM_MOUSEMOVE = 0x0200, WM_LBUTTONUP = 0x0202, WM_RBUTTONUP = 0x0205, WM_MBUTTONUP = 0x0208;
     private const uint IconId = 1;
 
     private readonly HwndSource _window;
@@ -53,6 +54,7 @@ public sealed class TrayIcon : IDisposable
 
     public event EventHandler? OpenFlyoutRequested;
     public event EventHandler? OpenSettingsRequested;
+    public event EventHandler? SetupRequested;
     public event EventHandler? ExitRequested;
     /// <summary>The user toggled competitive mode from the menu; the argument is the new state.</summary>
     public event EventHandler<bool>? CompetitiveModeToggled;
@@ -112,7 +114,7 @@ public sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(NIM_MODIFY, ref data);
     }
 
-    private const string CompetitiveLine = "Competitive mode: shortcuts off";
+    private static string CompetitiveLine => Loc.T("Competitive mode: shortcuts off");
 
     private IReadOnlyList<string> ActiveLines => _competitive ? new[] { CompetitiveLine } : _shortcuts;
 
@@ -175,6 +177,7 @@ public sealed class TrayIcon : IDisposable
                     _lastClickTick = now;
                     break;
                 case WM_RBUTTONUP: ShowMenu(); break;
+                case WM_MBUTTONUP: OpenSettingsRequested?.Invoke(this, EventArgs.Empty); break; // middle click: settings, without the menu
                 case WM_MOUSEMOVE:
                     if (!_wheelArmed) UpdateTip(); // once per hover, before the tooltip appears
                     ArmWheel();
@@ -208,6 +211,7 @@ public sealed class TrayIcon : IDisposable
         {
             _menu = new TrayMenuWindow();
             _menu.SettingsRequested += (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+            _menu.SetupRequested += (_, _) => SetupRequested?.Invoke(this, EventArgs.Empty);
             _menu.CompetitiveToggleRequested += (_, _) => CompetitiveModeToggled?.Invoke(this, !_competitive);
             _menu.ProfileRequested += (_, name) => ProfileRequested?.Invoke(this, name);
             _menu.UpdateRequested += (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
@@ -215,7 +219,7 @@ public sealed class TrayIcon : IDisposable
         }
         // The cursor sits on the taskbar: the menu is placed inside the work area of that monitor.
         var (cursor, work) = MonitorArea.AtCursor();
-        _menu.ShowAt(cursor, work, DefaultDeviceName?.Invoke() ?? "none", ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText);
+        _menu.ShowAt(cursor, work, DefaultDeviceName?.Invoke() ?? Loc.T("none"), ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText);
     }
 
     // --- Mouse wheel over the icon -------------------------------------------------------------
@@ -340,6 +344,7 @@ public sealed class TrayIcon : IDisposable
                 px[i + 1] = (byte)(ng * a / 255);
                 px[i] = (byte)(nb * a / 255);
             }
+            if (grey) Strike(px, w, h); // grey alone is not enough for everyone: a slash marks the muted state too
             var color = CreateBitmap(w, h, 1, 32, px);
             var mask = CreateBitmap(w, h, 1, 1, new byte[(w + 15) / 16 * 2 * h]);
             try
@@ -354,6 +359,25 @@ public sealed class TrayIcon : IDisposable
             }
         }
         catch { return IntPtr.Zero; }
+    }
+
+    /// <summary>A light diagonal slash with a dark edge across a premultiplied BGRA image (the "muted" mark).</summary>
+    private static void Strike(byte[] px, int w, int h)
+    {
+        var half = Math.Max(1.0, Math.Min(w, h) / 12.0); // half thickness of the light line
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+            {
+                // distance to the anti-diagonal from the top-right to the bottom-left corner
+                var d = Math.Abs(x + y - (w - 1)) / Math.Sqrt(2);
+                byte v;
+                if (d <= half) v = 245;
+                else if (d <= half + 1.2) v = 25;
+                else continue;
+                var i = (y * w + x) * 4;
+                px[i] = px[i + 1] = px[i + 2] = v;
+                px[i + 3] = 255;
+            }
     }
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];

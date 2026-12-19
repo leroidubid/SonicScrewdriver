@@ -1,3 +1,5 @@
+using SonicScrewdriver.Localization;
+
 namespace SonicScrewdriver.Settings;
 
 /// <summary>The four numbers that ducking and streamer mode share: bounds, clamping and the messages for out-of-range values.</summary>
@@ -11,9 +13,9 @@ internal static class DuckNumbers
     /// <summary>User-facing errors for the numbers, each starting with <paramref name="label"/>.</summary>
     public static IEnumerable<string> Check(string label, int to, int threshold, int attack, int release)
     {
-        if (to is < 0 or > 100) yield return $"{label}: the level to lower to must be between 0 and 100 %.";
-        if (threshold is < MinThreshold or > MaxThreshold) yield return $"{label}: the speaking threshold must be between {MinThreshold} and {MaxThreshold} %.";
-        if (attack is < 0 or > MaxAttackMs) yield return $"{label}: the reaction delay must be between 0 and {MaxAttackMs} ms.";
-        if (release is < MinReleaseMs or > MaxReleaseMs) yield return $"{label}: the release delay must be between {MinReleaseMs} and {MaxReleaseMs} ms.";
+        if (to is < 0 or > 100) yield return Loc.F("{0}: the level to lower to must be between 0 and 100 %.", label);
+        if (threshold is < MinThreshold or > MaxThreshold) yield return Loc.F("{0}: the speaking threshold must be between {1} and {2} %.", label, MinThreshold, MaxThreshold);
+        if (attack is < 0 or > MaxAttackMs) yield return Loc.F("{0}: the reaction delay must be between 0 and {1} ms.", label, MaxAttackMs);
+        if (release is < MinReleaseMs or > MaxReleaseMs) yield return Loc.F("{0}: the release delay must be between {1} and {2} ms.", label, MinReleaseMs, MaxReleaseMs);
     }
 }

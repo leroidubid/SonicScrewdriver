@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using SonicScrewdriver.Settings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -12,6 +13,7 @@ public partial class SettingsWindow
     private void InitPriority(AppSettings current)
     {
         PriorityBox.IsChecked = current.DevicePriorityEnabled;
+        PriorityChoice.ItemTemplate = LabelTemplate();
         _priority.AddRange(current.DevicePriority);
         _shortcutOnly.Add(PriorityBox);
         _shortcutOnly.Add(PriorityHint);
@@ -42,7 +44,7 @@ public partial class SettingsWindow
             var device = _priority[i];
             var name = new TextBlock
             {
-                Text = $"{i + 1}.  {(device.Name.Length > 0 ? device.Name : device.Id)}{(plugged.Contains(device.Id) ? "" : "  (not plugged in)")}",
+                Text = $"{i + 1}.  {(device.Name.Length > 0 ? device.Name : device.Id)}{(plugged.Contains(device.Id) ? "" : Loc.T("  (not plugged in)"))}",
                 VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis,
             };
             Button Glyph(string glyph, string tip, bool enabled, Action click)
@@ -55,9 +57,9 @@ public partial class SettingsWindow
                 b.Click += (_, _) => click();
                 return b;
             }
-            var up = Glyph("\uE70E", "Move up", index > 0, () => Move(index, -1));
-            var down = Glyph("\uE70D", "Move down", index < _priority.Count - 1, () => Move(index, 1));
-            var remove = Glyph("\uE74D", "Remove", true, () => { _priority.RemoveAt(index); RebuildPriority(); });
+            var up = Glyph("\uE70E", Loc.T("Move up"), index > 0, () => Move(index, -1));
+            var down = Glyph("\uE70D", Loc.T("Move down"), index < _priority.Count - 1, () => Move(index, 1));
+            var remove = Glyph("\uE74D", Loc.T("Remove"), true, () => { _priority.RemoveAt(index); RebuildPriority(); });
             var grid = new Grid();
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             for (var c = 0; c < 3; c++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });

@@ -58,6 +58,9 @@ internal sealed class FakeAudio : IAudioSessionService
     public string GetDisplayName(string exe) => exe switch
     {
         "spotify.exe" => "Spotify",
+        "discord.exe" => "Discord",
+        "steam.exe" => "Steam",
+        "firefox.exe" => "Firefox",
         _ => Path.GetFileNameWithoutExtension(exe),
     };
 }

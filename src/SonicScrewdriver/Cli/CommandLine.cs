@@ -1,5 +1,6 @@
 using System.Globalization;
 using SonicScrewdriver.Bindings;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Cli;
 
@@ -36,9 +37,8 @@ public enum ExitCode
 /// <summary>Parses <c>SonicScrewdriver.exe --set spotify.exe 30</c> and the other commands. Pure: no I/O.</summary>
 public static class CommandLine
 {
-    public const string Usage =
-        "Usage: SonicScrewdriver.exe --set <app> <0-100> | --mute <app> | --unmute <app> | --toggle-mute <app> | " +
-        "--profile <name> | --mute-all | --mic-mute | --toggle-competitive";
+    public static string Usage => Loc.T(
+        "Usage: SonicScrewdriver.exe --set <app> <0-100> | --mute <app> | --unmute <app> | --toggle-mute <app> | --profile <name> | --mute-all | --mic-mute | --toggle-competitive");
 
     /// <summary>True when the arguments ask for a command (the first one starts with "--"); otherwise it is a plain launch.</summary>
     public static bool IsCommand(IReadOnlyList<string> args) => args.Count > 0 && args[0].StartsWith("--", StringComparison.Ordinal);
@@ -53,10 +53,10 @@ public static class CommandLine
         switch (verb)
         {
             case "--set":
-                if (rest.Count != 2) { error = "--set needs an app and a percentage, e.g. --set spotify.exe 30."; return null; }
+                if (rest.Count != 2) { error = Loc.T("--set needs an app and a percentage, e.g. --set spotify.exe 30."); return null; }
                 var text = rest[1].Trim().TrimEnd('%');
                 if (!int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var percent) || percent > 100)
-                { error = $"\"{rest[1]}\" is not a percentage between 0 and 100."; return null; }
+                { error = Loc.F("\"{0}\" is not a percentage between 0 and 100.", rest[1]); return null; }
                 return App(CommandKind.Set, rest[0], percent, out error);
             case "--mute": return AppOnly(CommandKind.Mute, verb, rest, out error);
             case "--unmute": return AppOnly(CommandKind.Unmute, verb, rest, out error);
@@ -64,13 +64,13 @@ public static class CommandLine
             case "--profile":
                 // A profile name may contain spaces that the caller did not quote: join the rest.
                 var name = string.Join(" ", rest).Trim();
-                if (name.Length == 0) { error = "--profile needs a profile name, e.g. --profile \"Game night\"."; return null; }
+                if (name.Length == 0) { error = Loc.T("--profile needs a profile name, e.g. --profile \"Game night\"."); return null; }
                 return new Command(CommandKind.Profile, name);
             case "--mute-all": return NoArgs(CommandKind.MuteAll, verb, rest, out error);
             case "--mic-mute": return NoArgs(CommandKind.MicMute, verb, rest, out error);
             case "--toggle-competitive": return NoArgs(CommandKind.ToggleCompetitive, verb, rest, out error);
             default:
-                error = $"Unknown command {args[0]}. {Usage}";
+                error = Loc.F("Unknown command {0}.", args[0]) + " " + Usage;
                 return null;
         }
     }
@@ -79,19 +79,19 @@ public static class CommandLine
     {
         error = "";
         var normalized = Target.NormalizeExe(exe);
-        if (normalized.Length == 0) { error = "The app name is empty."; return null; }
+        if (normalized.Length == 0) { error = Loc.T("The app name is empty."); return null; }
         return new Command(kind, normalized, percent);
     }
 
     private static Command? AppOnly(CommandKind kind, string verb, List<string> rest, out string error)
     {
-        if (rest.Count != 1) { error = $"{verb} needs one app, e.g. {verb} spotify.exe."; return null; }
+        if (rest.Count != 1) { error = Loc.F("{0} needs one app, e.g. {0} spotify.exe.", verb); return null; }
         return App(kind, rest[0], 0, out error);
     }
 
     private static Command? NoArgs(CommandKind kind, string verb, List<string> rest, out string error)
     {
-        error = rest.Count == 0 ? "" : $"{verb} takes no argument.";
+        error = rest.Count == 0 ? "" : Loc.F("{0} takes no argument.", verb);
         return rest.Count == 0 ? new Command(kind) : null;
     }
 
@@ -100,15 +100,15 @@ public static class CommandLine
     {
         ExitCode.Ok => null,
         ExitCode.Usage => Usage,
-        ExitCode.NotRunning => "Sonic Screwdriver is not running. Start it first (then run the command again).",
+        ExitCode.NotRunning => Loc.T("Sonic Screwdriver is not running. Start it first."),
         ExitCode.NotFound => command?.Kind switch
         {
-            CommandKind.Profile => $"No profile named \"{command.Target}\".",
-            CommandKind.MicMute => "No microphone found.",
-            CommandKind.MuteAll => "Nothing is playing.",
-            _ => $"{command?.Target} is not playing sound right now.",
+            CommandKind.Profile => Loc.F("No profile named \"{0}\".", command.Target),
+            CommandKind.MicMute => Loc.T("No microphone found."),
+            CommandKind.MuteAll => Loc.T("Nothing is playing."),
+            _ => Loc.F("{0} is not playing sound right now.", command?.Target),
         },
-        ExitCode.Refused => "Competitive mode is on: only --toggle-competitive is accepted. Turn it off first.",
-        _ => "Sonic Screwdriver did not answer.",
+        ExitCode.Refused => Loc.T("Competitive mode is on: only --toggle-competitive is accepted. Turn it off first."),
+        _ => Loc.T("Sonic Screwdriver did not answer."),
     };
 }

@@ -124,6 +124,9 @@ def main():
         print("site folder not found: " + root)
         return 1
     pages = sorted(f for f in os.listdir(root) if f.endswith(".html"))
+    # Translations live in one sub-folder per language (site/fr/...); their names carry the folder.
+    for sub in sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)) and re.fullmatch(r"[a-z]{2}", d)):
+        pages += sorted(sub + "/" + f for f in os.listdir(os.path.join(root, sub)) if f.endswith(".html"))
     errors = []
     externals = {}  # url -> set(pages)
     notes = []
@@ -156,7 +159,7 @@ def main():
                     return
             # A page with <base href="/SonicScrewdriver/"> resolves everything from the site root; pages
             # without it are all in the root folder too, so the same resolution applies.
-            full = os.path.normpath(os.path.join(root, path))
+            full = os.path.normpath(os.path.join(root, os.path.dirname(page), path))
             if os.path.commonpath([root, full]) != root:
                 err(page, "link leaves the site folder: " + url)
                 return

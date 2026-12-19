@@ -39,12 +39,13 @@
   <main id="main" class="wrap prose">
     <h1>Features</h1>
     <p class="lead">A lightweight per-app volume mixer for Windows that lives in the notification area, with modifier + media key shortcuts that act on one specific app instead of the whole system.</p>
-    <p class="small muted">Jump to: <a href="#mixer">Mixer</a> &middot; <a href="#shortcuts">Shortcuts</a> &middot; <a href="#free-shortcuts">Free shortcuts</a> &middot; <a href="#remap">Remap media keys</a> &middot; <a href="#pin-hide">Pin and hide</a> &middot; <a href="#profiles">Profiles</a> &middot; <a href="#ducking">Ducking</a> &middot; <a href="#streamer">Streamer mode</a> &middot; <a href="#microphone">Microphone</a> &middot; <a href="#mute-all">Mute everything</a> &middot; <a href="#max-volume">Maximum volume</a> &middot; <a href="#routing">Routing</a> &middot; <a href="#priority">Device priority</a> &middot; <a href="#now-playing">Now playing</a> &middot; <a href="#command-line">Command line</a> &middot; <a href="#tray">Tray menu</a> &middot; <a href="#osd">On-screen display</a> &middot; <a href="#competitive">Competitive mode</a> &middot; <a href="#light">Light</a></p>
+    <p class="small muted">Jump to: <a href="#mixer">Mixer</a> &middot; <a href="#shortcuts">Shortcuts</a> &middot; <a href="#free-shortcuts">Free shortcuts</a> &middot; <a href="#remap">Remap media keys</a> &middot; <a href="#pin-hide">Pin and hide</a> &middot; <a href="#profiles">Profiles</a> &middot; <a href="#ducking">Ducking</a> &middot; <a href="#streamer">Streamer mode</a> &middot; <a href="#leveling">Loudness leveling</a> &middot; <a href="#microphone">Microphone</a> &middot; <a href="#mute-all">Mute everything</a> &middot; <a href="#max-volume">Maximum volume</a> &middot; <a href="#routing">Routing</a> &middot; <a href="#priority">Device priority</a> &middot; <a href="#now-playing">Now playing</a> &middot; <a href="#command-line">Command line</a> &middot; <a href="#tray">Tray menu</a> &middot; <a href="#osd">On-screen display</a> &middot; <a href="#competitive">Competitive mode</a> &middot; <a href="#light">Light</a></p>
 
     <!-- keep in sync with README -->
     <h2 id="mixer">Per-app mixer</h2>
     <p>Click the tray icon to see every output device, its volume, and the apps playing on it. Each app gets its own slider and mute button, and the list updates live. You can set the default output from the mixer, or right-click an app to send it to another output. Scroll over the tray icon to change the master volume, or over a mixer row to change that app.</p>
     <p><img src="img/mixer.png" width="270" height="381" alt="The tray mixer: output devices and per-app sliders"></p>
+    <p><img class="demo" src="img/gifs/flyout.gif" width="360" height="531" loading="lazy" alt="Animation: the mixer with the speakers and apps, then the other output opened; the microphone section is at the bottom"></p>
 
     <!-- keep in sync with README -->
     <h2 id="shortcuts">Shortcuts on your media keys</h2>
@@ -61,8 +62,11 @@
     </div>
 
     <!-- keep in sync with README -->
+    <p class="small muted"><strong>Shortcuts for options:</strong> in the General tab (advanced), the <strong>Shortcuts for options</strong> card lets you give a shortcut to each of: automatic ducking, streamer mode, loudness leveling, quiet hours, microphone relay and on-screen messages. Pressing it switches the option and shows a message on screen. None is set by default; they are ignored while the settings window is open and off in competitive mode.</p>
+    <p class="small muted"><strong>Advanced settings:</strong> the settings window shows only the basic cards at first (Shortcuts, Output devices in the cycle, Volume profiles, Microphone, Microphone relay, General, Updates). Turn on <strong>Advanced settings</strong> at the top to see the others (free shortcuts, media key remapping, ducking, streamer mode, quiet hours, maximum volumes, routing, device priority, competitive mode, backup, hidden apps). A search finds hidden settings and shows them.</p>
     <h2 id="free-shortcuts">Free shortcuts</h2>
     <p>Not limited to media keys: record any combination (<kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Shift</kbd> or <kbd>Win</kbd> plus any key, for example <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F8</kbd>) and choose what it does (Vol+, Vol&minus;, Mute, Play/Pause, Next, Previous), to which app (a specific app, the foreground app or the output devices) and the volume step.</p>
+    <p><strong>Mouse buttons:</strong> the middle button and the two side buttons (Mouse 4 and Mouse 5, often &ldquo;back&rdquo; and &ldquo;forward&rdquo;) can be part of a shortcut: click the box, then press the button, alone (microphone relay) or with <kbd>Ctrl</kbd>, <kbd>Alt</kbd>, <kbd>Shift</kbd> or <kbd>Win</kbd>. The left and right buttons are never accepted. The click is not taken from the program under the cursor: a side button used here still goes back in your browser. This uses a small mouse hook that looks only at the three buttons (never at movement, the wheel or the left and right buttons), active only while such a shortcut exists and never in competitive mode.</p>
     <p>These use the Windows <code>RegisterHotKey</code> function: Windows matches the combination itself, so there is no extra keyboard hook, and the keys of a combination are taken from other programs only while it is registered. A combination already used by Windows or another program is refused with a message in the settings. Off in competitive mode.</p>
 
     <!-- keep in sync with README -->
@@ -90,12 +94,70 @@
     <p>The reverse of ducking, off by default. Tick the apps to lower (a game, music...): while you speak into the default microphone they go down to the level you choose, then come back to exactly what they were. A threshold (5 % by default) ignores room noise, and delays avoid pumping on pauses. It works together with automatic ducking: the levels always come back to what you had.</p>
 
     <!-- keep in sync with README -->
+    <h2 id="leveling">Loudness leveling</h2>
+    <p>Off by default. Apps that are much louder than the rest (a video ad, a game cutscene) are brought down toward a common level: quickly when something loud starts, and coming back slowly so the volume does not pump. It only lowers: a quiet app is never raised, and nothing goes above the level you set. Choose <strong>Gentle</strong>, <strong>Normal</strong> or <strong>Strong</strong> and list the apps to leave alone. A slider you move is respected (the app is left alone for a few seconds, then leveled from your new level), and the levels come back exactly when you turn it off, in competitive mode, or when the app quits. It works together with ducking and streamer mode. It is an advanced card: turn on Advanced settings to see it.</p>
+
+    <!-- keep in sync with README -->
     <h2 id="microphone">Microphone</h2>
     <p>A shortcut mutes and unmutes the default microphone (the tray icon turns grey while it is muted), and the mixer can show the microphone's volume and mute.</p>
+    <p>The <strong>microphone relay</strong> is for streaming and calls: normally everyone hears you; while you hold its shortcut, only one app you chose hears you (or the reverse, with a second cable). It needs a virtual audio cable, for example <a href="https://vb-audio.com/Cable/">VB-Cable</a> or <a href="https://vb-audio.com/Voicemeeter/">Voicemeeter</a> (either one is enough; the reverse mode needs two cables, which Voicemeeter Banana or Potato provides). With Voicemeeter, one <strong>Set up Voicemeeter</strong> button starts it, routes its two virtual inputs to the B1 and B2 outputs only, and fills in the cables: nothing else to configure, no VB-Cable needed. The switch is greyed out until a virtual cable is installed. The relay stops with the app: it puts your real microphone back as the Windows default and restarts after a crash.</p>
+    <h3 id="relay-setup">Microphone relay: setup</h3>
+    <p>Five steps, in the <strong>Microphone</strong> tab of the settings. Install a virtual cable first (VB-Cable, or Voicemeeter Banana or Potato): without one the switch stays greyed out and the card says so. With Voicemeeter, press <strong>Set up Voicemeeter</strong> in the card: it routes the cables and fills the choices below for you.</p>
+    <ol>
+      <li>Unfold <strong>Microphone relay</strong> (click its title) and turn its switch on.</li>
+      <li>Record the <strong>Shortcut</strong> you will hold to isolate the microphone. <strong>Hold to isolate</strong> is on by default; turn it off and each press switches instead.</li>
+      <li>Under <strong>Your real microphone</strong>, choose your real microphone (not the cable).</li>
+      <li>Under <strong>Send your voice to</strong>, choose the cable's input, for example <code>CABLE Input</code>: not your speakers.</li>
+      <li>Type the app that keeps hearing you in <strong>Chosen app</strong>, for example <code>discord.exe</code>. Optionally set <strong>Make default microphone</strong> to <code>CABLE Output</code> so it becomes the Windows default microphone while the relay runs.</li>
+    </ol>
+    <p>Then <strong>Save</strong>, and rejoin the voice channel in that app so it picks up the new microphone.</p>
+    <p><img class="demo" src="img/gifs/mic-relay.gif" width="640" height="722" loading="lazy" alt="Animation: the Microphone relay card is unfolded and switched on, then the shortcut, the microphone, the cable input, the app and the cable output are filled in"></p>
+    <h3 id="relay-latency">Delay added by the relay</h3>
+    <p>Your voice makes a detour through the virtual cable, which adds delay (the app itself adds only about 10 to 20 ms). Measured on one PC with 10 ms audio buffers, from a click sent into the cable to its output: about <strong>110 ms with VB-Cable</strong> and about <strong>180 ms with Voicemeeter</strong>. It depends on the PC and the driver, so measure your own if it matters. Fine for chat and streaming; noticeable when you hear yourself back or sing. With <strong>one cable and no swap mode</strong>, use VB-Cable alone: about 70 ms faster. Voicemeeter is only needed for the <strong>swap mode</strong>, which needs two cables. If both are installed, choose the VB-Cable devices in the relay card and the app never starts Voicemeeter. Voicemeeter's own audio buffers (Menu, System Settings) are not changed by the app; lowering them can reduce its share.</p>
+    <h3 id="relay-routing">How the microphone is routed</h3>
+    <p>In reverse mode (two cables), your voice always goes through the app. The shortcut only chooses which cable it is sent to.</p>
+    <svg role="img" aria-label="Routing diagram: the real microphone goes into Sonic Screwdriver. Normally it sends your voice to cable 1, which is the default microphone of every other app. While the shortcut is held it sends it to cable 2, which only the chosen app records." viewBox="0 0 640 250" width="100%" style="max-width:640px;height:auto" font-family="inherit" font-size="13" fill="none" stroke="currentColor" stroke-width="1.5">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>
+      <rect x="10" y="95" width="120" height="50" rx="8"/><text x="70" y="116" text-anchor="middle" fill="currentColor" stroke="none">Real microphone</text><text x="70" y="133" text-anchor="middle" fill="currentColor" stroke="none">(Razer, ...)</text>
+      <rect x="190" y="95" width="130" height="50" rx="8"/><text x="255" y="116" text-anchor="middle" fill="currentColor" stroke="none">Sonic Screwdriver</text><text x="255" y="133" text-anchor="middle" fill="currentColor" stroke="none">relay + shortcut</text>
+      <line x1="130" y1="120" x2="188" y2="120" marker-end="url(#arr)"/>
+      <rect x="380" y="20" width="110" height="50" rx="8"/><text x="435" y="41" text-anchor="middle" fill="currentColor" stroke="none">Cable 1</text><text x="435" y="58" text-anchor="middle" fill="currentColor" stroke="none">Input, B1, Out B1</text>
+      <rect x="380" y="180" width="110" height="50" rx="8"/><text x="435" y="201" text-anchor="middle" fill="currentColor" stroke="none">Cable 2</text><text x="435" y="218" text-anchor="middle" fill="currentColor" stroke="none">AUX, B2, Out B2</text>
+      <path d="M320 105 L350 105 L350 45 L378 45" marker-end="url(#arr)"/><text x="330" y="30" fill="currentColor" stroke="none" font-size="12">normally</text>
+      <path d="M320 135 L350 135 L350 205 L378 205" stroke-dasharray="5 4" marker-end="url(#arr)"/><text x="262" y="228" fill="currentColor" stroke="none" font-size="12">shortcut held</text>
+      <rect x="530" y="20" width="100" height="50" rx="8"/><text x="580" y="41" text-anchor="middle" fill="currentColor" stroke="none">All other apps</text><text x="580" y="58" text-anchor="middle" fill="currentColor" stroke="none">(default mic)</text>
+      <rect x="530" y="180" width="100" height="50" rx="8"/><text x="580" y="201" text-anchor="middle" fill="currentColor" stroke="none">Chosen app</text><text x="580" y="218" text-anchor="middle" fill="currentColor" stroke="none">(discord.exe)</text>
+      <line x1="490" y1="45" x2="528" y2="45" marker-end="url(#arr)"/><line x1="490" y1="205" x2="528" y2="205" marker-end="url(#arr)"/>
+    </svg>
+    <p>Solid arrow: where your voice goes normally, so everyone but the chosen app hears you. Dashed arrow: where it goes while you hold the shortcut, so only the chosen app hears you. Without the reverse mode there is one cable: the chosen app records your real microphone, and everyone else gets the cable, which is cut while you hold the shortcut. In Voicemeeter, no hardware strip may feed B1 or B2 itself, or your voice would reach the apps directly: that is why the button turns those off.</p>
+    <h3 id="relay-apps">Other apps: use the Windows default microphone</h3>
+    <p>Set the microphone of every other app (Discord, Teams, OBS, your browser, games) to <strong>Default</strong>, which some apps call <em>Same as System</em> or <em>System default</em>. Those apps then follow the Windows default microphone, which the relay sets to <strong>Voicemeeter cable 1</strong> (the <strong>Make default microphone</strong> choice) while it runs, and puts your real microphone back when it stops. Do not choose your real microphone, or a cable, in those apps: an app that records your real microphone directly is never cut. Only the <strong>Chosen app</strong> is set by the relay. After changing an app's microphone, rejoin its voice channel or call, because Windows does not move a microphone that is already open.</p>
+    <p><strong>Voicemeeter closed?</strong> The relay card shows whether Voicemeeter is running. When the relay uses Voicemeeter's cables, Sonic Screwdriver starts Voicemeeter by itself if it is not running (at start and when you save the settings). If you close Voicemeeter with its cross, its cables stop carrying sound until the app starts it again. To keep it running in the background, open Voicemeeter's <strong>Menu</strong> and tick <strong>System Tray (Close = Hide)</strong>; tick <strong>Run at Windows Startup</strong> to start it with Windows. The app cannot set these two options for you: Voicemeeter's Remote API does not offer them.</p>
+    <h3 id="voicemeeter-button">What the Set up Voicemeeter button does</h3>
+    <p>It uses the Voicemeeter Remote API, the same one Voicemeeter's own macro buttons use. It starts Voicemeeter if it is not running (Potato if installed, else Banana), then writes these parameters and reads each one back. Nothing else is changed: no gain, no mute, no hardware choice, no A bus of a hardware strip. Voicemeeter Standard has no B bus, so the button refuses it.</p>
+    <ul>
+      <li><strong>Cable 1</strong> is the virtual input <em>Voicemeeter Input</em> (strip VAIO). It is sent to bus <strong>B1</strong> only: apps record it as <em>Voicemeeter Out B1</em>.</li>
+      <li><strong>Cable 2</strong> is <em>Voicemeeter AUX Input</em> (strip AUX). It is sent to bus <strong>B2</strong> only: apps record it as <em>Voicemeeter Out B2</em>.</li>
+      <li>Both cables are taken off every A bus (A1 to A3 on Banana, A1 to A5 on Potato), so your voice never plays in your speakers.</li>
+      <li>Every <strong>hardware strip</strong>, your microphone included, is taken off every B bus. Otherwise the microphone would reach the cables directly and the relay could not cut anyone.</li>
+      <li>The four cable choices of the card are set again on every click: cable 1 in and out, cable 2 in and out. Your real microphone choice is kept.</li>
+    </ul>
+    <p>By hand, in Voicemeeter: strips VAIO and AUX (the first two virtual strips, after the hardware ones) get only B1 and B2 respectively, with all A buttons off; every hardware strip gets all B buttons off. Strip numbers in the API: Banana hardware 0 to 2, VAIO 3, AUX 4; Potato hardware 0 to 4, VAIO 5, AUX 6. If you used a B bus for something else (recording, streaming), that routing from the hardware strips is switched off.</p>
+
+
+    <h3 id="mic-per-app">Microphone per app</h3>
+    <p>Windows can only mute a microphone for every app at once. This advanced card (off by default) cuts it for the apps you list, Discord for example, while every other app keeps hearing you. One shortcut toggles it and an on-screen message says what happened ("Discord: Microphone muted").</p>
+    <p>The listed apps are routed to a <strong>silent recording input</strong>: a virtual cable output that nothing feeds. The app picks <strong>Voicemeeter Out B3</strong> (Potato), then <strong>Out A5</strong>, then a <strong>VB-Cable</strong> output, never one the microphone relay uses and never your default microphone, and it records 0.3 s from it to check that it really is silent. Voicemeeter Banana has no spare output, so it needs VB-Cable (or the relay turned off with another cable). With no silent input the switch is disabled and the card says why.</p>
+    <p><strong>Rejoin the call.</strong> Windows applies the routing when an app opens its microphone; measured on Windows 10, a microphone stream that is already open does <em>not</em> follow the change. After pressing the shortcut, rejoin the call (or switch the app's input device) for it to apply; the same goes for unmuting. An app that starts while muted is routed before it opens its microphone, so it applies at once.</p>
+    <p>It always starts unmuted. Everything goes back to normal when you turn the switch off, change the settings, enter competitive mode or quit, and routing left by a crash is undone at the next start.</p>
 
     <!-- keep in sync with README -->
     <h2 id="mute-all">Mute everything</h2>
     <p>One shortcut mutes every app, the next press restores each app's previous state exactly. The Windows master volume is not touched.</p>
+
+    <h2 id="quiet-hours">Quiet hours</h2>
+    <p>No loud surprise at night. Add one or more time windows (for example 23:00 to 07:00) with a maximum for the Windows master volume, 30&nbsp;% for instance: during the window the master volume is capped at that level. Off by default, and off in competitive mode.</p>
+    <p><img class="demo" src="img/gifs/quiet-hours.gif" width="640" height="552" loading="lazy" alt="Animation: the Quiet hours card is unfolded, its switch turned on, a time window added and its maximum set to 25 percent"></p>
 
     <!-- keep in sync with README -->
     <h2 id="max-volume">Maximum volume per app</h2>
@@ -119,11 +181,12 @@
 
     <!-- keep in sync with README -->
     <h2 id="tray">Tray tooltip and menu</h2>
+    <p>A <strong>middle click</strong> on the tray icon opens the settings directly.</p>
     <p>The tray tooltip and the right-click menu show the current output device and your shortcuts. The menu is drawn like the mixer (same theme, above the taskbar, closes on <kbd>Escape</kbd> or a click elsewhere, usable with the arrow keys) and holds Settings, the Competitive mode switch and Quit.</p>
 
     <!-- keep in sync with README -->
     <h2 id="osd">On-screen display</h2>
-    <p>A small, non-intrusive overlay shows the app icon, its name and the new level, without stealing focus. It is off in competitive mode.</p>
+    <p>A small, non-intrusive overlay shows the app icon, its name and the new level, without stealing focus. It also says what the microphone relay does (&ldquo;Everyone hears you&rdquo;). In the General settings you can switch these messages off, or choose how long they stay (1, 1.5, 3, 5 or 10 seconds). They are always off in competitive mode.</p>
     <p><img src="img/osd.png" width="241" height="92" alt="The on-screen display after a shortcut"></p>
 
     <!-- keep in sync with README -->
@@ -136,7 +199,13 @@
 
     <!-- keep in sync with README -->
     <h2 id="settings">Settings window</h2>
-    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has three tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>Shortcuts</strong>, <strong>Audio</strong> and <strong>General</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has five tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>Shortcuts</strong>, <strong>Audio</strong>, <strong>Microphone</strong>, <strong>Apps and devices</strong> and <strong>General</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+    <h3 id="search">Find a setting</h3>
+    <p>Type in the search box at the top (or press <kbd>Ctrl</kbd> + <kbd>F</kbd>): only the cards that match stay, unfolded, and the tabs without a match are dimmed. Clear the box (<kbd>Esc</kbd> or the cross) and your own folded cards come back as they were.</p>
+    <p><img class="demo" src="img/gifs/search.gif" width="640" height="592" loading="lazy" alt="Animation: typing micro in the search box shows the matching cards and dims the other tabs; clearing it brings the full list back"></p>
+    <h3 id="fold">Fold a card, switch it from its title</h3>
+    <p>Click a card title to fold or unfold it; <strong>Expand all</strong> and <strong>Collapse all</strong> do every card. Cards with a main on/off switch show it next to the title, so you can turn a feature on without unfolding the card.</p>
+    <p><img class="demo" src="img/gifs/fold.gif" width="640" height="552" loading="lazy" alt="Animation: the Automatic ducking switch is turned on from the folded card, then the card is unfolded and folded again"></p>
 
     <!-- keep in sync with README -->
     <h2 id="light">Light</h2>

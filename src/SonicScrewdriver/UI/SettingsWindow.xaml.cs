@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using SonicScrewdriver.Audio;
 using SonicScrewdriver.Input;
+using SonicScrewdriver.Localization;
 using SonicScrewdriver.Settings;
 
 namespace SonicScrewdriver.UI;
@@ -43,7 +44,7 @@ public partial class SettingsWindow : Window
     /// <summary>Active output devices with a checkbox: included in the Output device cycle.</summary>
     public List<CycleDeviceItem> CycleDevices { get; }
 
-    public SettingsWindow(AppSettings current, IAudioSessionService audio, Func<Hotkey, bool>? hotkeyAvailable = null, Update.ReleaseInfo? knownUpdate = null)
+    public SettingsWindow(AppSettings current, IAudioSessionService audio, Func<Hotkey, bool>? hotkeyAvailable = null, Update.ReleaseInfo? knownUpdate = null, bool imported = false)
     {
         InitializeComponent();
         _hotkeyAvailable = hotkeyAvailable;
@@ -88,29 +89,45 @@ public partial class SettingsWindow : Window
         DataContext = this;
         RowsList.ItemsSource = _rows;
         StartupBox.IsChecked = current.StartWithWindows;
+        NotifyDevicesBox.IsChecked = current.NotifyDeviceChanges;
+        OsdBox.IsChecked = current.OsdEnabled;
+        foreach (var seconds in OsdDurations) OsdSecondsBox.Items.Add(Loc.F("{0} s", seconds.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)));
+        OsdSecondsBox.SelectedIndex = Array.IndexOf(OsdDurations, OsdDurations.OrderBy(d => Math.Abs(d - current.OsdSeconds)).First());
         CompetitiveBox.IsChecked = current.CompetitiveMode;
         _competitive.Saved(current.CompetitiveMode);
         ModeHotkeyBox.Value = current.CompetitiveHotkey;
         ModeHotkeyBox.Rejected += message => HotkeyError.Text = message;
         ApplyCompetitiveState();
+        InitCollapse(current.CollapsedCards);
+        InitLanguage(current.Language);
+        InitTheme(current.Theme);
+        InitSearch();
+        AdvancedBox.IsChecked = current.ShowAdvancedSettings;
+        ApplySearch();
+        Loc.Translate(this); // after InitCollapse: the folded cards are remembered under their English title
         // Any edit marks the window as modified (Close becomes Cancel, the "Saved" note goes away). Text and selection
         // changes only count while the keyboard focus is in the control: bindings that fill a tab when it is first shown do not.
-        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true }) MarkDirty(); }));
+        AddHandler(System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } && !ReferenceEquals(e.OriginalSource, SearchBox)) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } and not TabControl) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
         {
-            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == CheckUpdateButton || b == InstallUpdateButton)) return;
+            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == SearchClearButton || b == CheckUpdateButton || b == InstallUpdateButton || b == ExportButton || b == ImportButton)) return;
             MarkDirty();
         }));
         _savedTimer.Tick += (_, _) => { _savedTimer.Stop(); SavedText.Visibility = Visibility.Collapsed; };
         Closed += (_, _) => _savedTimer.Stop();
+        if (imported)
+        {
+            MarkDirty(); // nothing is saved until the user presses Save
+            BackupStatus.Text = Loc.T("Settings loaded from the file. Review them, then press Save.");
+        }
     }
 
     private readonly System.Windows.Threading.DispatcherTimer _savedTimer = new() { Interval = TimeSpan.FromSeconds(2.5) };
 
     private void MarkDirty()
     {
-        CancelButton.Content = "Cancel";
+        CancelButton.Content = Loc.T("Cancel");
         _savedTimer.Stop();
         SavedText.Visibility = Visibility.Collapsed;
     }
@@ -118,19 +135,19 @@ public partial class SettingsWindow : Window
     /// <summary>After a save the window behaves as unmodified again: Cancel is Close, and "Saved" shows for a moment.</summary>
     private void MarkSaved()
     {
-        CancelButton.Content = "Close";
+        CancelButton.Content = Loc.T("Close");
         SavedText.Visibility = Visibility.Visible;
         _savedTimer.Stop();
         _savedTimer.Start();
     }
 
-    /// <summary>Dark title bar to match the window (Windows 10 build 18985 and later, and Windows 11; ignored otherwise).</summary>
+    /// <summary>Dark title bar to match the window (not in the light theme) (Windows 10 build 18985 and later, and Windows 11; ignored otherwise).</summary>
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
         try
         {
-            var dark = 1;
+            var dark = ThemeManager.DarkTitleBar(ThemeManager.Current) ? 1 : 0;
             DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, sizeof(int));
         }
         catch (Exception) { /* cosmetic only */ }
@@ -153,6 +170,7 @@ public partial class SettingsWindow : Window
         if (_dimmed is null) BuildCompetitiveMarks();
         foreach (var part in _dimmed!) { part.IsEnabled = shortcutsOn; part.Opacity = shortcutsOn ? 1 : 0.4; }
         foreach (var badge in _badges.Concat(_tabMarks)) badge.Visibility = shortcutsOn ? Visibility.Collapsed : Visibility.Visible;
+        if (!_appMicAvailable) AppMicOnBox.IsEnabled = false; // no silent input: the switch stays off
     }
 
     private List<FrameworkElement>? _dimmed;                       // what is greyed out in competitive mode
@@ -184,8 +202,8 @@ public partial class SettingsWindow : Window
                 BorderThickness = new Thickness(1),
                 BorderBrush = (Brush)FindResource("ErrorBrush"),
                 Visibility = Visibility.Collapsed,
-                ToolTip = "Competitive mode is on: the greyed options are switched off.",
-                Child = new TextBlock { Text = "Competitive mode", FontSize = 11, Foreground = (Brush)FindResource("ErrorBrush") },
+                ToolTip = Loc.T("Competitive mode is on: the greyed options are switched off."),
+                Child = new TextBlock { Text = Loc.T("Competitive mode"), FontSize = 11, Foreground = (Brush)FindResource("ErrorBrush") },
             };
             var grid = new Grid();
             grid.Children.Add(content);
@@ -209,8 +227,8 @@ public partial class SettingsWindow : Window
                 {
                     CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 0, 6, 1), Margin = new Thickness(8, 1, 0, 0),
                     BorderThickness = new Thickness(1), BorderBrush = (Brush)FindResource("ErrorBrush"), Visibility = Visibility.Collapsed,
-                    ToolTip = "Competitive mode is on: some options of this tab are switched off.",
-                    Child = new TextBlock { Text = "Competitive mode", FontSize = 10, FontWeight = FontWeights.Normal, Foreground = (Brush)FindResource("ErrorBrush") },
+                    ToolTip = Loc.T("Competitive mode is on: some options of this tab are switched off."),
+                    Child = new TextBlock { Text = Loc.T("Competitive mode"), FontSize = 10, FontWeight = FontWeights.Normal, Foreground = (Brush)FindResource("ErrorBrush") },
                 };
                 header.Children.Add(mark);
                 _tabMarks.Add(mark);
@@ -237,8 +255,8 @@ public partial class SettingsWindow : Window
 
     private static readonly (MediaKey Action, string Label)[] RemapActions =
     {
-        (MediaKey.VolumeUp, "Volume up"), (MediaKey.VolumeDown, "Volume down"), (MediaKey.Mute, "Mute"),
-        (MediaKey.PlayPause, "Play / Pause"), (MediaKey.Next, "Next track"), (MediaKey.Previous, "Previous track"),
+        (MediaKey.VolumeUp, Loc.T("Volume up")), (MediaKey.VolumeDown, Loc.T("Volume down")), (MediaKey.Mute, Loc.T("Mute")),
+        (MediaKey.PlayPause, Loc.T("Play / Pause")), (MediaKey.Next, Loc.T("Next track")), (MediaKey.Previous, Loc.T("Previous track")),
     };
 
     /// <summary>One row per media key: its label, a box that records the next key press, and Clear.</summary>
@@ -250,10 +268,10 @@ public partial class SettingsWindow : Window
             box.Validator = key =>
             {
                 var other = _remapBoxes.FirstOrDefault(r => r.Action != action && string.Equals(r.Box.Value, key, StringComparison.OrdinalIgnoreCase));
-                return other.Box is null ? null : $"{key} is already used for {RemapActions.First(a => a.Action == other.Action).Label}. Clear it first.";
+                return other.Box is null ? null : Loc.F("{0} is already used for {1}. Clear it first.", key, RemapActions.First(a => a.Action == other.Action).Label);
             };
             box.Rejected += message => RemapError.Text = message;
-            var clear = new Button { Content = "Clear", Style = (Style)FindResource("FlatButton"), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(8, 0, 0, 0) };
+            var clear = new Button { Content = Loc.T("Clear"), Style = (Style)FindResource("FlatButton"), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(8, 0, 0, 0) };
             clear.Click += (_, _) => { box.Value = null; RemapError.Text = ""; };
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 0, 3) };
             row.Children.Add(new TextBlock { Text = label, Width = 140, VerticalAlignment = VerticalAlignment.Center });
@@ -282,12 +300,12 @@ public partial class SettingsWindow : Window
         {
             IsEditable = true, Height = 32, MinWidth = 150, Margin = new Thickness(6, 0, 6, 0), ItemsSource = TargetChoices,
             Text = f is null ? BindingRowViewModel.ForegroundLabel : BindingRowViewModel.TargetLabel(f.Target),
-            ToolTip = "\"Foreground app\", \"Output device\" or an executable name, e.g. spotify.exe",
+            ToolTip = Loc.T("\"Foreground app\", \"Output device\" or an executable name, e.g. spotify.exe"),
         };
-        var step = new TextBox { Width = 44, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (f?.StepPercent ?? 5).ToString(), ToolTip = "Volume step per press (%)" };
+        var step = new TextBox { Width = 44, Height = 32, HorizontalContentAlignment = HorizontalAlignment.Center, Text = (f?.StepPercent ?? 5).ToString(), ToolTip = Loc.T("Volume step per press (%)") };
         var remove = new Button
         {
-            Content = "\uE74D", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), ToolTip = "Remove",
+            Content = "\uE74D", FontFamily = new System.Windows.Media.FontFamily("Segoe MDL2 Assets"), ToolTip = Loc.T("Remove"),
             Width = 32, Height = 32, Padding = new Thickness(0), Style = (Style)FindResource("FlatButton"),
         };
         var grid = new Grid();
@@ -311,13 +329,13 @@ public partial class SettingsWindow : Window
     private string? FreeChordConflict(string chord, FreeRow? self)
     {
         if (_freeRows.Any(r => r != self && string.Equals(r.Box.Value, chord, StringComparison.OrdinalIgnoreCase)))
-            return $"{chord} is already used by another free shortcut. Clear it first.";
+            return Loc.F("{0} is already used by another free shortcut. Clear it first.", chord);
         if (_chordBoxes.Any(b => string.Equals(b.Value, chord, StringComparison.OrdinalIgnoreCase)))
-            return $"{chord} is already used by another shortcut. Clear it first.";
+            return Loc.F("{0} is already used by another shortcut. Clear it first.", chord);
         if (self is not null && string.Equals(ModeHotkeyBox.Value, chord, StringComparison.OrdinalIgnoreCase))
-            return $"{chord} is the competitive mode shortcut. Choose another combination.";
+            return Loc.F("{0} is the competitive mode shortcut. Choose another combination.", chord);
         if (self is not null && Hotkey.TryParse(chord, out var h) && _hotkeyAvailable?.Invoke(h) == false)
-            return $"{chord} is already used by Windows or another program. Choose another combination.";
+            return Loc.F("{0} is already used by Windows or another program. Choose another combination.", chord);
         return null;
     }
 
@@ -365,10 +383,33 @@ public partial class SettingsWindow : Window
     /// <summary>Reads the window, validates it and raises <see cref="Saved"/>. False (window stays open) when there are errors.</summary>
     private bool Commit()
     {
+        var settings = BuildSettings();
+        var errors = ValidateSettings(settings);
+        ErrorList.ItemsSource = errors;
+        if (errors.Count > 0) return false;
+        Saved?.Invoke(settings);
+        // Later saves compare with this state: the live competitive mode wins again unless the box is changed once more
+        // (the box shows what was applied), and an app shown again is not shown again (nor re-shown after being hidden
+        // anew from the mixer) by the next save.
+        _competitive.Saved(settings.CompetitiveMode);
+        if (CompetitiveBox.IsChecked != settings.CompetitiveMode) CompetitiveBox.IsChecked = settings.CompetitiveMode;
+        ShownAgain.Clear();
+        return true;
+    }
+
+    /// <summary>The settings as the window shows them now (not validated).</summary>
+    private static readonly double[] OsdDurations = { 1, 1.5, 3, 5, 10 };
+
+    private AppSettings BuildSettings()
+    {
         var settings = new AppSettings
         {
             Bindings = _rows.Select(r => r.ToBinding()).ToList(),
             StartWithWindows = StartupBox.IsChecked == true,
+            NotifyDeviceChanges = NotifyDevicesBox.IsChecked == true,
+            OsdEnabled = OsdBox.IsChecked == true,
+            ShowAdvancedSettings = AdvancedBox.IsChecked == true,
+            OsdSeconds = OsdDurations[Math.Clamp(OsdSecondsBox.SelectedIndex, 0, OsdDurations.Length - 1)],
             CompetitiveMode = CompetitiveBox.IsChecked == true,
             CompetitiveHotkey = ModeHotkeyBox.Value,
             FreeHotkeys = _freeRows.Select(r => new FreeHotkey(r.Box.Value ?? "", RemapActions[Math.Max(0, r.Action.SelectedIndex)].Action,
@@ -381,21 +422,20 @@ public partial class SettingsWindow : Window
                 : CycleDevices.Where(d => d.Included).Select(d => d.Id).ToList(),
         };
         ReadExtras(settings);
+        settings.CollapsedCards = CollapsedCards;
         settings.CheckUpdatesAtStart = UpdatesAtStartBox.IsChecked == true;
+        settings.Language = LanguageBox.SelectedValue as string ?? "auto";
+        settings.Theme = AppSettings.SanitizeTheme(ThemeBox.SelectedValue as string);
+        return settings;
+    }
+
+    private List<string> ValidateSettings(AppSettings settings)
+    {
         var errors = settings.Validate().ToList();
         errors.AddRange(ExtraErrors());
         if (CycleDevices.Count > 0 && CycleDevices.All(d => !d.Included))
-            errors.Add("Select at least one output device to cycle through.");
-        ErrorList.ItemsSource = errors;
-        if (errors.Count > 0) return false;
-        Saved?.Invoke(settings);
-        // Later saves compare with this state: the live competitive mode wins again unless the box is changed once more
-        // (the box shows what was applied), and an app shown again is not shown again (nor re-shown after being hidden
-        // anew from the mixer) by the next save.
-        _competitive.Saved(settings.CompetitiveMode);
-        if (CompetitiveBox.IsChecked != settings.CompetitiveMode) CompetitiveBox.IsChecked = settings.CompetitiveMode;
-        ShownAgain.Clear();
-        return true;
+            errors.Add(Loc.T("Select at least one output device to cycle through."));
+        return errors;
     }
 }
 

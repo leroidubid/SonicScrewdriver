@@ -4,6 +4,7 @@ using SonicScrewdriver.Bindings;
 using SonicScrewdriver.Input;
 using SonicScrewdriver.Media;
 using SonicScrewdriver.UI;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.Actions;
 
@@ -37,7 +38,7 @@ public sealed class ActionDispatcher
         var exe = binding.Target.Kind == TargetKind.Foreground ? _foreground.GetForegroundExe() : binding.Target.ExeName;
         if (string.IsNullOrEmpty(exe))
         {
-            _osd.Show(null, "Foreground app", "No sound control");
+            _osd.Show(null, Loc.T("Foreground app"), Loc.T("No sound control"));
             return;
         }
 
@@ -47,16 +48,16 @@ public sealed class ActionDispatcher
             case MediaKey.VolumeUp:
             case MediaKey.VolumeDown:
                 var current = _audio.GetVolume(exe);
-                if (current is null) { _osd.Show(exe, title, "No sound control"); return; }
+                if (current is null) { _osd.Show(exe, title, Loc.T("No sound control")); return; }
                 var next = _audio.Limits.Clamp(exe, VolumeMath.Apply(current.Value, key, binding.StepPercent));
-                if (!_audio.SetVolume(exe, next)) { _osd.Show(exe, title, "No sound control"); return; }
+                if (!_audio.SetVolume(exe, next)) { _osd.Show(exe, title, Loc.T("No sound control")); return; }
                 if (_audio.GetMute(exe) == true) _audio.SetMute(exe, false); // like Windows: changing volume unmutes
                 _osd.Show(exe, title, FormatPercent(next));
                 break;
 
             case MediaKey.Mute:
                 var muted = _audio.ToggleMute(exe);
-                _osd.Show(exe, title, muted switch { null => "No sound control", true => "Muted", false => "Unmuted" });
+                _osd.Show(exe, title, muted switch { null => Loc.T("No sound control"), true => Loc.T("Muted"), false => Loc.T("Unmuted") });
                 break;
 
             default:
@@ -64,8 +65,8 @@ public sealed class ActionDispatcher
                 _osd.Show(exe, title, result switch
                 {
                     MediaResult.Ok => Glyph(key),
-                    MediaResult.NoSession => "media control unavailable",
-                    _ => "error",
+                    MediaResult.NoSession => Loc.T("media control unavailable"),
+                    _ => Loc.T("error"),
                 });
                 break;
         }
@@ -82,19 +83,19 @@ public sealed class ActionDispatcher
                 var nextId = DeviceCycle.Next(devices.Select(d => d.Id).ToList(), current?.Id, CycleDeviceIds,
                     key == MediaKey.VolumeUp ? 1 : -1);
                 var next = devices.FirstOrDefault(d => d.Id == nextId);
-                if (next is null) { _osd.Show(null, "Output device", "No output device"); return; }
-                if (next.Id != current?.Id && !_audio.SetDefaultDevice(next.Id)) { _osd.Show(null, next.Name, "error"); return; }
-                _osd.Show(null, next.Name, "Default output");
+                if (next is null) { _osd.Show(null, Loc.T("Output device"), Loc.T("No output device")); return; }
+                if (next.Id != current?.Id && !_audio.SetDefaultDevice(next.Id)) { _osd.Show(null, next.Name, Loc.T("error")); return; }
+                _osd.Show(null, next.Name, Loc.T("Default output"));
                 break;
 
             case MediaKey.Mute:
                 var muted = !_audio.MasterMuted;
                 _audio.MasterMuted = muted;
-                _osd.Show(null, current?.Name ?? "Output device", muted ? "Muted" : "Unmuted");
+                _osd.Show(null, current?.Name ?? Loc.T("Output device"), muted ? Loc.T("Muted") : Loc.T("Unmuted"));
                 break;
 
             default: // Play/Pause, Next, Previous: show which output is active
-                _osd.Show(null, current?.Name ?? "Output device", current is null ? "No output device" : "Default output");
+                _osd.Show(null, current?.Name ?? Loc.T("Output device"), current is null ? Loc.T("No output device") : Loc.T("Default output"));
                 break;
         }
     }

@@ -3,11 +3,17 @@ namespace SonicScrewdriver.Input;
 /// <summary>A key combination such as "Ctrl+Alt+F9": at least one modifier plus one named key.</summary>
 public readonly record struct Hotkey(Modifiers Modifiers, int VirtualKey)
 {
-    public static bool TryParse(string? text, out Hotkey hotkey)
+    /// <param name="allowBare">Also accept a key alone ("NumPad -"), but only one that does not type text (see <see cref="KeyNames.IsRemappable"/>).</param>
+    public static bool TryParse(string? text, out Hotkey hotkey, bool allowBare = false)
     {
         hotkey = default;
         if (string.IsNullOrWhiteSpace(text)) return false;
         var parts = text.Split('+', StringSplitOptions.TrimEntries);
+        if (parts.Length == 1 && allowBare && KeyNames.TryGetVirtualKey(parts[0], out var single) && KeyNames.IsRemappable(single))
+        {
+            hotkey = new Hotkey(Modifiers.None, single);
+            return true;
+        }
         if (parts.Length < 2 || !KeyNames.TryGetVirtualKey(parts[^1], out var vk)) return false;
         var mods = Modifiers.None;
         foreach (var part in parts[..^1])

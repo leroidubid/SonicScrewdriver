@@ -9,6 +9,8 @@
   <link rel="icon" href="img/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
+  <link rel="alternate" hreflang="en" href="https://leroidubid.github.io/SonicScrewdriver/index.html">
+  <link rel="alternate" hreflang="fr" href="https://leroidubid.github.io/SonicScrewdriver/fr/index.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sonic Screwdriver">
   <meta property="og:title" content="Sonic Screwdriver - per-app volume mixer for Windows">
@@ -43,6 +45,7 @@
         <li><a href="security.html">Security</a></li>
         <li><a href="faq.html">FAQ</a></li>
         <li><a href="https://github.com/leroidubid/SonicScrewdriver">GitHub</a></li>
+        <li><a href="fr/index.html" lang="fr" hreflang="fr">Français</a></li>
       </ul>
       </nav>
     </div>
@@ -55,14 +58,13 @@
         <p class="lead">Sonic Screwdriver is a light Windows tray mixer. Press <kbd>Shift</kbd> + <kbd>Vol&minus;</kbd> to
         turn Spotify down while the game keeps its volume, <kbd>Ctrl</kbd> + <kbd>Mute</kbd> to silence the window in
         front, <kbd>Alt</kbd> + <kbd>Vol+</kbd> to switch your headset to the speakers.</p>
-        <p class="cta">
-          <a class="button" id="download-button" href="https://github.com/leroidubid/SonicScrewdriver/releases/latest">Download for Windows<span class="ver" data-release-version hidden></span></a>
-          <a class="button secondary" href="download.html">Install options</a>
+        <p class="cta cta-stack">
+          <a class="button" id="download-button" data-release-installer href="https://github.com/leroidubid/SonicScrewdriver/releases/download/v1.5.1/SonicScrewdriver-Setup-1.5.1.exe">Download the installer<span class="ver" data-release-version>v1.5.1</span></a>
+          <a class="button secondary" data-release-portable href="https://github.com/leroidubid/SonicScrewdriver/releases/latest/download/SonicScrewdriver.exe">Download the portable exe<span class="ver" data-release-version>v1.5.1</span></a>
         </p>
         <p class="small muted">Windows 10 (1809 or later) and 11, 64-bit, needs the .NET 8 Desktop Runtime.
         <span data-release-date-wrap hidden>Released <span data-release-date></span>.</span>
-        <span data-release-links hidden><a data-release-installer href="https://github.com/leroidubid/SonicScrewdriver/releases/latest">Installer</a> &middot;
-        <a data-release-portable href="https://github.com/leroidubid/SonicScrewdriver/releases/latest">Portable exe</a></span></p>
+        <a href="download.html">More install options</a>.</p>
       </div>
       <div class="hero-shots">
         <img src="img/mixer.png" width="360" height="508" alt="The tray mixer: each output device with its volume, and a slider and mute button for every app playing on it">

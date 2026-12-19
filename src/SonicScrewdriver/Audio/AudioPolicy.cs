@@ -2,6 +2,9 @@ using System.Runtime.InteropServices;
 
 namespace SonicScrewdriver.Audio;
 
+/// <summary>Which side of an app's audio a per-app device applies to.</summary>
+public enum AudioFlow { Render, Capture }
+
 /// <summary>
 /// Undocumented Windows audio policy interfaces (the same ones EarTrumpet and the Windows
 /// "App volume and device preferences" page use): set the default output device, and set
@@ -10,9 +13,10 @@ namespace SonicScrewdriver.Audio;
 /// </summary>
 public static class AudioPolicy
 {
-    private const int ERender = 0;
+    private const int ERender = 0, ECapture = 1;
     private const int EConsole = 0, EMultimedia = 1, ECommunications = 2;
     private const string RenderInterface = "{e6327cad-dcec-4949-ae8a-991e976a79d2}";
+    private const string CaptureInterface = "{2eef81be-33fa-4800-9670-1cd474972c3f}";
 
     // IPolicyConfig (Windows 7+): IUnknown (3) + 10 methods, then SetDefaultEndpoint.
     private static readonly Guid ClsidPolicyConfig = new("870af99c-171d-4f9e-af0d-e63df40c2bc9");
@@ -36,6 +40,16 @@ public static class AudioPolicy
 
     /// <summary>Makes <paramref name="deviceId"/> (an MMDevice ID) the default output for every role.</summary>
     public static bool SetDefaultDevice(string deviceId)
+    {
+        LastSelfChangeTick = Environment.TickCount64; // the device notifications skip a switch the app made
+        try { return SetDefaultDeviceCore(deviceId); }
+        finally { LastSelfChangeTick = Environment.TickCount64; }
+    }
+
+    /// <summary>When the app last changed the Windows default device (<see cref="Environment.TickCount64"/>).</summary>
+    public static long LastSelfChangeTick { get; private set; } = long.MinValue / 2;
+
+    private static bool SetDefaultDeviceCore(string deviceId)
     {
         IntPtr unknown = IntPtr.Zero, config = IntPtr.Zero;
         object? obj = null;
@@ -61,8 +75,8 @@ public static class AudioPolicy
         }
     }
 
-    /// <summary>Routes a process to an output device; null restores "follow the default device".</summary>
-    public static bool SetAppDevice(int processId, string? deviceId)
+    /// <summary>Routes a process to an output (or, with <see cref="AudioFlow.Capture"/>, input) device; null restores "follow the default device".</summary>
+    public static bool SetAppDevice(int processId, string? deviceId, AudioFlow flow = AudioFlow.Render)
     {
         var factory = Factory();
         if (factory == IntPtr.Zero) return false;
@@ -71,12 +85,15 @@ public static class AudioPolicy
         {
             if (deviceId is not null)
             {
-                var full = PersistedId(deviceId);
+                var full = PersistedId(deviceId, flow);
                 if (WindowsCreateString(full, full.Length, out hstring) < 0) return false;
             }
             var set = Method<SetPersistedFn>(factory, SlotSetPersisted);
-            return set(factory, (uint)processId, ERender, EMultimedia, hstring) >= 0
-                && set(factory, (uint)processId, ERender, EConsole, hstring) >= 0;
+            var f = flow == AudioFlow.Capture ? ECapture : ERender;
+            var ok = set(factory, (uint)processId, f, EMultimedia, hstring) >= 0
+                && set(factory, (uint)processId, f, EConsole, hstring) >= 0;
+            if (flow == AudioFlow.Capture) ok &= set(factory, (uint)processId, f, ECommunications, hstring) >= 0; // voice apps ask for this role
+            return ok;
         }
         catch (Exception) { return false; }
         finally
@@ -87,14 +104,14 @@ public static class AudioPolicy
     }
 
     /// <summary>The MMDevice ID a process is routed to, or null when it follows the default device.</summary>
-    public static string? GetAppDevice(int processId)
+    public static string? GetAppDevice(int processId, AudioFlow flow = AudioFlow.Render)
     {
         var factory = Factory();
         if (factory == IntPtr.Zero) return null;
         try
         {
             var get = Method<GetPersistedFn>(factory, SlotGetPersisted);
-            if (get(factory, (uint)processId, ERender, EMultimedia, out var h) < 0 || h == IntPtr.Zero) return null;
+            if (get(factory, (uint)processId, flow == AudioFlow.Capture ? ECapture : ERender, EMultimedia, out var h) < 0 || h == IntPtr.Zero) return null;
             try
             {
                 var raw = Marshal.PtrToStringUni(WindowsGetStringRawBuffer(h, out _));
@@ -106,7 +123,8 @@ public static class AudioPolicy
         finally { Marshal.Release(factory); }
     }
 
-    internal static string PersistedId(string deviceId) => $@"\\?\SWD#MMDEVAPI#{deviceId}#{RenderInterface}";
+    internal static string PersistedId(string deviceId, AudioFlow flow = AudioFlow.Render)
+        => $@"\\?\SWD#MMDEVAPI#{deviceId}#{(flow == AudioFlow.Capture ? CaptureInterface : RenderInterface)}";
 
     internal static string? MmDeviceIdFromPersisted(string persisted)
     {
