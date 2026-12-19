@@ -11,7 +11,8 @@ public sealed record VoicemeeterReport(SetupStatus Status, int Type, IReadOnlyLi
 /// Decides which Voicemeeter parameters give the relay its two cables, and applies them. Cable 1 is the virtual input
 /// "Voicemeeter Input" (strip VAIO) sent only to bus B1: apps record "Voicemeeter Out B1". Cable 2 is "Voicemeeter AUX Input"
 /// (strip AUX) sent only to B2. Nothing goes to the hardware outputs (A1..A5), so the voice never plays in the speakers.
-/// Only those two strips are written; no other strip, no bus, no gain, mute or hardware choice is touched.
+/// The hardware strips (microphone included) are taken off the B buses, so no voice bypasses the relay. Nothing else is touched:
+/// no A bus of a hardware strip, no gain, mute or hardware choice.
 /// </summary>
 public static class VoicemeeterSetup
 {
@@ -48,7 +49,20 @@ public static class VoicemeeterSetup
 
     /// <summary>Pure: the whole plan for a type (cable 1 then cable 2).</summary>
     public static IReadOnlyList<(string Name, float Value)> FullPlan(int type) =>
-        Plan(type, 1).Concat(Plan(type, 2)).ToList();
+        HardwarePlan(type).Concat(Plan(type, 1)).Concat(Plan(type, 2)).ToList();
+
+    /// <summary>
+    /// Every hardware strip (microphone included) is taken off all B buses, so no voice reaches a cable except through the relay.
+    /// A buses (speakers) are left alone. Empty when the type has no cables.
+    /// </summary>
+    public static IReadOnlyList<(string Name, float Value)> HardwarePlan(int type)
+    {
+        var first = VirtualStrip(type, 1);
+        var list = new List<(string, float)>();
+        for (var strip = 0; strip < first; strip++)
+            for (var b = 1; b <= VirtualBuses(type); b++) list.Add(($"Strip[{strip}].B{b}", 0f));
+        return list;
+    }
 
     /// <summary>
     /// Logs in, starts Voicemeeter when it is not running (waits up to <paramref name="timeoutMs"/>), writes the plan, reads every value back, logs out.

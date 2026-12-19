@@ -51,8 +51,11 @@ public class VoicemeeterSetupTests
     public void The_plan_never_touches_another_strip_or_a_bus_and_banana_has_three_A_buses()
     {
         foreach (var type in new[] { 2, 3 })
-            Assert.All(VoicemeeterSetup.FullPlan(type), p => Assert.Matches(type == 2 ? @"^Strip\[(3|4)\]\.(A[1-3]|B[1-2])$" : @"^Strip\[(5|6)\]\.(A[1-5]|B[1-3])$", p.Name));
-        Assert.Equal(10, VoicemeeterSetup.FullPlan(2).Count);
+            Assert.All(VoicemeeterSetup.FullPlan(type), p => Assert.Matches(type == 2
+                ? @"^(Strip\[(3|4)\]\.(A[1-3]|B[1-2])|Strip\[[0-2]\]\.B[1-2])$"
+                : @"^(Strip\[(5|6)\]\.(A[1-5]|B[1-3])|Strip\[[0-4]\]\.B[1-3])$", p.Name));
+        Assert.Equal(16, VoicemeeterSetup.FullPlan(2).Count);
+        Assert.All(VoicemeeterSetup.HardwarePlan(3), p => Assert.Equal(0f, p.Value));
         Assert.Empty(VoicemeeterSetup.FullPlan(1));
     }
 
@@ -77,7 +80,7 @@ public class VoicemeeterSetupTests
         Assert.Equal(0, r.RunCalls);
         Assert.Equal(new ParamChange("Strip[5].A1", 1, 0), report.Changes.Single(c => c.Name == "Strip[5].A1"));
         Assert.Equal(new ParamChange("Strip[6].B2", 0, 1), report.Changes.Single(c => c.Name == "Strip[6].B2"));
-        Assert.DoesNotContain(r.Written, n => !n.StartsWith("Strip[5].") && !n.StartsWith("Strip[6]."));
+        Assert.DoesNotContain(r.Written, n => !n.StartsWith("Strip[5].") && !n.StartsWith("Strip[6].") && !System.Text.RegularExpressions.Regex.IsMatch(n, @"^Strip\[[0-4]\]\.B[1-3]$"));
     }
 
     [Fact]

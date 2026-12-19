@@ -31,8 +31,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   cards). Import checks the file like the app does at start, refuses one that is not valid, and otherwise opens the
   window filled with it: nothing is saved until you press Save.
 - **Microphone relay, Voicemeeter:** a **Set up Voicemeeter** button (Voicemeeter Banana or Potato, no VB-Cable needed) starts
-  Voicemeeter if needed, sends its virtual inputs to the B1 / B2 outputs only (nothing reaches the speakers) and fills the empty
-  relay choices. The relay lists show just "Voicemeeter cable 1 / 2" instead of a dozen Voicemeeter devices, and the swap
+  Voicemeeter if needed, sends its virtual inputs to the B1 / B2 outputs only (nothing reaches the speakers), takes the hardware
+  strips (your microphone) off the B buses so nothing bypasses the relay, and fills the empty relay choices. The site
+  lists every parameter it writes. The relay lists show just "Voicemeeter cable 1 / 2" instead of a dozen Voicemeeter devices, and the swap
   mode is offered when B1 and B2 exist.
 - **French interface:** the settings window, the tray menu and notifications, the mixer, the on-screen display, the
   validation messages and the command line messages are translated. New **Language** choice in Settings > General:

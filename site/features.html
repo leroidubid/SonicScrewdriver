@@ -105,6 +105,16 @@
     </ol>
     <p>Then <strong>Save</strong>, and rejoin the voice channel in that app so it picks up the new microphone.</p>
     <p><img class="demo" src="img/gifs/mic-relay.gif" width="640" height="722" loading="lazy" alt="Animation: the Microphone relay card is unfolded and switched on, then the shortcut, the microphone, the cable input, the app and the cable output are filled in"></p>
+    <h3 id="voicemeeter-button">What the Set up Voicemeeter button does</h3>
+    <p>It uses the Voicemeeter Remote API, the same one Voicemeeter's own macro buttons use. It starts Voicemeeter if it is not running (Potato if installed, else Banana), then writes these parameters and reads each one back. Nothing else is changed: no gain, no mute, no hardware choice, no A bus of a hardware strip. Voicemeeter Standard has no B bus, so the button refuses it.</p>
+    <ul>
+      <li><strong>Cable 1</strong> is the virtual input <em>Voicemeeter Input</em> (strip VAIO). It is sent to bus <strong>B1</strong> only: apps record it as <em>Voicemeeter Out B1</em>.</li>
+      <li><strong>Cable 2</strong> is <em>Voicemeeter AUX Input</em> (strip AUX). It is sent to bus <strong>B2</strong> only: apps record it as <em>Voicemeeter Out B2</em>.</li>
+      <li>Both cables are taken off every A bus (A1 to A3 on Banana, A1 to A5 on Potato), so your voice never plays in your speakers.</li>
+      <li>Every <strong>hardware strip</strong>, your microphone included, is taken off every B bus. Otherwise the microphone would reach the cables directly and the relay could not cut anyone.</li>
+      <li>The empty choices of the card are filled: cable 1 in and out, and with the reverse mode cable 2 in and out. Choices you already made are kept.</li>
+    </ul>
+    <p>By hand, in Voicemeeter: strips VAIO and AUX (the first two virtual strips, after the hardware ones) get only B1 and B2 respectively, with all A buttons off; every hardware strip gets all B buttons off. Strip numbers in the API: Banana hardware 0 to 2, VAIO 3, AUX 4; Potato hardware 0 to 4, VAIO 5, AUX 6. If you used a B bus for something else (recording, streaming), that routing from the hardware strips is switched off.</p>
 
 
     <!-- keep in sync with README -->
