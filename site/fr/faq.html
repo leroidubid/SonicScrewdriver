@@ -72,6 +72,21 @@
     <h2 id="elevated">Les raccourcis ne font rien quand une fenêtre administrateur est au premier plan.</h2>
     <p>Quand une fenêtre élevée a le focus, Windows ne transmet pas les touches à l'application, sauf si elle est elle aussi lancée en administrateur.</p>
 
+    <h2 id="relay">Comment régler le relais du microphone (avec Voicemeeter) ?</h2>
+    <p>Le relais sert pour le streaming et les appels : en temps normal tout le monde vous entend ; tant que vous maintenez son raccourci, une seule application que vous avez choisie vous entend (ou l'inverse, avec le mode Inversion). Il fait passer votre voix par un câble virtuel, un faux microphone. Il faut donc un câble virtuel : <a href="https://vb-audio.com/Cable/">VB-Cable</a> ou <a href="https://vb-audio.com/Voicemeeter/">Voicemeeter</a> (Banana ou Potato pour l'inversion, qui demande deux câbles).</p>
+    <p><strong>Avec Voicemeeter, un bouton fait presque tout.</strong> Dans <strong>Paramètres &rsaquo; Microphone &rsaquo; Relais du microphone</strong>, activez l'interrupteur, enregistrez le <strong>raccourci</strong>, choisissez l'<strong>application choisie</strong> (par exemple <code>discord.exe</code>), puis cliquez sur <strong>Configurer Voicemeeter</strong>. Le bouton :</p>
+    <ul>
+      <li>démarre Voicemeeter s'il ne tourne pas (Potato s'il est installé, sinon Banana) ;</li>
+      <li>envoie le câble 1 (<em>Voicemeeter Input</em>, bande VAIO) vers le bus <strong>B1</strong> seulement, et le câble 2 (<em>Voicemeeter AUX Input</em>, bande AUX) vers <strong>B2</strong> seulement ;</li>
+      <li>coupe ces deux câbles de tous les bus A, pour que votre voix ne sorte jamais dans les enceintes ;</li>
+      <li>retire toutes les entrées matérielles, votre microphone compris, de tous les bus B : sinon le micro atteindrait les câbles directement et le relais ne couperait personne ;</li>
+      <li>remplit à nouveau les quatre choix de câble de la carte (à chaque clic). Votre vrai microphone reste celui que vous avez choisi.</li>
+    </ul>
+    <p>Rien d'autre n'est modifié : ni gain, ni mute, ni choix de matériel, ni bus A des entrées matérielles. À la main, dans Voicemeeter : bandes VAIO et AUX avec seulement B1 et B2 (tous les boutons A éteints), et tous les boutons B éteints sur chaque bande matérielle. Numéros de bande de l'API : Banana matériel 0 à 2, VAIO 3, AUX 4 ; Potato matériel 0 à 4, VAIO 5, AUX 6. Si vous utilisiez un bus B depuis une entrée matérielle pour autre chose (enregistrement, OBS), ce routage est coupé.</p>
+    <p><strong>Les autres applications</strong> (Discord, Teams, OBS, navigateur, jeux) doivent utiliser le microphone <strong>par défaut de Windows</strong> (« Par défaut » ou « Same as System » selon l'application), pas votre vrai micro ni un câble : le relais place <strong>Câble Voicemeeter 1</strong> comme micro par défaut pendant qu'il tourne et remet votre vrai micro à l'arrêt. Seule l'application choisie est réglée par le relais. Après tout changement, rejoignez le salon vocal ou l'appel, car Windows ne déplace pas un micro déjà ouvert.</p>
+    <p><strong>Voicemeeter fermé ?</strong> La carte indique s'il tourne. Quand le relais utilise ses câbles, l'application le démarre si besoin (au lancement et quand vous enregistrez les réglages). Fermer Voicemeeter avec la croix arrête ses câbles. Pour le garder en arrière-plan, ouvrez son <strong>Menu</strong> et cochez <strong>System Tray (Close = Hide)</strong> ; cochez aussi <strong>Run at Windows Startup</strong> pour qu'il démarre avec Windows. L'application ne peut pas régler ces deux options à votre place : l'API de Voicemeeter ne les propose pas.</p>
+    <p>Le schéma du routage et le détail complet sont dans la <a href="../features.html#relay-routing">page des fonctionnalités</a> (en anglais).</p>
+
     <h2 id="settings">Où sont enregistrés les réglages ?</h2>
     <p>Dans <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
 
