@@ -173,8 +173,8 @@ public partial class App : Application
             var release = await new UpdateService().CheckAsync();
             if (release is null || release.Version.ToString() == _settings.SkippedUpdateVersion) return;
             _availableUpdate = release;
-            if (_tray is not null) _tray.UpdateText = Loc.F("Update {0} available", Update.ReleaseParser.Display(release.Version));
-            _tray?.Notify(Loc.T("Update available"), Loc.F("Version {0} is available. Install it from the tray menu.", Update.ReleaseParser.Display(release.Version)));
+            if (_tray is not null) _tray.UpdateText = Loc.F("Update {0} available", release.Version);
+            _tray?.Notify(Loc.T("Update available"), Loc.F("Version {0} is available. Install it from the tray menu.", release.Version));
         }
         catch (UpdateException) { /* offline or rate-limited: the manual button reports it */ }
         catch (Exception ex) { ErrorLog.Default.Write("Update check", ex); }

@@ -15,12 +15,6 @@ public static class ReleaseParser
 
     private static readonly Regex TagPattern = new(@"^v(\d+\.\d+\.\d+)$", RegexOptions.Compiled);
 
-    /// <summary>
-    /// The version as people see it: a release number alone ("2") when the minor and patch numbers are 0, the full "1.5.1" otherwise.
-    /// Tags, installer names and package versions keep the three parts (winget, Chocolatey and Windows need them).
-    /// </summary>
-    public static string Display(Version v) => v.Minor == 0 && v.Build <= 0 && v.Major >= 2 ? v.Major.ToString() : $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
-
     public static string InstallerNameFor(Version v) => $"SonicScrewdriver-Setup-{v.Major}.{v.Minor}.{v.Build}.exe";
 
     /// <summary>

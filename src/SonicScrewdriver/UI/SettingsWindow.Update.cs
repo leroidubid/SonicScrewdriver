@@ -18,7 +18,7 @@ public partial class SettingsWindow
     private void InitUpdates(bool atStart, ReleaseInfo? known)
     {
         UpdatesAtStartBox.IsChecked = atStart;
-        UpdateVersionText.Text = Loc.F("Version {0}", ReleaseParser.Display(UpdateService.CurrentVersion));
+        UpdateVersionText.Text = Loc.F("Version {0}", UpdateService.CurrentVersion);
         Closed += (_, _) => _updateCancel?.Cancel();
         if (known is not null) ShowAvailable(known);
         RefreshUpdateButtons();
@@ -37,8 +37,8 @@ public partial class SettingsWindow
     private void ShowAvailable(ReleaseInfo release)
     {
         _release = release;
-        UpdateStatus.Text = Loc.F("Version {0} is available.", ReleaseParser.Display(release.Version));
-        InstallUpdateButton.Content = Loc.F("Install {0}", ReleaseParser.Display(release.Version));
+        UpdateStatus.Text = Loc.F("Version {0} is available.", release.Version);
+        InstallUpdateButton.Content = Loc.F("Install {0}", release.Version);
         InstallUpdateButton.Visibility = Visibility.Visible;
         SkipUpdateButton.Visibility = Visibility.Visible;
         UpdateNotesText.Text = release.Notes ?? "";
@@ -89,7 +89,7 @@ public partial class SettingsWindow
         RefreshUpdateButtons();
         UpdateProgress.Value = 0;
         UpdateProgress.Visibility = Visibility.Visible;
-        UpdateStatus.Text = Loc.F("Downloading {0}…", ReleaseParser.Display(_release.Version));
+        UpdateStatus.Text = Loc.F("Downloading {0}…", _release.Version);
         _updateCancel = new CancellationTokenSource();
         try
         {
