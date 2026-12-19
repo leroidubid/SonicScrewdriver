@@ -398,6 +398,29 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Style="{StaticResource Card}" Tag="Dim">
+                        <StackPanel>
+                            <TextBlock Text="Microphone per app" Style="{StaticResource CardTitle}"/>
+                            <CheckBox x:Name="AppMicOnBox" Style="{StaticResource SwitchToggle}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                                      Content="Cut the microphone for chosen apps only"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,4,0,0"
+                                       Text="One shortcut cuts your microphone for the apps below while every other app keeps hearing you. The chosen apps are sent to a silent virtual input. Off in competitive mode."/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                       Text="Windows applies this when an app opens its microphone. An app already in a call keeps hearing you until it reopens it: rejoin the call (or switch its input) after the shortcut."/>
+                            <TextBlock x:Name="AppMicStatus" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            <StackPanel x:Name="AppMicSettingsPanel">
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <ui:KeyCaptureBox x:Name="AppMicBox" Chord="True" AllowBare="True" Width="220" Height="32" Style="{StaticResource {x:Type TextBox}}"/>
+                                    <Button Content="Clear" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="ClearAppMic_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="AppMicError" Style="{StaticResource ErrorText}"/>
+                                <TextBlock Text="Apps without microphone" Foreground="{DynamicResource SubtleBrush}" Margin="0,10,0,4"/>
+                                <StackPanel x:Name="AppMicPanel"/>
+                                <Button HorizontalAlignment="Left" Content="+ Add app" Style="{StaticResource FlatButton}" Click="AddAppMic_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                 </StackPanel>
             </ScrollViewer>
         </TabItem>

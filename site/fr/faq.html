@@ -88,6 +88,9 @@
     <p><strong>Délai ajouté :</strong> votre voix fait un détour par le câble virtuel, ce qui ajoute du délai (l'application elle-même ajoute environ 10 à 20 ms). Mesuré sur un PC avec des tampons audio de 10 ms, d'un clic envoyé dans le câble à sa sortie : environ <strong>110 ms avec VB-Cable</strong>, environ <strong>180 ms avec Voicemeeter</strong> ; cela dépend du PC et du pilote. Avec <strong>un seul câble et sans inversion</strong>, utilisez VB-Cable seul : environ 70 ms plus rapide. Voicemeeter n'est utile que pour le mode <strong>inversion</strong>, qui demande deux câbles. Si les deux sont installés, choisissez les périphériques VB-Cable dans la carte du relais : l'application ne démarre alors jamais Voicemeeter.</p>
     <p>Le schéma du routage et le détail complet sont dans la <a href="../features.html#relay-routing">page des fonctionnalités</a> (en anglais).</p>
 
+    <h2 id="mic-per-app">Comment couper le micro pour une seule application ?</h2>
+    <p>Carte avancée <strong>Micro par application</strong> (onglet Microphone, à afficher avec « Paramètres avancés »). Elle envoie les applications choisies vers une entrée virtuelle silencieuse (Voicemeeter Out B3 ou A5 avec Potato, ou une sortie VB-Cable que le relais n'utilise pas) : elles n'entendent plus rien, les autres continuent de vous entendre. Sans entrée silencieuse (Voicemeeter Banana seul, par exemple), l'interrupteur est grisé. <strong>Important :</strong> Windows applique ce choix quand l'application ouvre son micro. Une application déjà en appel vous entend jusqu'à ce que vous <strong>rejoigniez l'appel</strong> (ou changiez son entrée) après le raccourci. Détails dans la <a href="../features.html#mic-per-app">page des fonctions</a>.</p>
+
     <h2 id="settings">Où sont enregistrés les réglages ?</h2>
     <p>Dans <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
 

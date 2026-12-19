@@ -170,6 +170,7 @@ public partial class SettingsWindow : Window
         if (_dimmed is null) BuildCompetitiveMarks();
         foreach (var part in _dimmed!) { part.IsEnabled = shortcutsOn; part.Opacity = shortcutsOn ? 1 : 0.4; }
         foreach (var badge in _badges.Concat(_tabMarks)) badge.Visibility = shortcutsOn ? Visibility.Collapsed : Visibility.Visible;
+        if (!_appMicAvailable) AppMicOnBox.IsEnabled = false; // no silent input: the switch stays off
     }
 
     private List<FrameworkElement>? _dimmed;                       // what is greyed out in competitive mode

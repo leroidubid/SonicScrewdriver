@@ -94,7 +94,7 @@ public partial class SettingsWindow
     /// </summary>
     private static readonly HashSet<string> AdvancedCards = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Free shortcuts", "Media keys", "Mute everything", "Automatic ducking", "Streamer mode", "Loudness leveling", "Now playing", "Quiet hours",
+        "Free shortcuts", "Media keys", "Mute everything", "Automatic ducking", "Streamer mode", "Loudness leveling", "Microphone per app", "Now playing", "Quiet hours",
         "Maximum volume per app", "Remembered routing", "Output device priority", "Competitive mode", "Backup", "Hidden apps",
     };
 

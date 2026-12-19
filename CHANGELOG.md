@@ -9,6 +9,13 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ### Added
 
+- **Microphone per app** (Settings > Microphone, advanced card, off by default): one shortcut cuts the microphone for the apps you
+  list while every other app keeps hearing it. The apps are routed (per-app input device of Windows) to a silent virtual input:
+  Voicemeeter Out B3, Out A5 or a VB-Cable output, never one the relay uses nor the default microphone, and checked silent by a
+  0.3 s recording; the switch is disabled with a message when there is none (Voicemeeter Banana has no spare cable). Measured: an
+  already open microphone stream does not follow the change, so the app must reopen its microphone (rejoin the call); the card and
+  the on-screen message say so. Starts unmuted; everything is put back on exit, in competitive mode, when the settings change, and
+  routing left by a crash is undone at start.
 - **Relay delay:** the relay card and the docs state the measured delay of the cable (about 110 ms with VB-Cable, about 180 ms with
   Voicemeeter); the output buffer went from 20 to 10 ms (about 18 ms less). With VB-Cable devices chosen, Voicemeeter is never started.
 - **Loudness leveling** (Settings > Audio, advanced card, off by default): apps that are much louder than the rest (a video ad,
