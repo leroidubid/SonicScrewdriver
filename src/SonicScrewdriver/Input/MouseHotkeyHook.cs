@@ -7,9 +7,10 @@ namespace SonicScrewdriver.Input;
 
 /// <summary>
 /// Low-level mouse hook for the shortcuts that use the middle button or the two side buttons (RegisterHotKey cannot see the
-/// mouse). Runs on its own thread so a busy UI thread never makes Windows drop it. A press that matches a chord exactly (same
-/// modifiers) is swallowed, with its release, so the click does not also act in the program under the cursor; any other click
-/// passes untouched. <c>onPressed</c> runs on the hook thread and must post its work elsewhere.
+/// mouse). Runs on its own thread so a busy UI thread never makes Windows drop it. Nothing is ever swallowed: a click that matches a
+/// chord still reaches the program under the cursor (a side button keeps its "back" use). Only the three buttons are looked at:
+/// every other message (movement, wheel, left and right buttons) is passed on before anything is read from it.
+/// <c>onPressed</c> runs on the hook thread and must post its work elsewhere.
 /// </summary>
 public sealed class MouseHotkeyHook : IDisposable
 {
@@ -22,7 +23,6 @@ public sealed class MouseHotkeyHook : IDisposable
     private readonly Action<string> _onPressed;
     private readonly LowLevelKeyboardProc _proc;
     private volatile IReadOnlyDictionary<Hotkey, string> _chords = new Dictionary<Hotkey, string>();
-    private readonly HashSet<int> _swallowed = new(); // buttons whose press was taken: touched only on the hook thread
     private Thread? _thread;
     private uint _threadId;
     private IntPtr _hook;
@@ -79,19 +79,10 @@ public sealed class MouseHotkeyHook : IDisposable
             if (nCode >= 0)
             {
                 var msg = (int)wParam;
-                var vk = ButtonOf(msg, Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).mouseData);
-                if (vk != 0)
+                if (msg is WM_MBUTTONDOWN or WM_XBUTTONDOWN) // movement and the other messages never get past this test
                 {
-                    if (msg is WM_MBUTTONDOWN or WM_XBUTTONDOWN)
-                    {
-                        if (_chords.TryGetValue(new Hotkey(KeyboardHook.CurrentModifiers(), vk), out var id))
-                        {
-                            _swallowed.Add(vk);
-                            _onPressed(id);
-                            return (IntPtr)1;
-                        }
-                    }
-                    else if (_swallowed.Remove(vk)) return (IntPtr)1;
+                    var vk = ButtonOf(msg, Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).mouseData);
+                    if (vk != 0 && _chords.TryGetValue(new Hotkey(KeyboardHook.CurrentModifiers(), vk), out var id)) _onPressed(id);
                 }
             }
         }
