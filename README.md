@@ -40,7 +40,7 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
 - **Advanced settings.** The settings window first shows only the basic cards; a switch at the top reveals the rest
   (free shortcuts, ducking, quiet hours, routing, competitive mode...). A search finds hidden settings and shows them.
 - **Mouse buttons in shortcuts.** The middle button and the two side buttons (Mouse 4, Mouse 5) can be part of a
-  shortcut, alone for the microphone relay or with a modifier for the others. The click still reaches the program under
+  shortcut, alone for Mute everything, Microphone, the microphone relay and Microphone per app, or with a modifier for the others. The click still reaches the program under
   the cursor.
 - **Device control.** Set the default output from the mixer, or right-click an app to send it to
   another output.
