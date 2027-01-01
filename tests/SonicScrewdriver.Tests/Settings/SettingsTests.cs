@@ -154,3 +154,34 @@ public class AppSettingsTests
         Assert.NotEmpty(s.Validate());
     }
 }
+
+public class LastGoodSettingsTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("ss-good-").FullName;
+    private string PathFile => Path.Combine(_dir, "settings.json");
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    [Fact]
+    public void A_corrupt_file_is_replaced_by_the_last_one_that_loaded()
+    {
+        File.WriteAllText(PathFile, """{ "HiddenApps": ["kept.exe"] }""");
+        new SettingsStore(PathFile).Load();
+        File.WriteAllText(PathFile, "{not json");
+        var store = new SettingsStore(PathFile);
+        Assert.Equal("kept.exe", Assert.Single(store.Load().HiddenApps));
+        Assert.True(store.RecoveredFromCorruption);
+        Assert.True(store.RestoredLastGood);
+        Assert.Equal("{not json", File.ReadAllText(PathFile + ".bak"));
+        Assert.Equal("kept.exe", Assert.Single(new SettingsStore(PathFile).Load().HiddenApps)); // it stays after a restart
+    }
+
+    [Fact]
+    public void A_corrupt_last_good_copy_means_the_defaults()
+    {
+        File.WriteAllText(PathFile, "{not json");
+        File.WriteAllText(PathFile + ".good", "nope");
+        var store = new SettingsStore(PathFile);
+        Assert.Single(store.Load().Bindings);
+        Assert.False(store.RestoredLastGood);
+    }
+}

@@ -51,6 +51,7 @@ public sealed class KeyboardHook : IDisposable
     {
         if (_thread is not null) return;
         _latch.Clear(); // a press cut short by an earlier Dispose must not linger
+        _bareDown.Clear();
         using var ready = new ManualResetEventSlim();
         Exception? error = null;
         _thread = new Thread(() =>

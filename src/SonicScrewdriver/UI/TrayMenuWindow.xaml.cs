@@ -21,6 +21,8 @@ public partial class TrayMenuWindow : Window
     public event EventHandler? SetupRequested;
     public event EventHandler? CompetitiveToggleRequested;
     public event EventHandler? QuitRequested;
+    public event EventHandler? MuteAllRequested;
+    public event EventHandler? SaveProfileRequested;
     /// <summary>The "update available" entry was chosen.</summary>
     public event EventHandler? UpdateRequested;
     /// <summary>A profile entry was chosen; the argument is the profile name.</summary>
@@ -61,13 +63,16 @@ public partial class TrayMenuWindow : Window
     /// the taskbar: above a bottom taskbar, below a top one, beside a side one. A second right-click on the icon just
     /// after the menu closed itself does not reopen it (the click that closed it was that same click).
     /// </summary>
-    public void ShowAt(Point cursor, Rect workArea, string device, IReadOnlyList<string> lines, bool competitive, string? hotkey, IReadOnlyList<string> profiles, string? update = null)
+    public void ShowAt(Point cursor, Rect workArea, string device, IReadOnlyList<string> lines, bool competitive, string? hotkey, IReadOnlyList<string> profiles, string? update = null, bool? muteAll = null)
     {
         if ((DateTime.UtcNow - _hiddenAt).TotalMilliseconds < 400) return;
 
         DeviceText.Text = Loc.T("Output: ") + device;
         UpdateItem.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
         UpdateItemText.Text = update ?? "";
+        MuteAllItem.Visibility = muteAll is null ? Visibility.Collapsed : Visibility.Visible;
+        MuteAllItemText.Text = muteAll == true ? Loc.T("Restore the muted apps") : Loc.T("Mute everything");
+        System.Windows.Automation.AutomationProperties.SetName(MuteAllItem, MuteAllItemText.Text);
         Lines.Children.Clear();
         foreach (var line in lines)
             Lines.Children.Add(new TextBlock { Text = line, Foreground = (Brush)FindResource("SubtleBrush"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -118,6 +123,15 @@ public partial class TrayMenuWindow : Window
     private void Competitive_Click(object sender, RoutedEventArgs e) => Run(CompetitiveToggleRequested);
     private void Quit_Click(object sender, RoutedEventArgs e) => Run(QuitRequested);
     private void Update_Click(object sender, RoutedEventArgs e) => Run(UpdateRequested);
+    private void MuteAll_Click(object sender, RoutedEventArgs e) => Run(MuteAllRequested);
+    private void SaveProfile_Click(object sender, RoutedEventArgs e) => Run(SaveProfileRequested);
+
+    private void Sound_Click(object sender, RoutedEventArgs e)
+    {
+        HideMenu();
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:sound") { UseShellExecute = true })?.Dispose(); }
+        catch (Exception ex) { Settings.ErrorLog.Default.Write("Windows sound settings", ex); }
+    }
 
     private void Run(EventHandler? handler)
     {

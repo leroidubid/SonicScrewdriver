@@ -1,4 +1,5 @@
 using SonicScrewdriver.Audio;
+using SonicScrewdriver.Localization;
 
 namespace SonicScrewdriver.UI;
 
@@ -18,7 +19,9 @@ public sealed class MicViewModel : ObservableObject
         _muted = mic.Muted;
     }
 
-    public string Name { get => _name; private set { if (value != _name) { _name = value; Raise(); } } }
+    public string Name { get => _name; private set { if (value != _name) { _name = value; Raise(); Raise(nameof(VolumeLabel)); Raise(nameof(MuteLabel)); } } }
+    public string VolumeLabel => Loc.F("Volume of {0}", Name);
+    public string MuteLabel => Loc.F("Mute {0}", Name);
 
     public double Volume
     {

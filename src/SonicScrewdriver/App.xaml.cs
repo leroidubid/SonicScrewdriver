@@ -103,6 +103,13 @@ public partial class App : Application
         var afterUpdate = UpdateRelaunch.TryParse(e.Args, out var previousPid);
         if (afterUpdate) UpdateRelaunch.WaitAndClean(previousPid);
 
+        if (!afterUpdate && CommandLine.LocalAnswer(e.Args, UpdateService.CurrentVersion) is { } answer)
+        {
+            CommandChannel.Print(answer, toOutput: true);
+            Shutdown((int)ExitCode.Ok);
+            return;
+        }
+
         Command? command = null;
         if (!afterUpdate && CommandLine.IsCommand(e.Args))
         {
@@ -202,7 +209,10 @@ public partial class App : Application
         _dispatcher = new ActionDispatcher(_audio, _media, new ForegroundProcess(), _osd);
         _dispatcher.CycleDeviceIds = _settings.CycleDeviceIds;
         _tray = new TrayIcon();
-        _tray.DefaultDeviceName = () => _audio.GetDevices().FirstOrDefault(d => d.IsDefault)?.Name;
+        _tray.DefaultDevice = () => _audio.GetDevices().FirstOrDefault(d => d.IsDefault);
+        _tray.MuteAllState = () => _settings.CompetitiveMode ? null : _muteAll.Active && !_muteAll.Solo;
+        _tray.MuteAllRequested += (_, _) => ToggleMuteAll();
+        _tray.SaveProfileRequested += (_, _) => SaveCurrentAsProfile();
         _tray.SetShortcuts(ShortcutLines(_settings));
         _tray.ProfileNames = () => _settings.Profiles.Select(p => p.Name).ToList();
         _tray.ProfileRequested += (_, name) => ApplyProfile(name);
@@ -213,12 +223,16 @@ public partial class App : Application
         _tray.CompetitiveModeToggled += (_, on) => SetCompetitive(on, notify: false);
         _tray.WheelScrolled += (_, notches) =>
         {
-            var v = Math.Clamp(_audio.MasterVolume + notches * (float)(WheelVolume.StepPerNotch / 100), 0f, 1f);
+            var step = WheelVolume.Step(NativeMethods.IsKeyDown(0x10)); // Shift: the tray has no keyboard focus
+            var v = Math.Clamp(_audio.MasterVolume + notches * (float)(step / 100), 0f, 1f);
             _audio.MasterVolume = v;
+            if (v > 0) _audio.MasterMuted = false;
             _osd.Show(null, Loc.T("Master volume"), $"{(int)MathF.Round(v * 100)} %");
+            _tray.RefreshTip();
         };
 
         _muteAll = new MuteAll(_audio);
+        _audio.SessionsChanged += (_, _) => { if (_muteAll.HasWaiting) Dispatcher.BeginInvoke(() => { if (!_settings.CompetitiveMode) _muteAll.RetryPending(); }); };
         _routing = new RoutingApplier(new AudioPolicyRouter(), () => _settings.CompetitiveMode);
         _micRouting = new RoutingApplier(new AudioPolicyRouter(AudioFlow.Capture), () => _settings.CompetitiveMode);
         _appMic = new AppMicMute(new AudioPolicyRouter(AudioFlow.Capture));
@@ -261,8 +275,14 @@ public partial class App : Application
         _runner = new CommandRunner(_audio, () => _settings.CompetitiveMode, on => SetCompetitive(on, notify: true))
         {
             ToggleMuteAll = ToggleMuteAll,
+            MuteOthers = exe => { _muteAll.Restore(); ToggleMuteAll(exe); },
+            UnmuteAll = () => { if (_muteAll.Active) ToggleMuteAll(_muteAll.Solo ? "" : null); },
             ApplyProfile = ApplyProfile,
             ToggleMic = ToggleMic,
+            SetMic = SetMic,
+            ToggleOption = ToggleOption,
+            ForegroundExe = new ForegroundProcess().GetForegroundExe,
+            CycleDeviceIds = () => _settings.CycleDeviceIds,
         };
         _commandWindow = CommandChannel.CreateServer(args => CommandLine.Parse(args, out _) is { } c ? _runner.Run(c) : ExitCode.Usage);
 
@@ -278,8 +298,11 @@ public partial class App : Application
         _autoTimer.Tick += (_, _) => PollAutoPrograms();
         PollAutoPrograms();
 
+        if (_store.Unreadable) _tray.Notify("Sonic Screwdriver", Loc.T("Settings file is in use: the last saved settings are used for now."));
         if (_store.RecoveredFromCorruption)
-            _tray.Notify("Sonic Screwdriver", Loc.T("Settings file was unreadable: defaults restored (backup in settings.json.bak)."));
+            _tray.Notify("Sonic Screwdriver", _store.RestoredLastGood
+                ? Loc.T("Settings file was unreadable: the last working settings were restored (backup in settings.json.bak).")
+                : Loc.T("Settings file was unreadable: defaults restored (backup in settings.json.bak)."));
     }
 
     /// <summary>
@@ -604,6 +627,22 @@ public partial class App : Application
         return true;
     }
 
+    /// <summary>Mutes or unmutes the default microphone to a given state (command line); false when there is none.</summary>
+    private bool SetMic(bool muted)
+    {
+        var temporary = _mic is null ? new MicrophoneService() : null;
+        try
+        {
+            var mic = _micGuard.Wrap((IMicrophone?)_mic ?? temporary!);
+            if (!mic.Available) return false;
+            if (mic.Muted != muted) mic.Muted = muted; // an unchanged state is not recorded as muted by the app
+            _osd.Show(null, mic.Name, muted ? Loc.T("Microphone muted") : Loc.T("Microphone unmuted"));
+            _tray?.SetMicMuted(_mic is not null && muted);
+            return true;
+        }
+        finally { temporary?.Dispose(); }
+    }
+
     private bool ToggleMic()
     {
         var temporary = _mic is null ? new MicrophoneService() : null;
@@ -753,11 +792,14 @@ public partial class App : Application
         ShortcutSummary.Lines(s.Bindings).Concat(ShortcutSummary.RemapLines(s.KeyRemaps)).Concat(ShortcutSummary.FreeLines(s.FreeHotkeys)).ToList();
 
     /// <summary>Mutes every app, or restores them; false when nothing is playing. The OSD (when on) says which.</summary>
-    private bool ToggleMuteAll()
+    private bool ToggleMuteAll() => ToggleMuteAll(null);
+
+    private bool ToggleMuteAll(string? keep)
     {
         _muteAll.Excluded = _settings.HiddenApps;
-        var result = _muteAll.Toggle();
-        if (result is not null) _osd.Show(null, Loc.T("Mute everything"), result.Value ? Loc.T("All apps muted") : Loc.T("Restored"));
+        var result = _muteAll.Toggle(keep);
+        if (result is null && !string.IsNullOrEmpty(keep)) return false; // nothing else plays: nothing to say
+        _osd.Show(null, Loc.T("Mute everything"), result is null && keep is null ? Loc.T("Nothing is playing.") : result == false ? Loc.T("Restored") : keep is null ? Loc.T("All apps muted") : Loc.T("Other apps muted"));
         return result is not null;
     }
 
@@ -776,16 +818,21 @@ public partial class App : Application
         else if (id == ActionIds.MicGate) OnMicIsolateKey();
         else if (id == ActionIds.AppMic) ToggleAppMic();
         else if (id.StartsWith(ActionIds.ProfilePrefix, StringComparison.Ordinal)) ApplyProfile(id[ActionIds.ProfilePrefix.Length..]);
-        else if (id.StartsWith(ActionIds.TogglePrefix, StringComparison.Ordinal)) ToggleOption(id[ActionIds.TogglePrefix.Length..]);
+        else if (id.StartsWith(ActionIds.TogglePrefix, StringComparison.Ordinal))
+        {
+            var option = id[ActionIds.TogglePrefix.Length..];
+            if (!ToggleOption(option) && OptionToggles.Find(option) is { } toggle)
+                _osd.Show(null, Loc.T(toggle.Label), Loc.T("The settings window is open: close it first."));
+        }
     }
 
     /// <summary>
     /// Switches an option on or off from its shortcut, saves it and applies it at once. Ignored while the settings window is open
     /// (its Save would overwrite the change); the on-screen message says the new state.
     /// </summary>
-    private void ToggleOption(string id)
+    private bool ToggleOption(string id)
     {
-        if (_settingsWindow is { IsLoaded: true } || OptionToggles.Find(id) is not { } toggle) return;
+        if (_settingsWindow is { IsLoaded: true } || OptionToggles.Find(id) is not { } toggle) return false;
         var on = OptionToggles.Flip(_settings, id) == true;
         switch (toggle.Id)
         {
@@ -798,6 +845,7 @@ public partial class App : Application
         }
         _osd.Show(null, Loc.T(toggle.Label), on ? Loc.T("On") : Loc.T("Off"));
         TrySave();
+        return true;
     }
 
     /// <summary>Applies a profile by name (tray menu, shortcut, command line); false when there is none. The OSD (when on) says what it did.</summary>
@@ -809,6 +857,29 @@ public partial class App : Application
         _osd.Show(null, Loc.F("Profile: {0}", profile.Name),
             total == 0 ? (r.MasterSet ? Loc.T("Master volume set") : Loc.T("Empty profile")) : r.Missing == 0 ? Loc.F("{0} app(s) set", r.Applied) : Loc.F("{0} of {1} apps set (others not playing)", r.Applied, total));
         return true;
+    }
+
+    /// <summary>
+    /// Tray menu: the apps that play now become a new profile, at the level the user had (not the one ducking or leveling lowered
+    /// them to). Refused while the settings window is open: its Save would drop the new profile.
+    /// </summary>
+    private void SaveCurrentAsProfile()
+    {
+        if (_settingsWindow is { IsLoaded: true })
+        {
+            _tray?.Notify("Sonic Screwdriver", Loc.T("The settings window is open: close it first."));
+            return;
+        }
+        var apps = _audio.GetApps();
+        if (apps.Count == 0)
+        {
+            _tray?.Notify("Sonic Screwdriver", Loc.T("Nothing is playing."));
+            return;
+        }
+        var profile = VolumeProfile.Capture(_settings.Profiles, Loc.T("Saved volumes"), apps.Select(a => (a.ExeName, _ledger.Original(a.ExeName) ?? a.Volume)));
+        _settings.Profiles.Add(profile);
+        TrySave();
+        _tray?.Notify("Sonic Screwdriver", Loc.F("Profile \"{0}\" saved.", profile.Name));
     }
 
     /// <summary>
@@ -928,7 +999,11 @@ public partial class App : Application
         if (_flyout is null)
         {
             _flyout = new FlyoutWindow(_audio, () => _settings, () => { TrySave(); }, _media,
-                () => _settings.MicrophoneInMixer && !_settings.CompetitiveMode && _mic is not null ? _micGuard.Wrap(_mic) : null);
+                () => _settings.MicrophoneInMixer && !_settings.CompetitiveMode && _mic is not null ? _micGuard.Wrap(_mic) : null)
+            {
+                ToggleMuteOthers = exe => ToggleMuteAll(exe),
+                MuteAllActive = () => _muteAll.Active,
+            };
             _flyout.IsVisibleChanged += (_, e) =>
             {
                 if (e.NewValue is false)
@@ -963,6 +1038,7 @@ public partial class App : Application
             imported.SkippedUpdateVersion = _settings.SkippedUpdateVersion;
         }
         _settingsWindow = new SettingsWindow(imported ?? _settings, _audio, _hotkeys.IsAvailable, _availableUpdate, imported is not null);
+        _settingsWindow.OriginalVolume = _ledger.Original;
         _settingsWindow.SetupRequested += () =>
         {
             _settingsWindow!.Close();
@@ -1002,7 +1078,7 @@ public partial class App : Application
         };
         _settingsWindow.Closed += (_, _) =>
         {
-            if (_settingsWindow is not null && _settings.CollapsedCards is null || !_settings.CollapsedCards.SequenceEqual(_settingsWindow.CollapsedCards)) { _settings.CollapsedCards = _settingsWindow.CollapsedCards; TrySave(); } // folding a card is saved even without Save
+            if (_settings.CollapsedCards is null || !_settings.CollapsedCards.SequenceEqual(_settingsWindow!.CollapsedCards)) { _settings.CollapsedCards = _settingsWindow!.CollapsedCards; TrySave(); } // folding a card is saved even without Save
             _settingsWindow = null;
             Dispatcher.BeginInvoke(MemoryTrim.Trim, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         };

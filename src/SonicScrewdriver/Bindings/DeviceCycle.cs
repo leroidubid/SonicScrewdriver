@@ -2,6 +2,10 @@ namespace SonicScrewdriver.Bindings;
 
 public static class DeviceCycle
 {
+    /// <summary>The ids in an order that does not move: the audio service lists the default device first, which would send the cycle back and forth between two devices.</summary>
+    public static List<string> Order(IEnumerable<Audio.AudioDevice> devices) =>
+        devices.OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(d => d.Id, StringComparer.Ordinal).Select(d => d.Id).ToList();
+
     /// <summary>
     /// Next output device in the cycle. <paramref name="selected"/> empty means every active device.
     /// Returns null when there is nothing to cycle through.

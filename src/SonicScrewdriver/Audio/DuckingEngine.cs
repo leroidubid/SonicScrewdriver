@@ -53,6 +53,9 @@ public sealed class DuckLedger
     /// <summary>The level currently applied to an app (what the sliders should show), or null when it is not lowered.</summary>
     public float? Applied(string exe) => _entries.TryGetValue(exe, out var e) ? e.Applied : null;
 
+    /// <summary>The level the user had for a lowered app, or null when it is not lowered.</summary>
+    public float? Original(string exe) => _entries.TryGetValue(exe, out var e) ? e.Original : null;
+
     /// <summary>The apps lowered by <paramref name="owner"/> with the level they come back to.</summary>
     public Dictionary<string, float> OriginalsOf(object owner) =>
         _entries.Where(kv => kv.Value.Factors.ContainsKey(owner)).ToDictionary(kv => kv.Key, kv => kv.Value.Original, StringComparer.OrdinalIgnoreCase);

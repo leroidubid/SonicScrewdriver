@@ -89,9 +89,10 @@ public class ProfileTests : IDisposable
 
         File.WriteAllText(path, "{ \"Profiles\": [ { \"Name\": \"Only name\" }, { \"Apps\": [ { \"ExeName\": \"a\", \"Volume\": 5 } ] }, 7 ] }");
         var weird = new SettingsStore(path);
-        // A malformed entry (wrong type) is a corrupt file: defaults, and a backup.
-        Assert.Empty(weird.Load().Profiles);
+        // A malformed entry (wrong type) is a corrupt file: a backup, and the last file that loaded.
+        Assert.Equal("Game night", Assert.Single(weird.Load().Profiles).Name);
         Assert.True(weird.RecoveredFromCorruption);
+        Assert.True(weird.RestoredLastGood);
 
         File.WriteAllText(path, "{ \"Profiles\": [ { \"Name\": \"Only name\" }, { \"Apps\": [ { \"ExeName\": \"a\", \"Volume\": 5 } ] } ] }");
         var ok = new SettingsStore(path).Load().Profiles;
@@ -135,5 +136,18 @@ public class ProfileTests : IDisposable
         Assert.Empty(t.Started(list, new HashSet<string> { "game.exe" }));            // new baseline
         Assert.True(ProfileTriggers.Any(list));
         Assert.False(ProfileTriggers.Any(new[] { Night() }));
+    }
+}
+
+public class CaptureProfileTests
+{
+    [Fact]
+    public void A_captured_profile_takes_the_first_free_name_and_rounds_the_levels()
+    {
+        var existing = new[] { new VolumeProfile("saved volumes 1", new()) };
+        var profile = VolumeProfile.Capture(existing, "Saved volumes", new[] { ("Spotify", 0.456f) });
+        Assert.Equal("Saved volumes 2", profile.Name);
+        Assert.Equal(new ProfileApp("spotify.exe", 46), Assert.Single(profile.Apps));
+        Assert.Null(profile.MasterVolume);
     }
 }

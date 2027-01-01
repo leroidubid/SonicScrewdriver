@@ -37,8 +37,13 @@ public sealed class TrayIcon : IDisposable
     private uint _lastClickTick;
     private TrayMenuWindow? _menu;
 
-    /// <summary>Name of the current default output device, shown at the top of the menu.</summary>
-    public Func<string?>? DefaultDeviceName { get; set; }
+    /// <summary>The current default output device: its name tops the menu, its name and level the tooltip.</summary>
+    public Func<Audio.AudioDevice?>? DefaultDevice { get; set; }
+
+    /// <summary>Null hides the "mute everything" entry (competitive mode); true when a restore is waiting.</summary>
+    public Func<bool?>? MuteAllState { get; set; }
+    public event EventHandler? MuteAllRequested;
+    public event EventHandler? SaveProfileRequested;
 
     /// <summary>The competitive-mode shortcut, shown next to its menu entry (null when none).</summary>
     public string? ModeHotkeyText { get; set; }
@@ -129,13 +134,18 @@ public sealed class TrayIcon : IDisposable
     private void UpdateTip()
     {
         // Competitive mode: no audio enumeration on every hover, the tip is just the mode line.
-        var tip = _competitive ? CompetitiveLine : Bindings.ShortcutSummary.Tooltip(DefaultDeviceName?.Invoke(), ActiveLines);
+        var device = _competitive ? null : DefaultDevice?.Invoke();
+        var tip = _competitive ? CompetitiveLine : Bindings.ShortcutSummary.Tooltip(device?.Name, ActiveLines,
+            device is null ? null : Bindings.ShortcutSummary.Level(device.Volume, device.Muted));
         if (tip == _tip) return;
         _tip = tip;
         var data = NewData(NIF_TIP);
         data.szTip = _tip;
         Shell_NotifyIcon(NIM_MODIFY, ref data);
     }
+
+    /// <summary>The level changed while the cursor is over the icon.</summary>
+    public void RefreshTip() => UpdateTip();
 
     public void Notify(string title, string text)
     {
@@ -215,11 +225,13 @@ public sealed class TrayIcon : IDisposable
             _menu.CompetitiveToggleRequested += (_, _) => CompetitiveModeToggled?.Invoke(this, !_competitive);
             _menu.ProfileRequested += (_, name) => ProfileRequested?.Invoke(this, name);
             _menu.UpdateRequested += (_, _) => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+            _menu.MuteAllRequested += (_, _) => MuteAllRequested?.Invoke(this, EventArgs.Empty);
+            _menu.SaveProfileRequested += (_, _) => SaveProfileRequested?.Invoke(this, EventArgs.Empty);
             _menu.QuitRequested += (_, _) => ExitRequested?.Invoke(this, EventArgs.Empty);
         }
         // The cursor sits on the taskbar: the menu is placed inside the work area of that monitor.
         var (cursor, work) = MonitorArea.AtCursor();
-        _menu.ShowAt(cursor, work, DefaultDeviceName?.Invoke() ?? Loc.T("none"), ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText);
+        _menu.ShowAt(cursor, work, DefaultDevice?.Invoke()?.Name ?? Loc.T("none"), ActiveLines, _competitive, ModeHotkeyText, ProfileNames?.Invoke() ?? Array.Empty<string>(), UpdateText, MuteAllState?.Invoke());
     }
 
     // --- Mouse wheel over the icon -------------------------------------------------------------

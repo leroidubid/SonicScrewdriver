@@ -44,8 +44,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="40"/>
                                     </Grid.ColumnDefinitions>
-                                    <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
-                                    <Slider x:Name="DeviceSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
+                                    <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}" AutomationProperties.Name="{Binding MuteLabel}"/>
+                                    <Slider x:Name="DeviceSlider" AutomationProperties.Name="{Binding VolumeLabel}" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
                                     <TextBlock Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                                TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
                                 </Grid>
@@ -58,7 +58,7 @@
                                           <Border Background="{DynamicResource AppRowBrush}" CornerRadius="6" Padding="8,6,8,6" Margin="0,2">
                                             <Grid Background="Transparent" ToolTip="{Binding ExeName}"
                                                   ui:WheelVolume.Slider="{Binding ElementName=AppSlider}"
-                                                  ContextMenuOpening="AppRow_ContextMenuOpening">
+                                                  ContextMenuOpening="AppRow_ContextMenuOpening" MouseUp="AppRow_MouseUp">
                                                 <Grid.ContextMenu>
                                                     <ContextMenu/>
                                                 </Grid.ContextMenu>
@@ -84,8 +84,8 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
-                                                    <Slider x:Name="AppSlider" Grid.Column="1" Margin="6,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
+                                                    <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}" AutomationProperties.Name="{Binding MuteLabel}"/>
+                                                    <Slider x:Name="AppSlider" AutomationProperties.Name="{Binding VolumeLabel}" Grid.Column="1" Margin="6,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
                                                 </Grid>
                                                 <TextBlock Grid.Row="1" Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                                            TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
@@ -139,8 +139,8 @@
                               <ColumnDefinition Width="*"/>
                               <ColumnDefinition Width="40"/>
                           </Grid.ColumnDefinitions>
-                          <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}"/>
-                          <Slider x:Name="MicSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
+                          <ToggleButton Style="{StaticResource MuteToggle}" IsChecked="{Binding Muted}" AutomationProperties.Name="{Binding MuteLabel}"/>
+                          <Slider x:Name="MicSlider" AutomationProperties.Name="{Binding VolumeLabel}" Grid.Column="1" Margin="8,0" Style="{StaticResource FlatSlider}" Value="{Binding Volume}"/>
                           <TextBlock Grid.Column="2" Foreground="{DynamicResource FgBrush}" VerticalAlignment="Center"
                                      TextAlignment="Right" Text="{Binding Volume, StringFormat={}{0:0}}"/>
                       </Grid>

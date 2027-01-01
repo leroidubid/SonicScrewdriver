@@ -68,11 +68,24 @@ public static class CommandChannel
         finally { Marshal.FreeHGlobal(buffer); }
     }
 
-    /// <summary>Prints on the console that started this process (a WinExe has none of its own); silent when launched from Explorer.</summary>
-    public static void Print(string message)
+    /// <summary>
+    /// Prints on the console that started this process (a WinExe has none of its own); silent when launched from Explorer.
+    /// <paramref name="toOutput"/>: an answer (help, version) goes to standard output, so it can be redirected; errors stay on standard error.
+    /// </summary>
+    public static void Print(string message, bool toOutput = false)
     {
-        if (!AttachConsole(-1)) return;
-        try { using var err = Console.OpenStandardError(); var bytes = System.Text.Encoding.UTF8.GetBytes(message + Environment.NewLine); err.Write(bytes, 0, bytes.Length); err.Flush(); }
+        // A redirected stream is used as it is: attaching to the parent console would replace its handle.
+        var redirected = GetFileType(GetStdHandle(toOutput ? -11 : -12)) is FileTypeDisk or FileTypePipe;
+        if (!redirected && !AttachConsole(-1)) return;
+        try
+        {
+            using var stream = toOutput ? Console.OpenStandardOutput() : Console.OpenStandardError();
+            if (stream == System.IO.Stream.Null) return;
+            var encoding = redirected ? new System.Text.UTF8Encoding(false) : Console.OutputEncoding; // the console's code page, or accents are garbled
+            var bytes = encoding.GetBytes(message + Environment.NewLine);
+            stream.Write(bytes, 0, bytes.Length);
+            stream.Flush();
+        }
         catch (Exception) { }
     }
 
@@ -92,4 +105,12 @@ public static class CommandChannel
 
     [DllImport("kernel32.dll")]
     private static extern bool AttachConsole(int processId);
+
+    private const int FileTypeDisk = 1, FileTypePipe = 3;
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GetStdHandle(int handle);
+
+    [DllImport("kernel32.dll")]
+    private static extern int GetFileType(IntPtr handle);
 }

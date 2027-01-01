@@ -32,11 +32,14 @@ public static class ShortcutSummary
             .Select(f => $"{f.Chord} {Settings.FreeHotkey.ActionLabel(f.Action)} → {Format(f.Target)}").ToList();
 
     /// <summary>"Output: device" line, then one line per shortcut.</summary>
-    public static string Tooltip(string? defaultDevice, IReadOnlyList<string> lines)
+    public static string Tooltip(string? defaultDevice, IReadOnlyList<string> lines, string? level = null)
     {
-        var tip = Loc.T("Output: ") + (defaultDevice ?? Loc.T("none")) + "\n" + (lines.Count == 0 ? Loc.T("No shortcuts") : string.Join("\n", lines));
+        var tip = Loc.T("Output: ") + (defaultDevice ?? Loc.T("none")) + (level is null ? "" : " (" + level + ")") + "\n" + (lines.Count == 0 ? Loc.T("No shortcuts") : string.Join("\n", lines));
         return tip.Length <= TooltipMax ? tip : tip[..(TooltipMax - 1)] + "…";
     }
+
+    /// <summary>"45 %", or "Muted".</summary>
+    public static string Level(float volume, bool muted) => muted ? Loc.T("Muted") : $"{(int)MathF.Round(volume * 100)} %";
 
     private static string Format(Modifiers m)
     {

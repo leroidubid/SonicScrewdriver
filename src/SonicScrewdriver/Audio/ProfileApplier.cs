@@ -42,6 +42,7 @@ public static class ProfileApplier
         }
         var master = profile.MasterVolume is { } m;
         if (master) audio.MasterVolume = profile.MasterVolume!.Value / 100f;
+        if (profile.MasterVolume > 0) audio.MasterMuted = false;
         return new ProfileResult(applied, missing, master);
     }
 }

@@ -49,15 +49,22 @@
       </thead>
       <tbody>
         <tr><td><code>--set &lt;app&gt; &lt;0-100&gt;</code></td><td>Sets the app's volume (the maximum volume of the app still applies) and unmutes it when above 0</td></tr>
+        <tr><td><code>--volume-up &lt;app&gt; [step]</code> / <code>--volume-down &lt;app&gt; [step]</code></td><td>Changes the app's volume by a step (1-50, 5 by default) and unmutes it</td></tr>
         <tr><td><code>--mute &lt;app&gt;</code> / <code>--unmute &lt;app&gt;</code> / <code>--toggle-mute &lt;app&gt;</code></td><td>Mutes, unmutes or toggles the app</td></tr>
+        <tr><td><code>--master &lt;0-100&gt;</code> / <code>--toggle-master-mute</code></td><td>Sets or mutes the Windows master volume</td></tr>
+        <tr><td><code>--next-output</code> / <code>--previous-output</code></td><td>Changes the default output, among the devices of the cycle</td></tr>
+        <tr><td><code>--output &lt;name&gt;</code></td><td>Makes this output the default: full name, or a part that only one device has</td></tr>
         <tr><td><code>--profile "&lt;name&gt;"</code></td><td>Applies a volume profile</td></tr>
         <tr><td><code>--mute-all</code></td><td>Mutes every app, or restores them (same as the shortcut)</td></tr>
-        <tr><td><code>--mic-mute</code></td><td>Mutes or unmutes the default microphone</td></tr>
+        <tr><td><code>--mute-others &lt;app&gt;</code> / <code>--unmute-all</code></td><td>Mutes every app but this one; restores what was muted</td></tr>
+        <tr><td><code>--mic-mute</code> / <code>--mic-on</code> / <code>--mic-off</code></td><td>Toggles, unmutes or mutes the default microphone</td></tr>
+        <tr><td><code>--toggle &lt;option&gt;</code></td><td>Switches <code>ducking</code>, <code>streamer</code>, <code>leveling</code>, <code>quiet</code>, <code>relay</code> or <code>osd</code></td></tr>
         <tr><td><code>--toggle-competitive</code></td><td>Switches competitive mode</td></tr>
+        <tr><td><code>--help</code> / <code>--version</code></td><td>Prints the commands or the version (the app does not need to run)</td></tr>
       </tbody>
     </table></div>
     <!-- keep in sync with README -->
-    <p><code>&lt;app&gt;</code> is the exe name, with or without <code>.exe</code> (<code>spotify</code> and <code>spotify.exe</code> are the same). Examples:</p>
+    <p><code>&lt;app&gt;</code> is the exe name, with or without <code>.exe</code> (<code>spotify</code> and <code>spotify.exe</code> are the same), or <code>foreground</code> for the window in front. Examples:</p>
 <pre><code>SonicScrewdriver.exe --set spotify.exe 30
 SonicScrewdriver.exe --mute discord
 SonicScrewdriver.exe --profile "Game night"</code></pre>
@@ -75,6 +82,7 @@ SonicScrewdriver.exe --profile "Game night"</code></pre>
         <tr><td><code>3</code></td><td>The app (or the profile, or the microphone) was not found (an app is found only while it plays sound)</td></tr>
         <tr><td><code>4</code></td><td>Refused because competitive mode is on (only <code>--toggle-competitive</code> works then, like the shortcuts)</td></tr>
         <tr><td><code>5</code></td><td>No answer</td></tr>
+        <tr><td><code>6</code></td><td>The settings window is open (<code>--toggle</code>)</td></tr>
       </tbody>
     </table></div>
     <p>A short message is printed on the console that started the command (nothing is shown when started from a shortcut or a launcher).</p>
