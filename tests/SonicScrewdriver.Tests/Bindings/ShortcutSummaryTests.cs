@@ -33,6 +33,13 @@ public class ShortcutSummaryTests
     }
 
     [Fact]
+    public void Tooltip_shows_the_level_of_the_output()
+    {
+        Assert.StartsWith("Output: Headset (45 %)\n", ShortcutSummary.Tooltip("Headset", Array.Empty<string>(), ShortcutSummary.Level(0.45f, false)));
+        Assert.Equal("Muted", ShortcutSummary.Level(0.45f, true));
+    }
+
+    [Fact]
     public void Tooltip_without_shortcuts_says_so()
         => Assert.Equal("Output: none\nNo shortcuts", ShortcutSummary.Tooltip(null, Array.Empty<string>()));
 }

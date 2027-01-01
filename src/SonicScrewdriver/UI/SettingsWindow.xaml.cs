@@ -111,7 +111,8 @@ public partial class SettingsWindow : Window
         AddHandler(System.Windows.Controls.Primitives.Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, e) => { if (e.OriginalSource is UIElement { IsKeyboardFocusWithin: true } and not TabControl) MarkDirty(); }));
         AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
         {
-            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == SearchClearButton || b == CheckUpdateButton || b == InstallUpdateButton || b == ExportButton || b == ImportButton)) return;
+            if (e.OriginalSource is Button b && (b == SaveButton || b == SaveExitButton || b == CancelButton || b == SearchClearButton || b == CheckUpdateButton || b == InstallUpdateButton || b == ExportButton || b == ImportButton
+                || b == DiagnosticsButton || b == FolderButton || b == SkipUpdateButton || b == ExpandAllButton || b == CollapseAllButton)) return;
             MarkDirty();
         }));
         _savedTimer.Tick += (_, _) => { _savedTimer.Stop(); SavedText.Visibility = Visibility.Collapsed; };
@@ -332,6 +333,8 @@ public partial class SettingsWindow : Window
             return Loc.F("{0} is already used by another free shortcut. Clear it first.", chord);
         if (_chordBoxes.Any(b => string.Equals(b.Value, chord, StringComparison.OrdinalIgnoreCase)))
             return Loc.F("{0} is already used by another shortcut. Clear it first.", chord);
+        if (self is null && Hotkey.TryParse(chord, out var mode) && MouseHotkeyHook.IsMouseButton(mode.VirtualKey))
+            return Loc.T("The competitive mode shortcut cannot use a mouse button.");
         if (self is not null && string.Equals(ModeHotkeyBox.Value, chord, StringComparison.OrdinalIgnoreCase))
             return Loc.F("{0} is the competitive mode shortcut. Choose another combination.", chord);
         if (self is not null && Hotkey.TryParse(chord, out var h) && _hotkeyAvailable?.Invoke(h) == false)

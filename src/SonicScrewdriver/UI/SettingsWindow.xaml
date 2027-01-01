@@ -56,8 +56,8 @@
                     <Button x:Name="SearchClearButton" Content="&#x2715;" ToolTip="Clear search" Style="{StaticResource LinkButton}" Foreground="{DynamicResource SubtleBrush}"
                             HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Visibility="Collapsed" Click="SearchClear_Click"/>
                 </Grid>
-                <Button Content="Expand all" Style="{StaticResource LinkButton}" Click="ExpandAll_Click"/>
-                <Button Content="Collapse all" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="CollapseAll_Click"/>
+                <Button x:Name="ExpandAllButton" Content="Expand all" Style="{StaticResource LinkButton}" Click="ExpandAll_Click"/>
+                <Button x:Name="CollapseAllButton" Content="Collapse all" Style="{StaticResource LinkButton}" Margin="12,0,0,0" Click="CollapseAll_Click"/>
             </StackPanel>
             <TextBlock Text="Settings" FontSize="22" FontWeight="SemiBold"/>
         </DockPanel>
@@ -177,6 +177,12 @@
                         <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="ExportButton" Content="Export settings…" Style="{StaticResource FlatButton}" Padding="14,6" Click="Export_Click"/>
                             <Button x:Name="ImportButton" Content="Import settings…" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="Import_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button x:Name="DiagnosticsButton" Content="Copy diagnostic info" Style="{StaticResource FlatButton}" Padding="14,6" Click="Diagnostics_Click"
+                                    ToolTip="Version, Windows and which options are on. No app, device or file names."/>
+                            <Button x:Name="FolderButton" Content="Open settings folder" Style="{StaticResource FlatButton}" Padding="14,6" Margin="8,0,0,0" Click="Folder_Click"
+                                    ToolTip="The folder of settings.json and log.txt."/>
                         </StackPanel>
                         <TextBlock x:Name="BackupStatus" Style="{StaticResource Hint}"/>
                     </StackPanel>

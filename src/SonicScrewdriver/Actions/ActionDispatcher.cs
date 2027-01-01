@@ -80,7 +80,7 @@ public sealed class ActionDispatcher
         {
             case MediaKey.VolumeUp:
             case MediaKey.VolumeDown:
-                var nextId = DeviceCycle.Next(devices.Select(d => d.Id).ToList(), current?.Id, CycleDeviceIds,
+                var nextId = DeviceCycle.Next(DeviceCycle.Order(devices), current?.Id, CycleDeviceIds,
                     key == MediaKey.VolumeUp ? 1 : -1);
                 var next = devices.FirstOrDefault(d => d.Id == nextId);
                 if (next is null) { _osd.Show(null, Loc.T("Output device"), Loc.T("No output device")); return; }

@@ -217,7 +217,12 @@ public sealed class AppSettings
         if (!string.IsNullOrWhiteSpace(CompetitiveHotkey) && !Hotkey.TryParse(CompetitiveHotkey, out _))
             errors.Add(Loc.T("Competitive mode shortcut: use at least one modifier plus a key, e.g. Ctrl+Alt+F9."));
         var chords = new HashSet<Hotkey>();
-        if (Hotkey.TryParse(CompetitiveHotkey, out var modeChord)) chords.Add(modeChord);
+        if (Hotkey.TryParse(CompetitiveHotkey, out var modeChord))
+        {
+            chords.Add(modeChord);
+            // It stays registered in competitive mode: a mouse button would keep the mouse hook installed there.
+            if (MouseHotkeyHook.IsMouseButton(modeChord.VirtualKey)) errors.Add(Loc.T("The competitive mode shortcut cannot use a mouse button."));
+        }
         for (var i = 0; i < FreeHotkeys.Count; i++)
         {
             var f = FreeHotkeys[i];
@@ -288,6 +293,8 @@ public sealed class AppSettings
         ValidateChord(MuteAllHotkey, Loc.T("Mute everything shortcut"), chords, errors, allowBare: true);
         ValidateChord(MicMuteHotkey, Loc.T("Microphone shortcut"), chords, errors, allowBare: true);
         if (MicRelayEnabled == true) ValidateRelay(chords, errors);
+        foreach (var toggle in OptionToggles.All)
+            if (ToggleHotkeys.TryGetValue(toggle.Id, out var toggleChord)) ValidateChord(toggleChord, Loc.F("{0} shortcut", Loc.T(toggle.Label)), chords, errors);
         if (AppMicMuteEnabled)
         {
             ValidateChord(AppMicMuteHotkey, Loc.T("Microphone per app shortcut"), chords, errors, allowBare: true);
@@ -299,8 +306,6 @@ public sealed class AppSettings
     private void ValidateRelay(HashSet<Hotkey> chords, List<string> errors)
     {
         ValidateChord(MicGateHotkey, Loc.T("Microphone relay shortcut"), chords, errors, allowBare: true);
-        foreach (var toggle in OptionToggles.All)
-            if (ToggleHotkeys.TryGetValue(toggle.Id, out var toggleChord)) ValidateChord(toggleChord, Loc.F("{0} shortcut", Loc.T(toggle.Label)), chords, errors);
         var gateUsed = !string.IsNullOrWhiteSpace(MicGateHotkey) || !string.IsNullOrWhiteSpace(MicGateTargetExe);
         if (gateUsed && string.IsNullOrWhiteSpace(MicGateSourceId))
             errors.Add(Loc.T("Microphone relay: choose your real microphone."));

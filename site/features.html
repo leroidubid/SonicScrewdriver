@@ -43,7 +43,7 @@
 
     <!-- keep in sync with README -->
     <h2 id="mixer">Per-app mixer</h2>
-    <p>Click the tray icon to see every output device, its volume, and the apps playing on it. Each app gets its own slider and mute button, and the list updates live. You can set the default output from the mixer, or right-click an app to send it to another output. Scroll over the tray icon to change the master volume, or over a mixer row to change that app.</p>
+    <p>Click the tray icon to see every output device, its volume, and the apps playing on it. Each app gets its own slider and mute button, and the list updates live. You can set the default output from the mixer, or right-click an app to send it to another output. Scroll over the tray icon to change the master volume, or over a mixer row to change that app; <kbd>Shift</kbd> makes the step finer (1 instead of 2). A middle click on an app, or <kbd>M</kbd> on the focused row, mutes it. Right-click an app to mute all the other apps, then to restore them.</p>
     <p><img src="img/mixer.png" width="270" height="381" alt="The tray mixer: output devices and per-app sliders"></p>
     <p><img class="demo" src="img/gifs/flyout.gif" width="360" height="531" loading="lazy" alt="Animation: the mixer with the speakers and apps, then the other output opened; the microphone section is at the bottom"></p>
 
@@ -153,7 +153,7 @@
 
     <!-- keep in sync with README -->
     <h2 id="mute-all">Mute everything</h2>
-    <p>One shortcut mutes every app, the next press restores each app's previous state exactly. The Windows master volume is not touched.</p>
+    <p>One shortcut mutes every app, the next press restores each app's previous state exactly. The Windows master volume is not touched. After <strong>Mute the other apps</strong>, it mutes the app you kept as well, and the next press restores them all. An app that quits while muted gets its sound back when it returns.</p>
 
     <h2 id="quiet-hours">Quiet hours</h2>
     <p>No loud surprise at night. Add one or more time windows (for example 23:00 to 07:00) with a maximum for the Windows master volume, 30&nbsp;% for instance: during the window the master volume is capped at that level. Off by default, and off in competitive mode.</p>
@@ -182,7 +182,7 @@
     <!-- keep in sync with README -->
     <h2 id="tray">Tray tooltip and menu</h2>
     <p>A <strong>middle click</strong> on the tray icon opens the settings directly.</p>
-    <p>The tray tooltip and the right-click menu show the current output device and your shortcuts. The menu is drawn like the mixer (same theme, above the taskbar, closes on <kbd>Escape</kbd> or a click elsewhere, usable with the arrow keys) and holds Settings, the Competitive mode switch and Quit.</p>
+    <p>The tray tooltip and the right-click menu show the current output device and your shortcuts; the tooltip also shows the level of the output. The menu is drawn like the mixer (same theme, above the taskbar, closes on <kbd>Escape</kbd> or a click elsewhere, usable with the arrow keys) and holds the volume profiles, Mute everything, Save volumes as a profile, Windows sound settings, Settings, the Competitive mode switch and Quit.</p>
 
     <!-- keep in sync with README -->
     <h2 id="osd">On-screen display</h2>
@@ -199,7 +199,7 @@
 
     <!-- keep in sync with README -->
     <h2 id="settings">Settings window</h2>
-    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has five tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>Shortcuts</strong>, <strong>Audio</strong>, <strong>Microphone</strong>, <strong>Apps and devices</strong> and <strong>General</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>.</p>
+    <p>Right-click the tray icon, then <strong>Settings</strong>. The window has five tabs (<kbd>Ctrl</kbd> + <kbd>Tab</kbd> or the arrow keys switch between them): <strong>General</strong>, <strong>Shortcuts</strong>, <strong>Audio</strong>, <strong>Microphone</strong> and <strong>Apps and devices</strong>, each made of one card per topic. <strong>Save</strong> applies the settings and keeps the window open; <strong>Save &amp; exit</strong> (<kbd>Enter</kbd>) applies them and closes the window. Settings are stored in <code>%APPDATA%\SonicScrewdriver\settings.json</code>; if that file cannot be read, the last good copy (<code>settings.json.good</code>) is used. <strong>General &gt; Backup</strong> can export and import the settings, open their folder, and copy diagnostic info for a bug report (no app or device names).</p>
     <h3 id="search">Find a setting</h3>
     <p>Type in the search box at the top (or press <kbd>Ctrl</kbd> + <kbd>F</kbd>): only the cards that match stay, unfolded, and the tabs without a match are dimmed. Clear the box (<kbd>Esc</kbd> or the cross) and your own folded cards come back as they were.</p>
     <p><img class="demo" src="img/gifs/search.gif" width="640" height="592" loading="lazy" alt="Animation: typing micro in the search box shows the matching cards and dims the other tabs; clearing it brings the full list back"></p>

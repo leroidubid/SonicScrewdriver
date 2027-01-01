@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using SonicScrewdriver.Audio;
+using SonicScrewdriver.Localization;
 using SonicScrewdriver.Media;
 
 namespace SonicScrewdriver.UI;
@@ -46,9 +47,15 @@ public sealed class AppVolumeViewModel : ObservableObject
             if (value == _displayName) return;
             _displayName = value;
             Raise();
+            Raise(nameof(VolumeLabel));
+            Raise(nameof(MuteLabel));
         }
     }
     public ImageSource? Icon => _icon;
+
+    /// <summary>What a screen reader says for the row's slider and mute button.</summary>
+    public string VolumeLabel => Loc.F("Volume of {0}", DisplayName);
+    public string MuteLabel => Loc.F("Mute {0}", DisplayName);
 
     private string _nowPlaying = "";
     private bool _isPlaying;
@@ -137,6 +144,8 @@ public sealed class DeviceViewModel : ObservableObject
 
     public string Id { get; }
     public string Name { get; }
+    public string VolumeLabel => Loc.F("Volume of {0}", Name);
+    public string MuteLabel => Loc.F("Mute {0}", Name);
     public ObservableCollection<AppVolumeViewModel> Apps { get; } = new();
 
     private bool _collapsed;
@@ -164,6 +173,7 @@ public sealed class DeviceViewModel : ObservableObject
             _volume = v;
             _audio.SetDeviceVolume(Id, (float)(v / 100));
             Raise();
+            if (_muted && v > 0) Muted = false; // like the apps: changing the level of a muted output unmutes it
         }
     }
 

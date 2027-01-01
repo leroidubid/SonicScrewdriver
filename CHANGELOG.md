@@ -7,6 +7,41 @@ a way you will notice, the minor number for new features, the patch number for b
 
 ## [Unreleased]
 
+## [2.1.0] - 2027-01-01
+
+### Added
+
+- **Command line:** `--volume-up` / `--volume-down <app> [step]`, `--master <0-100>`, `--toggle-master-mute`, `--next-output` /
+  `--previous-output`, `--output <name>`, `--mute-others <app>`, `--unmute-all`, `--toggle <option>`, `--mic-on` / `--mic-off`, and `foreground` as an app name. `--help` and `--version`
+  answer even when the app is not running. New exit code `6` (the settings window is open).
+- **Mixer:** middle click on an app, or the M key on the focused row, mutes it. Right-click an app to mute all the other apps.
+  Shift with the wheel (mixer and tray icon) steps by 1 instead of 2.
+- **Tray:** the tooltip shows the level of the output. The menu can mute everything, save the current volumes as a profile and
+  open the Windows sound settings.
+- **Settings > General > Backup:** copy diagnostic info for a bug report (no app or device names), open the settings folder.
+- Screen readers name the volume sliders and mute buttons of the mixer.
+
+### Fixed
+
+- The output cycle reaches every device, not only two of them: it now follows the alphabetical order.
+- "Mute everything" after "Mute the other apps" mutes the kept app instead of restoring; an app that quit while muted is
+  unmuted when it comes back.
+- A settings file locked at start is no longer replaced by the defaults.
+- The competitive mode shortcut can no longer be a mouse button (it kept the mouse hook installed in that mode).
+  One already set on a mouse button is cleared: choose another.
+- Raising the master volume unmutes it (tray wheel, mixer, profiles).
+- Small wheel movements (touchpads) move the mixer sliders; keys alone work again right after competitive mode.
+- The settings window: folding cards, "Skip this version" and the backup buttons no longer mark it as modified; profiles
+  take the level you set, not the ducked one; option shortcuts are checked with the relay off; an update download that
+  times out says so. An option shortcut ignored because this window is open says so.
+- `--help` and `--version` go to standard output, with correct accents.
+
+### Changed
+
+- A settings file that cannot be read is replaced by the last good copy (`settings.json.good`, the previous saved version), not by
+  the defaults.
+- Each entry of `log.txt` states the version of the app.
+
 ## [2.0.0] - 2026-12-19
 
 ### Added
@@ -326,6 +361,7 @@ First public release.
   anti-cheat software strips and may log). It reads their path with the minimal right, and app names and icons come
   from the file on disk.
 
+[2.1.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v2.1.0
 [2.0.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v2.0.0
 [1.2.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v1.2.0
 [1.1.0]: https://github.com/leroidubid/SonicScrewdriver/releases/tag/v1.1.0

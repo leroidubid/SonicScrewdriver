@@ -28,6 +28,13 @@ public class CommandLineTests
     [InlineData("--profile")]
     [InlineData("--toggle-competitive", "x")]
     [InlineData("--nope")]
+    [InlineData("--volume-up")]
+    [InlineData("--volume-up", "a", "0")]
+    [InlineData("--volume-down", "a", "51")]
+    [InlineData("--master")]
+    [InlineData("--master", "101")]
+    [InlineData("--toggle", "nothing")]
+    [InlineData("--mic-on", "x")]
     public void Invalid_calls_return_a_message(params string[] args)
     {
         Assert.Null(CommandLine.Parse(args, out var error));
@@ -60,8 +67,20 @@ public class CommandLineTests
         {
             new Command(CommandKind.Set, "a.exe", 42), new Command(CommandKind.Mute, "a.exe"), new Command(CommandKind.Profile, "Game night"),
             new Command(CommandKind.ToggleCompetitive), new Command(CommandKind.MuteAll), new Command(CommandKind.MicMute),
+            new Command(CommandKind.Unmute, "a.exe"), new Command(CommandKind.ToggleMute, "a.exe"),
+            new Command(CommandKind.VolumeUp, "a.exe", 5), new Command(CommandKind.VolumeDown, "a.exe", 10), new Command(CommandKind.Master, null, 40),
+            new Command(CommandKind.ToggleMasterMute), new Command(CommandKind.NextOutput), new Command(CommandKind.PreviousOutput),
+            new Command(CommandKind.Toggle, "ducking"), new Command(CommandKind.MicOn), new Command(CommandKind.MicOff),
         })
             Assert.Equal(c, Parse(c.ToArgs()));
+    }
+
+    [Fact]
+    public void Help_and_version_are_answered_without_the_running_app()
+    {
+        Assert.Equal("Sonic Screwdriver 2.3.4", CommandLine.LocalAnswer(new[] { "--VERSION" }, new Version(2, 3, 4)));
+        Assert.Equal(CommandLine.Usage, CommandLine.LocalAnswer(new[] { "--help" }, new Version(1, 0, 0)));
+        Assert.Null(CommandLine.LocalAnswer(new[] { "--mute-all" }, new Version(1, 0, 0)));
     }
 
     [Fact]
@@ -145,6 +164,72 @@ public class CommandRunnerTests
         Assert.Equal(new[] { false }, calls);
         Assert.Equal(ExitCode.Ok, runner.Run(new Command(CommandKind.ToggleCompetitive)));
         Assert.Equal(new[] { false, true }, calls);
+    }
+
+    [Fact]
+    public void Volume_up_and_down_step_within_the_limit_and_unmute()
+    {
+        var (runner, audio, _) = Make();
+        audio.Apps["spotify.exe"] = (0.5f, true);
+        Assert.Equal(ExitCode.Ok, runner.Run(new Command(CommandKind.VolumeUp, "spotify.exe", 10)));
+        Assert.Equal((0.6f, false), audio.Apps["spotify.exe"]);
+        audio.Limits.Set(new[] { new SonicScrewdriver.Settings.AppLimit("spotify.exe", 60) });
+        runner.Run(new Command(CommandKind.VolumeUp, "spotify.exe", 10));
+        Assert.Equal(0.6f, audio.Apps["spotify.exe"].Vol);
+        runner.Run(new Command(CommandKind.VolumeDown, "spotify.exe", 50));
+        runner.Run(new Command(CommandKind.VolumeDown, "spotify.exe", 50));
+        Assert.Equal(0f, audio.Apps["spotify.exe"].Vol);
+        Assert.Equal(ExitCode.NotFound, runner.Run(new Command(CommandKind.VolumeUp, "nothing.exe", 5)));
+    }
+
+    [Fact]
+    public void Master_and_outputs()
+    {
+        var (runner, audio, _) = Make();
+        audio.MasterMuted = true;
+        Assert.Equal(ExitCode.Ok, runner.Run(new Command(CommandKind.Master, null, 40)));
+        Assert.Equal((0.4f, false), (audio.MasterVolume, audio.MasterMuted));
+        runner.Run(new Command(CommandKind.ToggleMasterMute));
+        Assert.True(audio.MasterMuted);
+        audio.DeviceList = new()
+        {
+            new("a", "A", true, 1f, false, Array.Empty<SonicScrewdriver.Audio.AudioApp>()),
+            new("b", "B", false, 1f, false, Array.Empty<SonicScrewdriver.Audio.AudioApp>()),
+            new("c", "C", false, 1f, false, Array.Empty<SonicScrewdriver.Audio.AudioApp>()),
+        };
+        runner.Run(new Command(CommandKind.NextOutput));
+        runner.Run(new Command(CommandKind.PreviousOutput));
+        runner.CycleDeviceIds = () => new[] { "a", "c" };
+        runner.Run(new Command(CommandKind.PreviousOutput));
+        Assert.Equal(new[] { "b", "c", "c" }, audio.DefaultCalls);
+        audio.DeviceList = new();
+        Assert.Equal(ExitCode.NotFound, runner.Run(new Command(CommandKind.NextOutput)));
+        Assert.Equal(ExitCode.NotFound, runner.Run(new Command(CommandKind.Master, null, 10)));
+    }
+
+    [Fact]
+    public void Foreground_stands_for_the_window_in_front()
+    {
+        var (runner, audio, _) = Make();
+        runner.ForegroundExe = () => "spotify.exe";
+        Assert.Equal(ExitCode.Ok, runner.Run(new Command(CommandKind.Set, "foreground.exe", 20)));
+        Assert.Equal(0.2f, audio.Apps["spotify.exe"].Vol);
+        runner.ForegroundExe = () => null;
+        Assert.Equal(ExitCode.NotFound, runner.Run(new Command(CommandKind.Mute, "foreground.exe")));
+    }
+
+    [Fact]
+    public void Toggle_and_mic_states_use_the_host_callbacks()
+    {
+        var (runner, _, _) = Make();
+        var mic = new List<bool>();
+        runner.SetMic = muted => { mic.Add(muted); return true; };
+        runner.Run(new Command(CommandKind.MicOff));
+        runner.Run(new Command(CommandKind.MicOn));
+        Assert.Equal(new[] { true, false }, mic);
+        Assert.Equal(ExitCode.Busy, runner.Run(new Command(CommandKind.Toggle, "ducking")));
+        runner.ToggleOption = id => id == "ducking";
+        Assert.Equal(ExitCode.Ok, runner.Run(new Command(CommandKind.Toggle, "ducking")));
     }
 
     [Fact]

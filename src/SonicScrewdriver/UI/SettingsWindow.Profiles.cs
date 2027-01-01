@@ -11,6 +11,9 @@ namespace SonicScrewdriver.UI;
 public partial class SettingsWindow
 {
     private IAudioSessionService _audioService = null!;
+
+    /// <summary>The level the user had for an app that ducking or leveling lowered (null when not lowered). Set by the app.</summary>
+    public Func<string, float?> OriginalVolume { get; set; } = _ => null;
     private readonly List<ProfileEditor> _profileEditors = new();
 
     private sealed class ProfileEditor
@@ -52,12 +55,12 @@ public partial class SettingsWindow
 
         var addApp = new Button { Content = Loc.T("+ Add app"), Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0) };
         addApp.Click += (_, _) => AddProfileApp(ed, null);
-        var addRunning = new Button { Content = Loc.T("+ Add running apps"), Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Add every app that plays sound now, at its current volume" };
+        var addRunning = new Button { Content = Loc.T("+ Add running apps"), Style = (Style)FindResource("FlatButton"), Margin = new Thickness(0, 0, 8, 0), ToolTip = Loc.T("Add every app that plays sound now, at its current volume") };
         addRunning.Click += (_, _) =>
         {
             foreach (var a in _audioService.GetApps())
                 if (!ed.Apps.Any(r => string.Equals(BindingRowViewModel.ExeFromLabel(r.Exe.Text ?? ""), a.ExeName, StringComparison.OrdinalIgnoreCase)))
-                    AddProfileApp(ed, new ProfileApp(a.ExeName, (int)Math.Round(a.Volume * 100)));
+                    AddProfileApp(ed, new ProfileApp(a.ExeName, (int)Math.Round((OriginalVolume(a.ExeName) ?? a.Volume) * 100)));
         };
         var remove = new Button { Content = Loc.T("Remove profile"), Style = (Style)FindResource("FlatButton") };
         remove.Click += (_, _) => { ProfilePanel.Children.Remove(ed.Root); _profileEditors.Remove(ed); _chordBoxes.Remove(ed.Hotkey); };

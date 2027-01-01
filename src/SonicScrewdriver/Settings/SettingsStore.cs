@@ -21,27 +21,35 @@ public sealed class SettingsStore
 
     public bool RecoveredFromCorruption { get; private set; }
 
+    /// <summary>After a corrupt file: true when the copy of the last file that loaded was used instead of the defaults.</summary>
+    public bool RestoredLastGood { get; private set; }
+
+    /// <summary>The file was there but could not be read at the last load (locked): the first save keeps a copy of it.</summary>
+    public bool Unreadable { get; private set; }
+
+    private string LastGoodPath => _path + ".good";
+
     public AppSettings Load()
     {
         RecoveredFromCorruption = false;
+        RestoredLastGood = false;
+        Unreadable = false;
         if (!File.Exists(_path)) return AppSettings.CreateDefault();
-        string json;
-        try
+        var json = ReadWithRetry();
+        if (json is null)
         {
-            json = File.ReadAllText(_path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            // Locked (antivirus, sync client) or unreadable: run with defaults, leave the file alone.
-            return AppSettings.CreateDefault();
+            // Locked (antivirus, sync client) or unreadable: leave the file alone and run with the last good copy, else the defaults.
+            Unreadable = true;
+            return TryReadLastGood() ?? AppSettings.CreateDefault();
         }
         try
         {
-            var s = JsonSerializer.Deserialize<AppSettings>(json, Options);
-            if (s is null) throw new JsonException("empty");
-            return Normalize(s);
+            var s = Parse(json);
+            try { File.WriteAllText(LastGoodPath, json); }
+            catch (Exception io) when (io is IOException or UnauthorizedAccessException) { }
+            return s;
         }
-        catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException)
+        catch (Exception ex) when (IsCorrupt(ex))
         {
             try
             {
@@ -50,8 +58,46 @@ public sealed class SettingsStore
             }
             catch (Exception io) when (io is IOException or UnauthorizedAccessException) { }
             RecoveredFromCorruption = true;
-            return AppSettings.CreateDefault();
+            return LoadLastGood() ?? AppSettings.CreateDefault();
         }
+    }
+
+    private string? ReadWithRetry()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { return File.ReadAllText(_path); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                if (attempt == 3) return null;
+                Thread.Sleep(100); // a scanner or a sync client holds it for a moment
+            }
+        }
+    }
+
+    private AppSettings? TryReadLastGood()
+    {
+        try { return File.Exists(LastGoodPath) ? Parse(File.ReadAllText(LastGoodPath)) : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || IsCorrupt(ex)) { return null; }
+    }
+
+    private static AppSettings Parse(string json) =>
+        Normalize(JsonSerializer.Deserialize<AppSettings>(json, Options) ?? throw new JsonException("empty"));
+
+    private static bool IsCorrupt(Exception ex) => ex is JsonException or NotSupportedException or InvalidOperationException;
+
+    /// <summary>The last file that loaded, put back as settings.json; null when there is none or it cannot be used.</summary>
+    private AppSettings? LoadLastGood()
+    {
+        try
+        {
+            if (!File.Exists(LastGoodPath)) return null;
+            var s = Parse(File.ReadAllText(LastGoodPath));
+            File.Copy(LastGoodPath, _path, overwrite: true);
+            RestoredLastGood = true;
+            return s;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || IsCorrupt(ex)) { return null; }
     }
 
     /// <summary>
@@ -104,7 +150,7 @@ public sealed class SettingsStore
         foreach (var toggle in OptionToggles.All)
             if (s.ToggleHotkeys is not null && s.ToggleHotkeys.TryGetValue(toggle.Id, out var chord) && AppSettings.TakeChord(chord, chords) is { } taken) toggles[toggle.Id] = taken;
         s.ToggleHotkeys = toggles;
-        s.CompetitiveHotkey =Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) ? hotkey.ToString() : null;
+        s.CompetitiveHotkey = Input.Hotkey.TryParse(s.CompetitiveHotkey, out var hotkey) && !Input.MouseHotkeyHook.IsMouseButton(hotkey.VirtualKey) ? hotkey.ToString() : null;
         return s;
     }
 
@@ -230,8 +276,31 @@ public sealed class SettingsStore
     public void Save(AppSettings settings)
     {
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path)!);
+        if (Unreadable && File.Exists(_path))
+        {
+            File.Copy(_path, _path + ".bak", overwrite: true); // never replace a file that was not read without a copy
+            Unreadable = false;
+        }
+        KeepAsLastGood();
         var tmp = _path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Options));
+        using (var stream = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            stream.Write(JsonSerializer.SerializeToUtf8Bytes(settings, Options));
+            stream.Flush(flushToDisk: true); // a power cut must not leave an empty file behind the rename
+        }
         File.Move(tmp, _path, overwrite: true);
+    }
+
+    /// <summary>The version being replaced becomes the last good copy, when it still loads.</summary>
+    private void KeepAsLastGood()
+    {
+        try
+        {
+            if (!File.Exists(_path)) return;
+            var json = File.ReadAllText(_path);
+            _ = Parse(json);
+            File.WriteAllText(LastGoodPath, json);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || IsCorrupt(ex)) { }
     }
 }

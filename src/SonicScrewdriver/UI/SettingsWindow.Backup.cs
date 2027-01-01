@@ -38,6 +38,34 @@ public partial class SettingsWindow
         }
     }
 
+    private void Diagnostics_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Clipboard.SetText(Diagnostics.Build(BuildSettings(), Update.UpdateService.CurrentVersion));
+            BackupStatus.Text = Loc.T("Diagnostic info copied.");
+        }
+        catch (System.Runtime.InteropServices.COMException ex) // another program holds the clipboard
+        {
+            ErrorLog.Default.Write("Clipboard", ex);
+            BackupStatus.Text = Loc.T("The clipboard is busy: try again.");
+        }
+    }
+
+    private void Folder_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var folder = Path.GetDirectoryName(SettingsStore.DefaultPath)!;
+            Directory.CreateDirectory(folder);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Default.Write("Open settings folder", ex);
+        }
+    }
+
     private void Import_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFileDialog

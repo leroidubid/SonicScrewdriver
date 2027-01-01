@@ -56,6 +56,38 @@ public partial class FlyoutWindow : Window
         AddHandler(System.Windows.Controls.Primitives.Thumb.DragCompletedEvent,
             new System.Windows.Controls.Primitives.DragCompletedEventHandler((_, e) => SetDragging(e.OriginalSource, false)));
         PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) HideFlyout(); };
+        PreviewKeyDown += OnMuteKey;
+    }
+
+    /// <summary>Mutes every app but this one, or restores them when they are already muted (set by the app).</summary>
+    public Action<string> ToggleMuteOthers { get; set; } = _ => { };
+    /// <summary>True while a "mute everything" (or "mute the others") is waiting to be restored.</summary>
+    public Func<bool> MuteAllActive { get; set; } = () => false;
+
+    /// <summary>M mutes or unmutes the row that has the keyboard focus (app, output or microphone).</summary>
+    private void OnMuteKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key != System.Windows.Input.Key.M || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None || e.IsRepeat) return;
+        if (e.OriginalSource is FrameworkElement { DataContext: { } row }) e.Handled = ToggleRowMute(row);
+    }
+
+    /// <summary>Flips the mute of a mixer row; false when the element is not one.</summary>
+    public static bool ToggleRowMute(object row)
+    {
+        switch (row)
+        {
+            case AppVolumeViewModel app: app.Muted = !app.Muted; return true;
+            case DeviceViewModel device: device.Muted = !device.Muted; return true;
+            case MicViewModel mic: mic.Muted = !mic.Muted; return true;
+            default: return false;
+        }
+    }
+
+    private void AppRow_MouseUp(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton != System.Windows.Input.MouseButton.Middle || sender is not FrameworkElement { DataContext: AppVolumeViewModel app }) return;
+        app.Muted = !app.Muted;
+        e.Handled = true;
     }
 
     /// <summary>Tells the row of the slider being dragged to ignore refreshes (coarse hardware steps made it fight the cursor).</summary>
@@ -272,6 +304,12 @@ public partial class FlyoutWindow : Window
         var hide = new MenuItem { Header = Loc.T("Hide from the mixer"), ToolTip = Loc.T("It keeps working with shortcuts. Show it again in Settings.") };
         hide.Click += (_, _) => HideApp(app.ExeName);
         menu.Items.Add(hide);
+        if (!settings.CompetitiveMode)
+        {
+            var solo = new MenuItem { Header = MuteAllActive() ? Loc.T("Restore the muted apps") : Loc.T("Mute the other apps") };
+            solo.Click += (_, _) => { ToggleMuteOthers(app.ExeName); Refresh(); };
+            menu.Items.Add(solo);
+        }
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = Loc.F("Play {0} on", app.DisplayName), IsEnabled = false });
         var follow = new MenuItem { Header = Loc.T("Default device"), IsCheckable = true, IsChecked = routed is null };

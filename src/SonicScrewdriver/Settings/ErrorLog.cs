@@ -44,7 +44,7 @@ public sealed class ErrorLog
                 _last[key] = now;
 
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(_path)!);
-                System.IO.File.AppendAllText(_path, $"[{now:yyyy-MM-dd HH:mm:ss}] {source}: {ex}{Environment.NewLine}{Environment.NewLine}");
+                System.IO.File.AppendAllText(_path, $"[{now:yyyy-MM-dd HH:mm:ss}] {source}: (version {Update.UpdateService.CurrentVersion}) {ex}{Environment.NewLine}{Environment.NewLine}");
                 if (new System.IO.FileInfo(_path).Length > MaxBytes) Truncate();
             }
         }

@@ -48,10 +48,11 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
   a stable order) or **hide it from the mixer**. A hidden app keeps working with your shortcuts and its volume is not
   touched; the **Hidden apps** card in the settings lists them with a **Show again** button.
 - **Mouse wheel.** Scroll over the tray icon to change the master volume, or over a mixer row to
-  change that app.
-- **At a glance.** A middle click on the tray icon opens the settings. The tray tooltip and the right-click menu show the current output device and your shortcuts. The
+  change that app. Shift makes the step finer (1 instead of 2). A middle click on an app, or M on the focused row, mutes it,
+  and a right click can mute all the other apps.
+- **At a glance.** A middle click on the tray icon opens the settings. The tray tooltip and the right-click menu show the current output device and your shortcuts (the tooltip also its level). The
   menu is drawn like the mixer (same theme, above the taskbar, closes on Escape or a click elsewhere, usable with the
-  arrow keys) and holds the output and your shortcuts, the volume profiles, Settings, the Competitive mode switch and Quit.
+  arrow keys) and holds the output and your shortcuts, the volume profiles, Mute everything, Save volumes as a profile, Windows sound settings, Settings, the Competitive mode switch and Quit.
 - **Competitive mode.** One switch turns off everything an anti-cheat could flag (shortcuts, overlay, process
   lookups) for online games, with an optional shortcut to flip it. See [Games and anti-cheat](#games-and-anti-cheat).
 - **Volume profiles.** A named set of app volumes (and optionally the master volume), for example "Game night":
@@ -106,10 +107,21 @@ whatever window is in front. `Alt + Vol+` switches your headset to the speakers.
 
 ## Settings
 
-Right-click the tray icon, then **Settings**. The window has three tabs (Ctrl+Tab or the arrow keys switch between
+Right-click the tray icon, then **Settings**. The window has five tabs (Ctrl+Tab or the arrow keys switch between
 them), each made of one card per topic. **Save** applies
 the settings and keeps the window open (a short "Saved" appears, and Cancel becomes Close); **Save & exit**
 (Enter) applies them and closes the window.
+
+**General** tab:
+
+- **Competitive mode**: the switch, a shortcut to turn it on or off, and the games that turn it on
+  automatically. While it is on, the options it switches off are greyed out.
+- **General**: Start with Windows, device notifications, on-screen messages and how long they stay, theme, language, and the setup wizard.
+- **Updates**: check for a newer release, read its notes, install or skip it, optional check at startup with an entry in the tray menu.
+- **Shortcuts for options**: a shortcut that switches ducking, streamer mode, loudness leveling, quiet hours, the microphone relay
+  or the on-screen messages.
+- **Backup**: export and import the settings, open their folder, copy diagnostic info for a bug report.
+- **Hidden apps**: the apps hidden from the mixer, each with a **Show again** button.
 
 **Shortcuts** tab:
 
@@ -124,24 +136,27 @@ the settings and keeps the window open (a short "Saved" appears, and Cancel beco
 
 - **Volume profiles**: for each profile its apps and volumes (with "Add running apps" to capture the current levels),
   an optional master volume, an optional shortcut and an optional program that applies it when it starts.
-- **Mute everything** and **Microphone**: the shortcut of each, and showing the microphone in the mixer.
-- **Microphone relay**: its shortcut and the output (the virtual cable's input) the microphone is sent to.
+- **Mute everything**: its shortcut.
 - **Automatic ducking**: the voice apps and the apps to lower, the level to lower to, the speaking threshold, and the
   reaction and release delays. Off by default.
+- **Loudness leveling**: the switch, the strength and the apps to leave alone. Off by default.
 - **Streamer mode**: the switch, the apps to lower while you speak (one tick per app, "Add running apps"), the level to
   lower to (30 % of their level by default), the microphone threshold, and the reaction and release delays. Off by
   default.
-- **Output device priority**: the switch and the ordered list of devices (move up, move down, remove).
-- **Remembered routing**: rules "app on output device".
-- **Maximum volume per app**: a cap in percent per app.
 - **Now playing**: showing what is playing in the mixer.
+- **Quiet hours**: the time windows and the cap of the master volume. Off by default.
 
-**General** tab:
+**Microphone** tab:
 
-- **Competitive mode**: the switch, a shortcut to turn it on or off, and the games that turn it on
-  automatically. While it is on, the options it switches off are greyed out.
-- **General**: Start with Windows, and Updates (check for a newer release, read its notes, install or skip it, optional check at startup with an entry in the tray menu).
-- **Hidden apps**: the apps hidden from the mixer, each with a **Show again** button.
+- **Microphone**: its mute shortcut, and showing the microphone in the mixer.
+- **Microphone relay**: its shortcut and the output (the virtual cable's input) the microphone is sent to.
+- **Microphone per app**: the apps to cut, and the shortcut that cuts them.
+
+**Apps and devices** tab:
+
+- **Maximum volume per app**: a cap in percent per app.
+- **Remembered routing**: rules "app on output device".
+- **Output device priority**: the switch and the ordered list of devices (move up, move down, remove).
 
 Shortcuts, the microphone, ducking, streamer mode, routing, the device priority list, the now-playing line and the start-with-a-program
 trigger of profiles are greyed out while competitive mode is on; a red "Competitive mode" label marks the cards, and the
@@ -163,13 +178,20 @@ starts it.
 | Command | Does |
 |---|---|
 | `--set <app> <0-100>` | Sets the app's volume (the maximum volume of the app still applies) and unmutes it when above 0 |
+| `--volume-up <app> [step]` / `--volume-down <app> [step]` | Changes the app's volume by a step (1-50, 5 by default) and unmutes it |
 | `--mute <app>` / `--unmute <app>` / `--toggle-mute <app>` | Mutes, unmutes or toggles the app |
+| `--master <0-100>` / `--toggle-master-mute` | Sets or mutes the Windows master volume |
+| `--next-output` / `--previous-output` | Changes the default output, among the devices of the cycle |
+| `--output <name>` | Makes this output the default: full name, or a part that only one device has |
 | `--profile "<name>"` | Applies a volume profile |
 | `--mute-all` | Mutes every app, or restores them (same as the shortcut) |
-| `--mic-mute` | Mutes or unmutes the default microphone |
+| `--mute-others <app>` / `--unmute-all` | Mutes every app but this one; restores what was muted |
+| `--mic-mute` / `--mic-on` / `--mic-off` | Toggles, unmutes or mutes the default microphone |
+| `--toggle <option>` | Switches `ducking`, `streamer`, `leveling`, `quiet`, `relay` or `osd` |
 | `--toggle-competitive` | Switches competitive mode |
+| `--help` / `--version` | Prints the commands or the version (the app does not need to run) |
 
-`<app>` is the exe name, with or without `.exe` (`spotify` and `spotify.exe` are the same). Examples:
+`<app>` is the exe name, with or without `.exe` (`spotify` and `spotify.exe` are the same), or `foreground` for the window in front. Examples:
 
 ```bash
 SonicScrewdriver.exe --set spotify.exe 30
@@ -179,7 +201,7 @@ SonicScrewdriver.exe --profile "Game night"
 
 Exit codes: `0` done, `1` unknown command or bad arguments, `2` Sonic Screwdriver is not running, `3` the app (or the
 profile, or the microphone) was not found (an app is found only while it plays sound), `4` refused because competitive
-mode is on (only `--toggle-competitive` works then, like the shortcuts), `5` no answer. A short message is printed on
+mode is on (only `--toggle-competitive` works then, like the shortcuts), `5` no answer, `6` the settings window is open (`--toggle`). A short message is printed on
 the console that started the command (nothing is shown when started from a shortcut or a launcher).
 
 - **Stream Deck:** use an action that runs a program (for example *System > Open*, or a plugin that runs a command
@@ -215,7 +237,8 @@ Windows SmartScreen may warn on first run because the files are not code-signed:
 click **More info**, then **Run anyway**.
 
 The default shortcut is `Ctrl + media keys` on the foreground app. Settings are stored in
-`%APPDATA%\SonicScrewdriver\settings.json`.
+`%APPDATA%\SonicScrewdriver\settings.json`. If that file cannot be read, the last good copy (`settings.json.good`, the previous saved version) is used.
+**Settings > General > Backup** can also open this folder and copy diagnostic info for a bug report.
 
 ## Tested on
 
@@ -305,7 +328,7 @@ whether Competitive mode was on.
   no other key is read or stored. The app makes
   no network request on its own and collects nothing; the only request is the update check, which you start with a
   button (or tick to run at startup, off by default) and which never runs in competitive mode.
-- Unexpected errors are written to `%APPDATA%\SonicScrewdriver\log.txt` (time, message and stack of each error;
+- Unexpected errors are written to `%APPDATA%\SonicScrewdriver\log.txt` (time, app version, message and stack of each error;
   about 100 KB at most, the oldest entries are dropped). The file stays on your machine and holds no key, no volume
   and no settings; delete it whenever you like, and attach it to a bug report if you wish.
 - Releases are built by GitHub Actions from the tagged commit, scanned with Microsoft Defender and

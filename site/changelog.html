@@ -41,6 +41,35 @@
     <p>All notable changes to this project are documented here. The format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and versions follow <a href="https://semver.org/">Semantic Versioning</a>, applied lightly: the major number changes when behaviour or settings change in a way you will notice, the minor number for new features, the patch number for bug fixes. Source: <a href="https://github.com/leroidubid/SonicScrewdriver/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
 
     <!-- keep in sync with CHANGELOG.md -->
+    <h2 id="v2.1.0">2.1.0 &ndash; 2027-01-01 <a class="small" href="https://github.com/leroidubid/SonicScrewdriver/releases/tag/v2.1.0">release</a></h2>
+
+    <h3>Added</h3>
+    <ul>
+      <li><strong>Command line:</strong> <code>--volume-up</code> / <code>--volume-down &lt;app&gt; [step]</code>, <code>--master &lt;0-100&gt;</code>, <code>--toggle-master-mute</code>, <code>--next-output</code> / <code>--previous-output</code>, <code>--output &lt;name&gt;</code>, <code>--mute-others &lt;app&gt;</code>, <code>--unmute-all</code>, <code>--toggle &lt;option&gt;</code>, <code>--mic-on</code> / <code>--mic-off</code>, and <code>foreground</code> as an app name. <code>--help</code> and <code>--version</code> answer even when the app is not running. New exit code <code>6</code> (the settings window is open).</li>
+      <li><strong>Mixer:</strong> middle click on an app, or the M key on the focused row, mutes it. Right-click an app to mute all the other apps. Shift with the wheel (mixer and tray icon) steps by 1 instead of 2.</li>
+      <li><strong>Tray:</strong> the tooltip shows the level of the output. The menu can mute everything, save the current volumes as a profile and open the Windows sound settings.</li>
+      <li><strong>Settings &gt; General &gt; Backup:</strong> copy diagnostic info for a bug report (no app or device names), open the settings folder.</li>
+      <li>Screen readers name the volume sliders and mute buttons of the mixer.</li>
+    </ul>
+
+    <h3>Fixed</h3>
+    <ul>
+      <li>The output cycle reaches every device, not only two of them: it now follows the alphabetical order.</li>
+      <li>"Mute everything" after "Mute the other apps" mutes the kept app instead of restoring; an app that quit while muted is unmuted when it comes back.</li>
+      <li>A settings file locked at start is no longer replaced by the defaults.</li>
+      <li>The competitive mode shortcut can no longer be a mouse button (it kept the mouse hook installed in that mode). One already set on a mouse button is cleared: choose another.</li>
+      <li>Raising the master volume unmutes it (tray wheel, mixer, profiles).</li>
+      <li>Small wheel movements (touchpads) move the mixer sliders; keys alone work again right after competitive mode.</li>
+      <li>The settings window: folding cards, "Skip this version" and the backup buttons no longer mark it as modified; profiles take the level you set, not the ducked one; option shortcuts are checked with the relay off; an update download that times out says so. An option shortcut ignored because this window is open says so.</li>
+      <li><code>--help</code> and <code>--version</code> go to standard output, with correct accents.</li>
+    </ul>
+
+    <h3>Changed</h3>
+    <ul>
+      <li>A settings file that cannot be read is replaced by the last good copy (<code>settings.json.good</code>, the previous saved version), not by the defaults.</li>
+      <li>Each entry of <code>log.txt</code> states the version of the app.</li>
+    </ul>
+
     <h2 id="v2.0.0">2.0.0 &ndash; 2026-12-19 <a class="small" href="https://github.com/leroidubid/SonicScrewdriver/releases/tag/v2.0.0">release</a></h2>
 
     <h3>Added</h3>

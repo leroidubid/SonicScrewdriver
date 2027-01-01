@@ -105,7 +105,7 @@ public partial class SettingsWindow
             Application.Current.Shutdown(); // the installer replaces the exe and starts the app again
         }
         catch (UpdateException ex) { UpdateStatus.Text = ex.Message; }
-        catch (OperationCanceledException) { }
+        catch (OperationCanceledException) { if (!_updateCancel.IsCancellationRequested) UpdateStatus.Text = Loc.T("GitHub did not answer in time."); }
         catch (System.ComponentModel.Win32Exception ex) { UpdateStatus.Text = Loc.F("The installer could not be started: {0}", ex.Message); }
         finally { _updateBusy = false; UpdateProgress.Visibility = Visibility.Collapsed; RefreshUpdateButtons(); }
     }

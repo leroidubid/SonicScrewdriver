@@ -42,6 +42,15 @@ public sealed record VolumeProfile(string Name, List<ProfileApp> Apps, int? Mast
         return result;
     }
 
+    /// <summary>A new profile from the levels (0..1) of the playing apps, named "<paramref name="baseName"/> n" with the first free n.</summary>
+    public static VolumeProfile Capture(IReadOnlyList<VolumeProfile> existing, string baseName, IEnumerable<(string Exe, float Volume)> apps)
+    {
+        var n = 1;
+        while (Find(existing, $"{baseName} {n}") is not null) n++;
+        return new VolumeProfile($"{baseName} {n}",
+            apps.Select(a => new ProfileApp(Target.NormalizeExe(a.Exe), Math.Clamp((int)MathF.Round(a.Volume * 100), 0, 100))).ToList());
+    }
+
     /// <summary>The profile with this name (case-insensitive), or null.</summary>
     public static VolumeProfile? Find(IEnumerable<VolumeProfile> profiles, string name) =>
         profiles.FirstOrDefault(p => string.Equals(p.Name, name.Trim(), StringComparison.OrdinalIgnoreCase));
